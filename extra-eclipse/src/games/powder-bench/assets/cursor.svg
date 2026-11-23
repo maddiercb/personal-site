@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Placeholder cursor (SPEC.md → Player & cursor). The hotspot is the
+       center dot, set in BenchScene. -->
+  <circle cx="16" cy="16" r="11" fill="#f2f3f4" stroke="#1a1a1a" stroke-width="3"/>
+  <circle cx="16" cy="16" r="3" fill="#f58f7c" stroke="#1a1a1a" stroke-width="2"/>
+</svg>

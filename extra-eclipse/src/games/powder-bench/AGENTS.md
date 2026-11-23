@@ -44,11 +44,13 @@ memory.
 | `layout.ts` | The fixed 1920×1080 coordinate space and the zone numbers from SPEC.md |
 | `palette.ts` | Colors as `0xRRGGBB` numbers, and the ink outline width |
 | `scenes/` | One file per Phaser scene. `BenchScene` is the bench |
+| `objects/` | One class per interactive object. Each is positioned at the middle of its base, so its x/y match a `Spot` |
+| `assets/` | Images the game imports (just the placeholder cursor for now) |
+| `PHASE-2.md` | Maddie's guide for the pick-up/carry/set-down work |
 | `reference/` | Design references (the layout sketch). Not shipped |
 
-Expected additions as phases land: `objects/` for one class per interactive
-object, `model/` for plain-TypeScript state machines with no Phaser imports (so
-they can be unit tested), and `assets/` for the final art.
+Expected addition: `model/` for plain-TypeScript state machines with no Phaser
+imports (Phase 3), so they can be unit tested.
 
 ## Rules
 
