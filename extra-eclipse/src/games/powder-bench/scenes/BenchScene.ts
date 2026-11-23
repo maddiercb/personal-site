@@ -1,14 +1,20 @@
 import Phaser from "phaser";
+import { drawFixtures } from "../art/fixtures";
+import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
-import { BANDS, GAME_WIDTH, SPOTS, nearestSpot } from "../layout";
+import { SPOTS, depthScale, nearestSpot, type Spot } from "../layout";
 import { Beaker, BEAKER_HEIGHT, BEAKER_WIDTH } from "../objects/Beaker";
-import { GRAYBOX, INK, INK_WIDTH } from "../palette";
+import { HIGHLIGHT, INK } from "../palette";
 
-// Anything carried draws above everything else on the bench.
-const CARRIED_DEPTH = 100;
+// Draw order. Objects resting on the bench use their base y as their depth,
+// so whatever sits nearer the front draws over whatever sits behind it.
+const BENCH_DEPTH = 0;
+const SPOT_HIGHLIGHT_DEPTH = 1;
+const CARRIED_DEPTH = 10_000;
 
 export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
+  private spotHighlight!: Phaser.GameObjects.Graphics;
 
   // What's being carried right now, or null for nothing.
   private held: Beaker | null = null;
@@ -18,29 +24,23 @@ export class BenchScene extends Phaser.Scene {
   }
 
   create() {
-    for (const band of BANDS) {
-      this.add
-        .rectangle(0, band.y, GAME_WIDTH, band.height, GRAYBOX[band.name])
-        // Rectangles are positioned by their center unless told otherwise.
-        .setOrigin(0, 0)
-        .setStrokeStyle(INK_WIDTH, INK);
-    }
+    const bench = this.add.graphics().setDepth(BENCH_DEPTH);
+    drawRoom(bench);
+    drawFixtures(this, bench);
 
-    // Faint marks where things can be set down. Graybox only.
-    for (const spot of SPOTS) {
-      this.add.rectangle(spot.x, spot.y, 150, 8, INK, 0.2);
-    }
+    this.spotHighlight = this.add.graphics().setDepth(SPOT_HIGHLIGHT_DEPTH);
 
     // Vite inlines small files as data: URLs that contain quotes, which make
     // an unquoted url() invalid CSS, and the browser silently ignores it.
     this.input.setDefaultCursor(`url("${cursorUrl}") 16 16, auto`);
 
-    this.beaker = new Beaker(this, SPOTS[0].x, SPOTS[0].y);
+    this.beaker = new Beaker(this, 0, 0);
+    this.rest(this.beaker, SPOTS[0]);
 
     // A Container has no size of its own, so it needs an explicit hit area.
     // Its coordinates are relative to the container's (0, 0), the middle of
     // the beaker's base, so the top-left corner is half a width left and a
-    // full height up.
+    // full height up. It scales along with the container.
     this.beaker.setInteractive(
       new Phaser.Geom.Rectangle(
         -BEAKER_WIDTH / 2,
@@ -54,13 +54,13 @@ export class BenchScene extends Phaser.Scene {
     this.beaker.on(
       "pointerdown",
       (
-        _pointer: Phaser.Input.Pointer,
+        pointer: Phaser.Input.Pointer,
         _localX: number,
         _localY: number,
         event: Phaser.Types.Input.EventData,
       ) => {
         if (this.held) return;
-        this.pickUp(this.beaker);
+        this.pickUp(this.beaker, pointer);
         // The same click would otherwise reach the scene's pointerdown below
         // and set the beaker straight back down.
         event.stopPropagation();
@@ -76,22 +76,52 @@ export class BenchScene extends Phaser.Scene {
     });
   }
 
-  private pickUp(beaker: Beaker) {
+  private pickUp(beaker: Beaker, pointer: Phaser.Input.Pointer) {
     this.held = beaker;
     beaker.setDepth(CARRIED_DEPTH);
+    this.carry(pointer);
   }
 
   private carry(pointer: Phaser.Input.Pointer) {
+    if (!this.held) return;
+
     // worldX/worldY are already in the 1920×1080 game space, whatever size
     // the canvas is on screen. The beaker's position is its base, so shift it
     // down half a beaker to hold it by the middle.
-    this.held?.setPosition(pointer.worldX, pointer.worldY + BEAKER_HEIGHT / 2);
+    const scale = depthScale(pointer.worldY);
+    this.held
+      .setScale(scale)
+      .setPosition(
+        pointer.worldX,
+        pointer.worldY + (BEAKER_HEIGHT * scale) / 2,
+      );
+
+    this.highlight(nearestSpot(pointer.worldX, pointer.worldY));
   }
 
   private setDown(pointer: Phaser.Input.Pointer) {
     if (!this.held) return;
-    const spot = nearestSpot(pointer.worldX, pointer.worldY);
-    this.held.setPosition(spot.x, spot.y).setDepth(0);
+    this.rest(this.held, nearestSpot(pointer.worldX, pointer.worldY));
     this.held = null;
+    this.spotHighlight.clear();
+  }
+
+  private rest(beaker: Beaker, spot: Spot) {
+    beaker
+      .setPosition(spot.x, spot.y)
+      .setScale(depthScale(spot.y))
+      .setDepth(spot.y);
+  }
+
+  // A soft glow under where the carried thing would land (SPEC.md →
+  // Controls). Squashed into an ellipse so it lies flat on the surface.
+  private highlight(spot: Spot) {
+    const s = depthScale(spot.y);
+    this.spotHighlight
+      .clear()
+      .fillStyle(HIGHLIGHT, 0.6)
+      .fillEllipse(spot.x, spot.y, 180 * s, 40 * s)
+      .lineStyle(4, INK, 0.7)
+      .strokeEllipse(spot.x, spot.y, 180 * s, 40 * s);
   }
 }

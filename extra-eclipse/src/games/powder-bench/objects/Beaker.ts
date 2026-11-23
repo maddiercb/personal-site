@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { INK, INK_WIDTH } from "../palette";
+import { drawBeaker } from "../art/beaker";
 
 export const BEAKER_WIDTH = 110;
 export const BEAKER_HEIGHT = 140;
@@ -11,17 +11,9 @@ export class Beaker extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
 
-    const glass = scene.add
-      .rectangle(0, 0, BEAKER_WIDTH, BEAKER_HEIGHT, 0xe8f4f8)
-      .setOrigin(0.5, 1)
-      .setStrokeStyle(INK_WIDTH, INK);
-
-    const rim = scene.add
-      .rectangle(0, -BEAKER_HEIGHT, BEAKER_WIDTH + 16, 12, 0xe8f4f8)
-      .setOrigin(0.5, 0.5)
-      .setStrokeStyle(INK_WIDTH, INK);
-
-    this.add([glass, rim]);
+    const art = scene.add.graphics();
+    drawBeaker(art, 0, 0, BEAKER_WIDTH, BEAKER_HEIGHT);
+    this.add(art);
 
     // A Container isn't drawn until it's added to the scene's display list.
     scene.add.existing(this);

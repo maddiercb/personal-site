@@ -5,17 +5,26 @@
 export const GAME_WIDTH = 1920;
 export const GAME_HEIGHT = 1080;
 
-export type Band = { name: string; y: number; height: number };
+// The room, top to bottom. The camera looks down at the counter, so the
+// counter top is a trapezoid: its back edge (against the wall) is inset from
+// the sides, and its front edge runs the full width of the frame.
+export const CABINET_BOTTOM = 110;
+export const COUNTER_BACK_Y = 400;
+export const COUNTER_FRONT_Y = 720;
+export const COUNTER_LIP_BOTTOM = 750;
+export const BACK_LEFT = 140;
+export const BACK_RIGHT = GAME_WIDTH - BACK_LEFT;
 
-// Horizontal background strips, top to bottom. The final art replaces all of
-// these with one illustrated background image.
-export const BANDS: Band[] = [
-  { name: "cabinets", y: 0, height: 110 },
-  { name: "wall", y: 110, height: 290 },
-  { name: "counter", y: 400, height: 320 },
-  { name: "counter-edge", y: 720, height: 30 },
-  { name: "under-counter", y: 750, height: 330 },
-];
+// Objects draw at 100% at the counter's front edge and shrink to this at the
+// back edge (SPEC.md → Frame & camera).
+export const BACK_SCALE = 0.85;
+
+export function depthScale(baseY: number) {
+  const t =
+    (baseY - COUNTER_BACK_Y) / (COUNTER_FRONT_Y - COUNTER_BACK_Y);
+  const clamped = Math.min(1, Math.max(0, t));
+  return BACK_SCALE + (1 - BACK_SCALE) * clamped;
+}
 
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
@@ -27,7 +36,7 @@ export const SPOTS: Spot[] = [
   { name: "free-counter", x: 375, y: 690 },
   { name: "work-spot", x: 1010, y: 540 },
   { name: "beaker-spot", x: 1000, y: 700 },
-  { name: "sink", x: 1720, y: 600 },
+  { name: "sink", x: 1660, y: 560 },
 ];
 
 export function nearestSpot(x: number, y: number, spots: Spot[] = SPOTS) {

@@ -45,7 +45,8 @@ memory.
 | --- | --- |
 | `main.ts` | `startPowderBench(parent)`: the Phaser `Game` config. The only export the page uses |
 | `layout.ts` | The fixed 1920×1080 coordinate space and the zone numbers from SPEC.md |
-| `palette.ts` | Colors as `0xRRGGBB` numbers, and the ink outline width |
+| `palette.ts` | The flat coloring-book colors as `0xRRGGBB` numbers, and the ink outline width |
+| `art/` | Code-drawn placeholder art. `ink.ts` has the fill-then-outline helpers. `room.ts` is the static room, `fixtures.ts` is everything on and under the bench that doesn't move yet, and `beaker.ts` is shared by the playable and decorative beakers. Maddie's illustrations will replace these |
 | `scenes/` | One file per Phaser scene. `BenchScene` is the bench |
 | `objects/` | One class per interactive object. Each is positioned at the middle of its base, so its x/y match a `Spot` |
 | `assets/` | Images the game imports (just the placeholder cursor for now) |

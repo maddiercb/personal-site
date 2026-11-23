@@ -7,6 +7,10 @@ How the beaker interaction works, step by step. The code is all in
 - `layout.ts`: `SPOTS` (where things can sit) and `nearestSpot(x, y)`
 - `assets/cursor.svg`: the placeholder cursor
 
+Since this was written, the beaker also scales with depth and the landing
+spot glows while you carry it (`depthScale()` in `layout.ts`, and `rest()` and
+`highlight()` in the scene).
+
 Try it at <http://localhost:4321/arcade/powder-bench> (`npm run dev` in
 `extra-eclipse/`, or ask Claude to start the preview).
 
@@ -89,6 +93,6 @@ stopping anything, so that click falls through to the scene and sets it down.
 
 - Delete the `event.stopPropagation()` line and watch the bug happen.
 - Change `+ BEAKER_HEIGHT / 2` in `carry()` to `0`, or to `BEAKER_HEIGHT`.
-- Add a spot to `SPOTS` in `layout.ts`. It gets a mark, and the beaker can
-  land there with no other changes.
+- Add a spot to `SPOTS` in `layout.ts`. The beaker can land there, and the
+  glow shows up there, with no other changes.
 - Add `this.input.enableDebug(this.beaker)` at the end of `create()`.
