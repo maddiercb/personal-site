@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <!-- Placeholder cartridge art in the game's ink-and-flat-color style. -->
+  <rect width="400" height="400" fill="#f2e6cf"/>
+  <rect x="0" y="290" width="400" height="110" fill="#9fb8ad" stroke="#1a1a1a" stroke-width="8"/>
+  <g stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M200 70 C150 130 140 180 170 225 L230 225 C262 180 250 130 200 70 Z" fill="#e2483d"/>
+    <path d="M200 135 C178 165 176 195 188 225 L212 225 C224 195 222 165 200 135 Z" fill="#f7c948"/>
+    <rect x="180" y="225" width="40" height="70" fill="#c9ccd1"/>
+    <rect x="140" y="290" width="120" height="22" rx="6" fill="#7d8187"/>
+    <path d="M260 302 C300 302 310 330 350 330" fill="none"/>
+  </g>
+</svg>

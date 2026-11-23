@@ -3,10 +3,15 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/reviews", label: "Writing" },
+  { href: "/arcade", label: "Arcade" },
   { href: "/resume/MaddieBurroughsResume.pdf", label: "Resume", external: true },
 ];
 
 const path = Astro.url.pathname;
+
+// A game page lives under /arcade/, and the Arcade link should stay lit there.
+const isActive = (href: string) =>
+  path === href || (href !== "/" && path.startsWith(`${href}/`));
 ---
 
 <nav>
@@ -20,7 +25,7 @@ const path = Astro.url.pathname;
       <li>
         <a
           href={link.href}
-          class={path === link.href ? "active" : ""}
+          class={isActive(link.href) ? "active" : ""}
           target={link.external ? "_blank" : undefined}
         >
           {link.label}
@@ -97,6 +102,13 @@ const path = Astro.url.pathname;
       height: auto;
       gap: 0.5rem;
       padding: 1rem;
+    }
+
+    ul {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.25rem 1rem;
+      font-size: 1rem;
     }
   }
 </style>

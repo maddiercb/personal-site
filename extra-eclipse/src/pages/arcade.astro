@@ -1,0 +1,26 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import Cartridge from "../components/Cartridge.astro";
+
+const games = (await getCollection("games")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<Layout title="Arcade" description="Small browser games by Maddie Burroughs.">
+  <section class="wrap">
+    <div class="gallery">
+      {games.map((g) => <Cartridge {...g.data} />)}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .gallery {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.5rem;
+  }
+</style>
