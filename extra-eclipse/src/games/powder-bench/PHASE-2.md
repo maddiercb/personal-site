@@ -1,116 +1,94 @@
 # Phase 2 — pick up, carry, set down
 
-Your code goes in `scenes/BenchScene.ts`, at the four `TODO(maddie)` lines.
-Everything else is already there:
+How the beaker interaction works, step by step. The code is all in
+`scenes/BenchScene.ts`. Supporting pieces:
 
-- `objects/Beaker.ts`: a placeholder beaker drawn as a Container
+- `objects/Beaker.ts`: the placeholder beaker, drawn as a Container
 - `layout.ts`: `SPOTS` (where things can sit) and `nearestSpot(x, y)`
-- the custom cursor, and faint marks showing each spot
+- `assets/cursor.svg`: the placeholder cursor
 
-Run the site (`npm run dev` in `extra-eclipse/`, or ask Claude to start the
-preview) and open <http://localhost:4321/arcade/powder-bench>. Phaser reloads
-when you save.
-
-**Done when:**
-
-- [ ] Clicking the beaker on the shelf picks it up
-- [ ] It follows the mouse smoothly
-- [ ] Clicking anywhere sets it down on the nearest spot mark, with its base
-      sitting on the mark
-- [ ] Clicking the beaker *again* picks it up again, and the loop keeps working
-- [ ] Clicking empty space while holding nothing does nothing
-- [ ] `npm run check` shows no new errors
+Try it at <http://localhost:4321/arcade/powder-bench> (`npm run dev` in
+`extra-eclipse/`, or ask Claude to start the preview).
 
 ---
 
-## 1. Make the beaker clickable
+## 1. Making the beaker clickable
 
 Phaser ignores the mouse on a game object until you call
 **`setInteractive()`** on it. Interactive objects get a **hit area**: the shape
 Phaser tests the pointer against.
 
 Shapes like `Rectangle` work out their own hit area from their size. **A
-Container doesn't have a size**, so you have to hand it a hit area:
+Container doesn't have a size**, so the scene hands it one:
 
 ```ts
-someContainer.setInteractive(
-  new Phaser.Geom.Rectangle(x, y, width, height), // the hit area
-  Phaser.Geom.Rectangle.Contains,                 // how to test "inside"
+this.beaker.setInteractive(
+  new Phaser.Geom.Rectangle(-BEAKER_WIDTH / 2, -BEAKER_HEIGHT, BEAKER_WIDTH, BEAKER_HEIGHT),
+  Phaser.Geom.Rectangle.Contains,
 );
 ```
 
-The tricky part is that `x, y` is the **top-left corner of the hit area**,
-measured from the container's own `(0, 0)`. Look at `Beaker.ts` to see where
-`(0, 0)` is on the beaker, then work out where its top-left corner is.
-`BEAKER_WIDTH` and `BEAKER_HEIGHT` are exported for you.
+The rectangle's `x, y` is its **top-left corner**, measured from the
+container's own `(0, 0)`. `Beaker.ts` puts `(0, 0)` at the middle of the base,
+so the top-left corner is half a width to the left and a full height up.
 
-**Check it:** `this.input.enableDebug(this.beaker)` draws the hit area as an
-outline. Delete that line once it lines up with the glass.
+**To see a hit area:** `this.input.enableDebug(this.beaker)` draws it as an
+outline. It's useful whenever a click lands somewhere unexpected.
 
-## 2. Pick it up
+## 2. Picking it up
 
-Interactive objects emit events. Listen on the object itself:
+Interactive objects emit events, and the scene listens on the beaker itself:
 
 ```ts
-gameObject.on("pointerdown", (pointer, localX, localY, event) => { … });
+this.beaker.on("pointerdown", (pointer, localX, localY, event) => { … });
 ```
 
-Picking up mostly means remembering it: set `this.held`. Also raise the
-beaker's **depth** (`setDepth(number)`) while it's carried, so it draws on top
-of everything else. Higher depth draws later, so it ends up on top.
+Picking up mostly means remembering it: `pickUp()` sets `this.held`. It also
+raises the beaker's **depth** (`setDepth`). Higher depth draws later, so the
+carried beaker draws on top of everything else.
 
-## 3. Carry it
+## 3. Carrying it
 
 Moving the mouse is a **scene-level** event, not an object event, because it
 happens whether or not you're over anything:
 
 ```ts
-this.input.on("pointermove", (pointer) => { … });
+this.input.on("pointermove", (pointer) => this.carry(pointer));
 ```
 
-Use **`pointer.worldX` / `pointer.worldY`**. They're already in the game's
-1920×1080 coordinates, however big the canvas is on screen, because Phaser
-undoes the scaling for you.
+**`pointer.worldX` / `pointer.worldY`** are already in the game's 1920×1080
+coordinates, however big the canvas is on screen, because Phaser undoes the
+scaling. `carry()` adds half a beaker height to y. The beaker's position is its
+base, so without the shift it would float above the cursor instead of being
+held by the middle.
 
-Then `setPosition(x, y)` on whatever you're holding. Remember that the
-beaker's position is the middle of its **base**. If you put the base exactly
-on the pointer, the beaker floats above the cursor. Try it, then decide where
-it should sit relative to the cursor.
-
-## 4. Set it down — and the gotcha
+## 4. Setting it down, and the gotcha
 
 Clicking empty space is also scene-level:
 
 ```ts
-this.input.on("pointerdown", (pointer) => { … });
+this.input.on("pointerdown", (pointer) => { if (this.held) this.setDown(pointer); });
 ```
 
-`nearestSpot(pointer.worldX, pointer.worldY)` gives you the spot. Move the
-beaker there, put its depth back, and clear `this.held`.
+`setDown()` asks `nearestSpot()` where to go, moves the beaker there, puts its
+depth back, and clears `this.held`.
 
-**The gotcha:** a single click fires **both** the beaker's `pointerdown` (step
-2) and the scene's `pointerdown` (this step), in that order. So the click that
-picks the beaker up immediately sets it down again, and it looks like nothing
-happened.
+**The gotcha:** a single click fires **both** the beaker's `pointerdown` and
+the scene's `pointerdown`, in that order. Without a fix, the click that picks
+the beaker up would reach the scene handler a moment later and set it straight
+back down, and it would look like nothing happened.
 
-Ways out, from most to least Phaser-ish:
-
-- The 4th argument of the object handler (`event`) has a
-  **`stopPropagation()`**. What does it stop?
-- Or check `this.held` in a way that tells "just picked up" apart from
-  "already holding".
-
-Try the bug first, so you see what it looks like. Then fix it.
+The fix is the 4th argument of the beaker's handler. Calling
+**`event.stopPropagation()`** stops that click from reaching the scene-level
+listener. When the beaker is *already* held, its handler returns early without
+stopping anything, so that click falls through to the scene and sets it down.
 
 ---
 
-## Asking Claude for help without having it write the code
+## Things to try, to learn by poking
 
-- "Explain what `setInteractive` does with a Container's hit area" gets you a
-  concept.
-- "I'm on step 3, here's what happens: … why?" gets you debugging help.
-- "Review my Phase 2 code against PHASE-2.md" gets you a review once it works.
-  Or run `/code-review` on the branch.
-
-The game folder's `AGENTS.md` tells Claude this code is yours. If it starts
-writing the implementation anyway, tell it to stop.
+- Delete the `event.stopPropagation()` line and watch the bug happen.
+- Change `+ BEAKER_HEIGHT / 2` in `carry()` to `0`, or to `BEAKER_HEIGHT`.
+- Add a spot to `SPOTS` in `layout.ts`. It gets a mark, and the beaker can
+  land there with no other changes.
+- Add `this.input.enableDebug(this.beaker)` at the end of `create()`.

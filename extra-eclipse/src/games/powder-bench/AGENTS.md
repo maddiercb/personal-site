@@ -15,11 +15,13 @@ decision changes, update the spec in the same change.
 Maddie is building this to **learn Phaser** and to understand her game at the
 code level, not just to ship it. That changes how to help:
 
-- **The interaction core is Maddie's to write.** That covers pick up, carry,
-  set down, hover, and hit zones (Phase 2), and the object state machines
-  (Phase 3). For those, explain the Phaser APIs involved, point at the docs,
-  review what she writes, and leave `TODO(maddie)` markers where her code goes.
-  Don't write the implementation unless she asks for it outright.
+- **By default, the interaction core is Maddie's to write.** That covers
+  hover, hit zones, and the object state machines (Phase 3). For those,
+  explain the Phaser APIs involved, point at the docs, review what she writes,
+  and leave `TODO(maddie)` markers where her code goes. Don't write the
+  implementation unless she asks for it outright. She did ask for Phase 2
+  (pick up, carry, set down), so Claude wrote it, and `PHASE-2.md` walks
+  through it. Ask before assuming the same for later phases.
 - Scaffolding, tooling, tests, asset loading, and boilerplate are fair game to
   write.
 - When you do write game code, keep it readable for someone learning Phaser.
@@ -46,7 +48,7 @@ memory.
 | `scenes/` | One file per Phaser scene. `BenchScene` is the bench |
 | `objects/` | One class per interactive object. Each is positioned at the middle of its base, so its x/y match a `Spot` |
 | `assets/` | Images the game imports (just the placeholder cursor for now) |
-| `PHASE-2.md` | Maddie's guide for the pick-up/carry/set-down work |
+| `PHASE-2.md` | Walkthrough of how pick up / carry / set down works |
 | `reference/` | Design references (the layout sketch). Not shipped |
 
 Expected addition: `model/` for plain-TypeScript state machines with no Phaser
