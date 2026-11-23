@@ -10,6 +10,15 @@
   --nav-height: 88px;
 }
 
+/* Nav.astro stacks into a content-sized column at this breakpoint, so the
+   offset has to grow with it. Keep the breakpoint and value in step with the
+   nav's mobile layout, or the nav covers the top of every page. */
+@media (max-width: 600px) {
+  :root {
+    --nav-height: 138px;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

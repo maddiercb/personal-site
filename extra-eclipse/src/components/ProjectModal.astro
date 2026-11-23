@@ -1,5 +1,13 @@
 ---
+import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
+
+interface Props {
+  id: string;
+  title: string;
+  byline: string;
+  gallery?: ImageMetadata[];
+}
 
 const { id, title, byline, gallery = [] } = Astro.props;
 ---
