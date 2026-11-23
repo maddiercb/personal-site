@@ -19,9 +19,10 @@ code level, not just to ship it. That changes how to help:
   hover, hit zones, and the object state machines (Phase 3). For those,
   explain the Phaser APIs involved, point at the docs, review what she writes,
   and leave `TODO(maddie)` markers where her code goes. Don't write the
-  implementation unless she asks for it outright. She did ask for Phase 2
-  (pick up, carry, set down), so Claude wrote it, and `PHASE-2.md` walks
-  through it. Ask before assuming the same for later phases.
+  implementation unless she asks for it outright. She asked for Phase 2
+  (pick up, carry, set down) and Phase 3 (the state machines), so Claude
+  writes those, each with a `PHASE-<n>.md` walkthrough. Ask before assuming
+  the same for Phase 4 and later.
 - Scaffolding, tooling, tests, asset loading, and boilerplate are fair game to
   write.
 - When you do write game code, keep it readable for someone learning Phaser.

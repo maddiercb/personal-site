@@ -5,7 +5,9 @@ Forensics event. You burn small powder samples on wooden splints (sticks) and
 watch the flame color. The procedure is the game: every step is realistic, and
 a little more tedious than strictly necessary, on purpose.
 
-Status: **draft, all open items answered (2026-11-22).**
+Status: **draft, all open items answered (2026-11-22). Camera, depth scale,
+and drop highlight decided, and the overflow and whoomph consequences
+confirmed (2026-11-23).**
 
 ## Pillars
 
@@ -26,6 +28,16 @@ Status: **draft, all open items answered (2026-11-22).**
 ## Frame & camera
 
 - Fixed first-person view of one workbench. The camera never moves.
+- **The camera looks down at the counter**, as in the sketch. The counter top
+  is a deep surface: its back edge (against the wall) sits higher on screen
+  than its front edge, so in the background it reads as a trapezoid rather
+  than a strip. The wall, cabinets, and under-counter fronts face the camera
+  straight on.
+- **Slight depth scale.** Objects on the counter draw smaller the farther back
+  they sit: 100% at the front edge, 85% at the back edge, scaled by where their
+  base is between the two. This includes carried objects, which scale with the
+  pointer's height. Above the back edge they stay at 85%, and below the front
+  edge (shelves, drawer, trash) at 100%. Hit areas scale with the drawing.
 - Logical resolution **1920×1080** (16:9). Phaser scales it to fit the page and
   letterboxes when the aspect ratio doesn't match.
 - The background (cabinet undersides, wall, counter, under-counter fronts) is
@@ -56,7 +68,8 @@ under-counter storage.
 ```
 
 Rough zones in the 1920×1080 frame. These are starting numbers, and the
-graybox (Phase 4) will tune them.
+graybox (Phase 4) will tune them. Phase 4 also redraws the counter top as a
+trapezoid for the looking-down camera, which moves the counter spots.
 
 | Zone | x | y | Interactive? |
 | --- | --- | --- | --- |
@@ -101,6 +114,9 @@ him in v1.
   - **A splint can be dropped on the floor.** Click anywhere below the counter
     edge that isn't the trash. The splint is gone, and that's fine. It's the
     lazy alternative to the trash can.
+- **While you carry something, the spot it would land on lights up.** So you
+  always know where a click will put it. (For a splint over the floor area,
+  nothing lights up.)
 - **Click** an object while carrying something to use the carried thing on it
   (a splint on a jar = dip, a scoop on a tray = pour, a striker on the burner =
   strike).
