@@ -17,7 +17,12 @@ content. Nothing in `attic/` is built or deployed; don't edit it.
 npm run dev      # http://localhost:4321
 npm run build    # -> dist/
 npm run preview
+npm run check    # astro check: types in .astro and .ts files
 ```
+
+`npm run check` currently reports 4 implicit-`any` errors in
+`src/components/ProjectModal.astro`. They predate the check script. Anything
+beyond those four is new.
 
 There is a `.claude/launch.json` at the repo root, so `preview_start` with the
 name `site` will start the dev server and open it in the browser pane. Prefer
@@ -26,7 +31,15 @@ that over running the server with Bash.
 ## Conventions
 
 The site is deliberately dependency-light. Astro is the only runtime
-dependency, and it should stay that way unless there's a real reason.
+dependency for the site itself, and it should stay that way unless there's a
+real reason.
+
+The one exception is **Phaser**, which the Arcade games use. It must only ever
+be imported from a game page's `<script>`. Astro then puts it in that page's
+own bundle, and no other page downloads it. Check after a build: the Phaser
+chunk (about 1.4 MB, 355 KB gzipped) should appear only in
+`dist/arcade/<game>/index.html`. The build's "chunks larger than 500 kB"
+warning is that chunk, and it's expected.
 
 - **No UI framework.** There are no React/Vue/Svelte integrations installed and
   no plans for any. Interactive behavior is vanilla TypeScript in a page or
@@ -89,6 +102,20 @@ To pull in newly published reviews, use the `add-reviews` skill
 (`.claude/skills/add-reviews/SKILL.md` at the repo root). It finds reviews on
 Maddie's Buzz Center Stage author page that aren't here yet, picks pull quotes
 to her standards, and writes the markdown files.
+
+Games are a third collection — markdown in `src/content/games/`,
+frontmatter-only, rendered as cartridges (`src/components/Cartridge.astro`) on
+`src/pages/arcade.astro`. The cartridge look is ported from the old site's
+arcade in `attic/old-postgrad/`. Each game has three parts:
+
+- its page, `src/pages/arcade/<slug>.astro`, which the entry's `href` points
+  to. The page boots the game from its `<script>`.
+- its code, in `src/games/<slug>/`. Game folders have their own
+  `AGENTS.md`/`CLAUDE.md` with that game's rules. Read it before touching the
+  game.
+- its cover, in `src/assets/games/<slug>/`
+
+The nav keeps Arcade underlined on every page under `/arcade/`.
 
 `public/` is only for assets that must keep a stable URL and skip processing —
 currently favicons and the resume PDF.
