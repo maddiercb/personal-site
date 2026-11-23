@@ -1,0 +1,348 @@
+# Powder Bench — spec (v1)
+
+A first-person flame-test bench for the Arcade, inspired by the Science Olympiad
+Forensics event. You burn small powder samples on wooden splints (sticks) and
+watch the flame color. The procedure is the game: every step is realistic, and
+a little more tedious than strictly necessary, on purpose.
+
+Status: **draft, all open items answered (2026-11-22).**
+
+## Pillars
+
+1. **The procedure is the content.** No shortcuts and no auto-steps. If a real
+   person would have to set the beaker down to turn off the faucet, so does the
+   player.
+2. **Mistakes cost steps, never a mess.** Nothing spills, breaks, or ends up
+   lost on the floor. Mistakes show up as fire, gas, or contaminated samples,
+   and you fix them with more steps. The run never ends.
+3. **Mundane options are a feature.** Where a real lab gives you a lazy way and
+   a proper way, offer both. The proper way takes more steps and avoids a
+   consequence.
+4. **It looks like a finished coloring book.** Bold ink outlines, flat fills,
+   small intentional details. Even the flame looks hand-drawn.
+5. **Sandbox.** There's no score, no unknown to identify, and no ending. The
+   reward is the flame.
+
+## Frame & camera
+
+- Fixed first-person view of one workbench. The camera never moves.
+- Logical resolution **1920×1080** (16:9). Phaser scales it to fit the page and
+  letterboxes when the aspect ratio doesn't match.
+- The background (cabinet undersides, wall, counter, under-counter fronts) is
+  one static image. Everything you can interact with is a separate layer drawn
+  on top of it.
+
+## Layout
+
+Source: Maddie's sketch, [`reference/layout-sketch.jpg`](reference/layout-sketch.jpg).
+
+The view looks straight at a lab bench. From top to bottom: the underside of
+the upper cabinets, the back wall, the counter top, and the front of the
+under-counter storage.
+
+```
+┌────────────────────────────────────────────────────────────────────┐
+│ ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ upper cabinet undersides (scenery) ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔ │
+│                                              valve ⊸               │
+│        [splint box]                     burner ▲ ~~hose     faucet╮│
+│                         ( work spot )                        [sink]│
+│  (free counter)   [notebook]  [beaker spot]                        │
+│ ══════════════════════════ counter front edge ════════════════════ │
+│  ┌ shelf ──────────┐  ┌──── trash ────┐  ┌──── drawer ─────────┐   │
+│  │ beakers         │  │               │  │ striker, scoop,     │   │
+│  ├ shelf ──────────┤  │               │  │ plastic trays       │   │
+│  │ [▤][▤] holder   │  │               │  └─────────────────────┘   │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+Rough zones in the 1920×1080 frame. These are starting numbers, and the
+graybox (Phase 4) will tune them.
+
+| Zone | x | y | Interactive? |
+| --- | --- | --- | --- |
+| Upper cabinet undersides | 0–1920 | 0–110 | no |
+| Back wall | 0–1920 | 110–400 | only the gas valve |
+| Counter top | 0–1920 | 400–720 | surface you set things on |
+| Splint box | 330–620 | 330–520 | yes |
+| Free counter space | 150–600 | 560–720 | surface you set things on |
+| Notebook | 620–860 | 560–720 | no (v1 prop) |
+| Work spot (open box goes here) | 860–1160 | 420–560 | drop target |
+| Beaker spot | 900–1100 | 580–720 | drop target |
+| Bunsen burner | 1200–1400 | 250–620 | yes |
+| Gas valve (on wall) | 1450–1560 | 280–420 | yes |
+| Sink + faucet | 1560–1880 | 240–640 | yes |
+| Shelves (two, stacked) | 0–620 | 750–1080 | yes |
+| Powder box holder (lower shelf) | 60–560 | 920–1060 | yes |
+| Trash can | 640–1180 | 750–1080 | drop target |
+| Drawer | 1200–1920 | 750–1000 | yes |
+
+Both powder boxes live in a **holder on the lower shelf**: a small rack with
+two slots, one box per slot. You can pull either box straight out without
+moving the other one. The upper shelf keeps the beakers.
+
+## Player & cursor
+
+There are no hands. The player is Maddie's recurring character: a small, round
+guy in a dinosaur hoodie, hood up. The view is first-person, so you never see
+him in v1.
+
+- **v1: a placeholder custom cursor.** One simple image that replaces the
+  system pointer, to prove custom cursors work in the canvas. When you're
+  carrying something, the object follows the pointer with the cursor on top.
+- **Later:** a cursor that fits the character (a dino-hoodie sleeve or a
+  claw), with a few states.
+
+## Controls
+
+- **Click** an object to pick it up. It follows the pointer.
+- **Click** anywhere while carrying something to set it down. It lands on the
+  counter at the nearest open spot (or in a shelf or holder slot when you click
+  one). **Nothing falls on the floor**, with one exception:
+  - **A splint can be dropped on the floor.** Click anywhere below the counter
+    edge that isn't the trash. The splint is gone, and that's fine. It's the
+    lazy alternative to the trash can.
+- **Click** an object while carrying something to use the carried thing on it
+  (a splint on a jar = dip, a scoop on a tray = pour, a striker on the burner =
+  strike).
+- **Click** a fixture (faucet, drawer, gas valve, box lid, jar cap) with nothing
+  in hand to operate it.
+- **Press and hold** on the beaker's water while carrying a splint to soak it.
+  This is the only press-and-hold action. A small progress ring on the cursor
+  shows how long is left.
+- **One thing at a time.** You can carry only one object. Most of the tedium
+  comes from this.
+- Holding a splint **in the flame** means hovering it in the flame zone. You
+  don't click.
+
+## Objects
+
+| Object | Where it starts | States | Notes |
+| --- | --- | --- | --- |
+| Beaker (playable) | upper shelf | position, water level 0–100% | Overflows into the sink if it stays under a running faucet |
+| Other beakers | upper shelf | — | Scenery for v1 |
+| Faucet | sink | off / on | Fills whatever is under it. Into the sink if nothing is there |
+| Sink | right of burner | holding a burning splint? | Drop target for the beaker. Where you rinse the scoop. The only place a burning splint can go |
+| Splint box | counter, back-left | — | Endless supply of dry splints. Take one at a time |
+| Splint | in the splint box | dry / damp / soaked; clean / coated(sample); unlit / burning / smoking / out; charred % | The main thing you carry |
+| Drawer | under counter, right | closed / open | Holds the striker, the scoop, and a stack of trays. Opens and closes on click |
+| Flint striker | drawer | position | Strike = click on the burner barrel. Doesn't always catch |
+| Metal scoop | drawer | clean / loaded(sample) / dirty(sample) | Scoop from a jar, pour into a tray |
+| Plastic trays (stack) | drawer | — | Take one at a time. A tray holds a pinch of one sample |
+| Tray | counter once placed | empty / holding(sample, contaminated?) | One use, then trash |
+| Bunsen burner | counter, already hooked up | unlit / lit | Hose runs to the gas valve on the wall. No setup step |
+| Gas valve | wall, right of burner | level **off / 1 / 2 / 3**, direction up / down | See "Gas valve" below |
+| Powder box holder | lower shelf | slot 1 / slot 2: empty or holding a box | Either box fits either slot. Fixed in place, can't be picked up |
+| Sample box ×2 | holder, one per slot | closed / open, position | Colorful set and Scioly set. Open the lid to reach the jars. An open box won't slide into the holder, so you have to close the lid first |
+| Sample jar ×n | in its box | in box / out, capped / uncapped, contaminated? | A labeled jar of powder. Leaving it uncapped does nothing |
+| Notebook | counter, front | — | Prop for now. Becomes the answer sheet once there's an objective |
+| Trash can | under counter, center | — | Takes used splints (not burning ones) and trays |
+
+### Gas valve
+
+Each click moves the valve **one notch in its current direction**. It turns up
+from off to 3, then back down to off, then up again:
+
+```
+off → 1 → 2 → 3 → 2 → 1 → off → 1 → …
+```
+
+So the valve remembers which way it's turning. If you light the burner (off → 1)
+and then set a good flame (→ 2), shutting it off takes four clicks, and the
+first one passes through a roaring 3. The valve art should show its direction
+(an arrow or the angle of the handle), and the hover label says it too: "Gas
+valve — 2, turning up."
+
+| Level | Flame | Sample colors |
+| --- | --- | --- |
+| off | none (gas stops) | — |
+| 1 | small, lazy, yellow-tipped, can sputter out | weak, washed out |
+| 2 | steady blue with an inner cone (**the right one**) | true |
+| 3 | tall, roaring, lifts off the barrel | brief, hard to read. Sets splints on fire |
+
+The air collar is drawn on the burner but doesn't do anything in v1. The three
+gas levels carry the "get the flame right" step instead. That isn't how a real
+burner works (in real life the collar controls blue vs. yellow), but it's one
+control instead of two.
+
+## Procedures
+
+These are the step lists. Each line is one player action. They also become the
+state machines in Phase 3.
+
+### A. Fill the soak beaker
+1. Take the beaker from the shelf.
+2. Set it in the sink, under the faucet.
+3. Turn the faucet on. It fills over a few seconds.
+4. Turn the faucet off. *Forget, and it overflows into the sink.*
+5. Pick up the beaker and set it on the beaker spot.
+
+### B. Soak a splint
+1. Take a splint from the splint box.
+2. Press and hold on the water in the beaker for **about 3 seconds**. Let go
+   early and the splint is only damp.
+
+You soak each splint right before you use it. Splints don't sit in the beaker.
+
+### C. Light the burner
+1. Open the drawer and take the striker. Set it on the counter next to the
+   burner.
+2. Close the drawer. *Leave it open, and see Consequences.*
+3. Turn the gas valve to 1. *Gas is now flowing and nothing is lit. The clock
+   is running.*
+4. Pick up the striker and hold it over the burner barrel.
+5. Strike. Each strike has some chance to catch. Sparks every time, flame
+   sometimes.
+6. Set the striker down (or put it back in the drawer).
+7. Click the valve once more, to 2, for a good flame.
+
+This is the one-thing-at-a-time rule at its most annoying, and it's realistic:
+you can't hold a striker and turn a valve at the same time. So you stage the
+striker first. If you turn on the gas before you have the striker, the gas
+builds up while you go dig in the drawer.
+
+### D. Prepare a sample — two ways
+Common start:
+1. Pull either powder box out of the holder and set it on the work spot.
+2. Open the lid.
+3. Take a jar out and set it down. Uncap it.
+
+**D1. Direct dip (the lazy way)**
+4. Soak a splint (B).
+5. Dip it in the jar. The tip is now coated.
+
+**D2. Scoop and tray (the proper way)**
+4. Open the drawer. Take a tray and set it on the counter.
+5. Take the scoop. Click the jar to scoop, then click the tray to pour.
+6. Set the scoop down. It's now dirty with that sample.
+7. Soak a splint (B) and dip it in the tray.
+
+The tray way takes more steps, but it keeps the jar clean (see Consequences).
+
+### E. Burn it
+1. Hover the coated tip at the edge of the flame. The flame shows the sample's
+   color for a few seconds, then fades back to normal as the powder burns off.
+   The splint chars.
+2. Get rid of the splint: the trash, or drop it on the floor. Trash the tray
+   too, if you used one.
+3. Optional cleanup: recap the jar and put it back in its box. Close the box
+   and slide it into an empty slot in the holder. Rinse the scoop under the
+   running faucet.
+
+### F. Shut down
+1. Click the gas valve down to off. The flame goes out.
+2. Everything else back where it was, if you feel like it.
+
+The sandbox never ends. There's no "done" state.
+
+## Splints on fire
+
+A splint in the flame **catches fire** if any of these happen:
+
+- **Too deep.** The tip goes into the core of the flame instead of staying at
+  its edge. The flame zone has an outer band (good for reading colors) and a
+  hot core near the barrel.
+- **Flame too big.** The gas is at 3.
+- **Held too long.** It stays in the flame past a time limit. Dry or damp
+  splints hit the limit sooner than soaked ones.
+
+A burning splint:
+
+- **Can't go in the trash or on the floor.** Clicking there does nothing.
+- **Can go in the sink.** It sits there smoking. Nothing bad happens; it
+  just smokes until you turn on the water.
+- **Turning on the faucet puts it out.** After that it's an ordinary used
+  splint you can trash or drop on the floor.
+
+## Consequences
+
+| Mistake | What happens | How you fix it |
+| --- | --- | --- |
+| Faucet left on with the beaker under it | Beaker overflows into the sink | Turn it off |
+| Faucet left on, nothing under it | Running water (animated stream) | Turn it off |
+| Gas on, unlit, for a while | Gas buildup. Striking after a long buildup gives a big **whoomph** flash | Light it sooner, or turn the gas off and wait |
+| Splint catches fire | See "Splints on fire" | Put it in the sink and turn on the water |
+| Gas at 1 or 3 | Sample colors are washed out (1) or flash by too fast to read (3), and 3 sets splints on fire | Set it to 2 |
+| Reusing a splint | It's still coated in the last sample, so the colors mix | Use a fresh one |
+| **Double-dipping a used splint in a jar** (D1) | That jar is **contaminated for the rest of the session**. Every future test from it shows both colors | Nothing. This is why trays exist |
+| Scooping with a dirty scoop (D2) | The tray gets both samples | Rinse the scoop at the sink first |
+| Drawer left open | The open drawer sticks out over the trash can, so you can't drop things in | Close the drawer |
+
+## Chemistry
+
+Flame colors are approximate. They come from the metal cation, which is why all
+the sodium salts look alike. That's one reason the Scioly set is fun: half the
+jars look the same in the flame.
+
+### Colorful set
+| Sample | Flame |
+| --- | --- |
+| Lithium chloride | crimson red |
+| Sodium chloride | bright yellow-orange, long-lasting |
+| Potassium chloride | pale lilac, faint, short |
+| Calcium chloride | orange-red / brick |
+| Strontium chloride | intense red |
+| Barium chloride | pale apple green |
+| Copper(II) chloride | blue-green |
+
+### Scioly set
+All 15, confirmed by Maddie.
+
+| Sample | Flame |
+| --- | --- |
+| Sodium acetate | yellow-orange |
+| Sodium chloride | yellow-orange |
+| Sodium hydrogen carbonate | yellow-orange |
+| Sodium carbonate | yellow-orange |
+| Lithium chloride | crimson |
+| Potassium chloride | lilac |
+| Calcium nitrate | orange-red |
+| Calcium sulfate | orange-red, weak |
+| Calcium carbonate | orange-red, weak |
+| Cornstarch | no color. Sparks and chars |
+| Glucose | no color. Melts, bubbles, chars, smells like caramel |
+| Sucrose | no color. Melts, bubbles, chars, smells like caramel |
+| Magnesium sulfate | no color |
+| Boric acid | green |
+| Ammonium chloride | no color |
+
+### Realism rules worth keeping
+- **Sodium contaminates everything.** A trace of yellow at the start of most
+  flames is realistic. Potassium's lilac is easy to miss next to it.
+- **Wood adds its own orange.** That's why splints get soaked, and why a
+  burning splint muddies the reading.
+
+## Art direction
+
+- Bold, even-weight ink outlines and flat fills, with at most one shadow tone
+  per color. No gradients except, maybe, inside the flame.
+- Small intentional details: a chipped beaker rim, a sharpie label on each jar,
+  "STIX" written on the splint box, a doodled-on notebook cover.
+- The flame is drawn in the same outline style (an inked flame shape, flat
+  color bands), animated by swapping and warping shapes rather than with a
+  particle system. A sample changes the fill colors and the flicker.
+- Prototype art is Phaser shapes with thick strokes, so the graybox already
+  reads as "ink."
+- **Site tie-in:** the site's salmon `#f58f7c` is the border around the game
+  frame on the page. Inside the bench it only appears where it fits naturally
+  (a label, a sticky note), never as a main color.
+
+## Accessibility
+
+- Every object has a hover label (name + state: "Gas valve — 2, turning up").
+- A **lab notes** readout describes the current flame in words ("persistent
+  crimson red"). That way color isn't the only signal, and it suits the
+  forensics feel.
+- `prefers-reduced-motion` slows the flame flicker and removes screen flashes
+  (the whoomph becomes a still frame).
+
+## Out of scope for v1
+
+- An objective, unknown identification, scoring, or a usable notebook
+- Setting up the burner (hose, placement). It starts ready
+- Seeing the player character, or a character-themed cursor
+- Safety gear (goggles, gloves)
+- Spills, breakage, or anything landing on the floor (except splints)
+- Keyboard controls (later)
+- Sound (later)
+- Other forensics tests (solubility, iodine, vinegar, pH, chromatography)
+- A moving camera, multiple benches, mobile/touch tuning beyond "it scales"
