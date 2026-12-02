@@ -28,8 +28,13 @@ import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
 // so whatever sits nearer the front draws over whatever sits behind it.
 const BENCH_DEPTH = 0;
 const SPOT_HIGHLIGHT_DEPTH = 1;
-const CARRIED_DEPTH = 10_000;
 const TRAY_DEPTH = 20_000;
+// Above the open box too, so you can hold something over its wells.
+const CARRIED_DEPTH = 30_000;
+
+// The open box is a close-up, so whatever you're holding is drawn bigger to
+// match. Roughly to scale with the wells, but not so big it fills the screen.
+const TRAY_ZOOM = 2;
 
 // How long an empty beaker takes to fill under the running faucet.
 const FILL_MS = 4000;
@@ -100,8 +105,8 @@ export class BenchScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setInteractive()
       .on("pointerdown", () => {
-        // Holding something: let the click fall through and set it down.
-        if (this.held) return;
+        // Opens whether or not you're holding something. What you hold stays
+        // in hand, drawn at the close-up's scale.
         this.openSciolyBox();
       });
 
@@ -130,7 +135,9 @@ export class BenchScene extends Phaser.Scene {
     );
 
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
-      if (this.held) this.setDown(pointer);
+      // While a box is open, clicks belong to the box: nothing in hand gets
+      // set down until it's closed.
+      if (this.held && !this.openBox.length) this.setDown(pointer);
     });
   }
 
@@ -166,7 +173,20 @@ export class BenchScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setDepth(TRAY_DEPTH)
       .setInteractive()
-      .on("pointerdown", () => this.closeBox());
+      .on(
+        "pointerdown",
+        (
+          _pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          this.closeBox();
+          // The box is closed by now, so without this the same click would
+          // reach the scene and set down whatever's in hand.
+          event.stopPropagation();
+        },
+      );
 
     const tray = new SampleTray(
       this,
@@ -179,11 +199,13 @@ export class BenchScene extends Phaser.Scene {
     ).setDepth(TRAY_DEPTH + 1);
 
     this.openBox = [backdrop, tray];
+    this.carry(this.input.activePointer);
   }
 
   private closeBox() {
     for (const thing of this.openBox) thing.destroy();
     this.openBox = [];
+    this.carry(this.input.activePointer);
   }
 
   // Each object sets up its own hit area; this wires up the click that picks
@@ -251,7 +273,8 @@ export class BenchScene extends Phaser.Scene {
     // worldX/worldY are already in the 1920×1080 game space, whatever size
     // the canvas is on screen. Each object's position is its base, so shift
     // it down by its hold offset to hold it where it looks natural.
-    const scale = depthScale(pointer.worldY);
+    const zoomed = this.openBox.length > 0;
+    const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
     this.held
       .setScale(scale)
       .setPosition(
@@ -259,7 +282,7 @@ export class BenchScene extends Phaser.Scene {
         pointer.worldY + this.held.holdOffset * scale,
       );
 
-    if (this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
+    if (zoomed || this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
       this.spotHighlight.clear();
     } else {
       this.highlight(nearestSpot(pointer.worldX, pointer.worldY));

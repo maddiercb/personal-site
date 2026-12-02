@@ -229,6 +229,8 @@ builds up while you go dig in the drawer.
 > below (pulling the box out onto the work spot, jars with caps) are still
 > the target. Wells may replace jars; that's undecided. The Colors box isn't
 > clickable yet.
+> You can open the box while holding something. It stays in hand, drawn at
+> 2× to match the close-up, and isn't set down until the box is closed.
 
 Common start:
 1. Pull either powder box out of the holder and set it on the work spot.
