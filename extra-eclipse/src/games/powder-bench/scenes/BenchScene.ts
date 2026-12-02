@@ -177,8 +177,10 @@ export class BenchScene extends Phaser.Scene {
       this,
       this.gasValveModel,
       {
-        // One thing at a time, same as the faucet.
-        onClick: () => (this.held ? false : undefined),
+        // One thing at a time, same as the faucet, except for the striker:
+        // you can turn the gas up while holding it ready to strike.
+        onClick: () =>
+          this.held && !(this.held instanceof Striker) ? false : undefined,
         onTurned: () => {
           const { level } = this.gasValveModel;
           console.log(`Gas: ${level === 0 ? "off" : `level ${level}`}`);

@@ -53,12 +53,23 @@ export class GasValve {
         new Phaser.Geom.Rectangle(1455, 276, 130, 126),
         Phaser.Geom.Rectangle.Contains,
       )
-      .on("pointerdown", () => {
-        if (handlers.onClick() === false) return;
-        this.model.click();
-        this.drawHandle();
-        handlers.onTurned();
-      });
+      .on(
+        "pointerdown",
+        (
+          _pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          if (handlers.onClick() === false) return;
+          this.model.click();
+          this.drawHandle();
+          handlers.onTurned();
+          // The click turned the valve, so it shouldn't also reach the scene
+          // and set down whatever's in hand.
+          event.stopPropagation();
+        },
+      );
 
     this.drawHandle();
   }

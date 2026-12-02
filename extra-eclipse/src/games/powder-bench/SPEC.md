@@ -213,6 +213,9 @@ You soak each splint right before you use it. Splints don't sit in the beaker.
 > flame follows the "Gas levels" table, including at 1 if you turn it down,
 > and turning the gas off puts it out. The gas-buildup whoomph is still to
 > come.
+> The gas valve can be turned with the striker in hand, an exception to the
+> one-thing-at-a-time rule. (This replaces staging the striker on the counter
+> in steps 1–4 below.)
 1. Open the drawer and take the striker. Set it on the counter next to the
    burner.
 2. Close the drawer. *Leave it open, and see Consequences.*
