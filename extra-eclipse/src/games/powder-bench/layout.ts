@@ -77,14 +77,21 @@ export type Spot = { name: string; x: number; y: number };
 
 export const SPOTS: Spot[] = [
   { name: "upper-shelf", x: 200, y: 900 },
-  // Inside the drawer. Only usable while it's open (see BenchScene).
-  { name: "drawer", x: 1480, y: 832 },
+  // Inside the drawer, left to right. Only usable while it's open (see
+  // isDrawerSpot and BenchScene).
+  { name: "drawer-left", x: 1340, y: 832 },
+  { name: "drawer-middle", x: 1580, y: 870 },
+  { name: "drawer-right", x: 1790, y: 860 },
   { name: "free-counter", x: 375, y: 690 },
   { name: "work-spot", x: 1010, y: 540 },
   { name: "beaker-spot", x: 1000, y: 700 },
   // Right under the spout, so a beaker set in the sink catches the stream.
   { name: "sink", x: 1715, y: 560 },
 ];
+
+export function isDrawerSpot(name: string | null) {
+  return name?.startsWith("drawer-") ?? false;
+}
 
 export function nearestSpot(x: number, y: number, spots: Spot[] = SPOTS) {
   let best = spots[0];

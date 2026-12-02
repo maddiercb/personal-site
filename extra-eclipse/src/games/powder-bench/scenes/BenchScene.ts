@@ -16,6 +16,7 @@ import {
   TRASH_BAY,
   depthScale,
   inside,
+  isDrawerSpot,
   nearestSpot,
   type Spot,
 } from "../layout";
@@ -30,8 +31,10 @@ import { Faucet } from "../objects/Faucet";
 import { Flame } from "../objects/Flame";
 import { GasValve } from "../objects/GasValve";
 import { SampleTray } from "../objects/SampleTray";
+import { Pipette } from "../objects/Pipette";
 import { Splint } from "../objects/Splint";
 import { Striker } from "../objects/Striker";
+import { WellPlate } from "../objects/WellPlate";
 import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
 
 // Draw order. Objects resting on the bench use their base y as their depth,
@@ -50,7 +53,7 @@ const TRAY_ZOOM = 2;
 const FILL_MS = 4000;
 
 // Anything you can pick up and carry.
-type Carryable = Beaker | Splint | Striker;
+type Carryable = Beaker | Splint | Striker | WellPlate | Pipette;
 
 export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
@@ -166,9 +169,17 @@ export class BenchScene extends Phaser.Scene {
       SPOT_HIGHLIGHT_DEPTH - 0.5,
     );
 
-    const striker = new Striker(this, 0, 0);
-    this.makeCarryable(striker);
-    this.rest(striker, SPOTS.find((spot) => spot.name === "drawer")!);
+    // The drawer starts stocked: the striker, a spot plate, and a pipette.
+    const spot = (name: string) => SPOTS.find((s) => s.name === name)!;
+    const stock: Array<[Carryable, string]> = [
+      [new Striker(this, 0, 0), "drawer-left"],
+      [new WellPlate(this, 0, 0), "drawer-middle"],
+      [new Pipette(this, 0, 0), "drawer-right"],
+    ];
+    for (const [thing, spotName] of stock) {
+      this.makeCarryable(thing);
+      this.rest(thing, spot(spotName));
+    }
     this.showDrawerContents();
 
     this.flame = new Flame(this, this.burnerModel, this.gasValveModel, BURNER.baseY);
@@ -466,7 +477,7 @@ export class BenchScene extends Phaser.Scene {
   // The drawer spot only exists while the drawer is open.
   private availableSpots() {
     return SPOTS.filter(
-      (spot) => spot.name !== "drawer" || this.drawerModel.open,
+      (spot) => !isDrawerSpot(spot.name) || this.drawerModel.open,
     );
   }
 
@@ -474,7 +485,7 @@ export class BenchScene extends Phaser.Scene {
   private showDrawerContents() {
     const open = this.drawerModel.open;
     for (const thing of this.things) {
-      if (thing.restingOn !== "drawer") continue;
+      if (!isDrawerSpot(thing.restingOn)) continue;
       thing.setVisible(open);
       if (thing.input) thing.input.enabled = open;
     }
