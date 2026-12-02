@@ -84,18 +84,11 @@ export class Striker extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  // The cup's offset from the striker's middle at a given scale, after the
-  // tilt. Carrying uses it to hold the striker by its cup, so the pointer is
-  // where it strikes.
-  cupOffset(scale = this.scaleX) {
-    const point = new Phaser.Math.Vector2(CUP_X * scale, 0);
-    point.rotate(this.rotation);
-    return point;
-  }
-
-  // Where the cup is in the scene: where the sparks fly from.
+  // Where the cup is in the scene, after the striker's position, size, and
+  // tilt: where the sparks fly from.
   cupPosition() {
-    const offset = this.cupOffset();
+    const offset = new Phaser.Math.Vector2(CUP_X * this.scaleX, 0);
+    offset.rotate(this.rotation);
     return { x: this.x + offset.x, y: this.y + offset.y };
   }
 }

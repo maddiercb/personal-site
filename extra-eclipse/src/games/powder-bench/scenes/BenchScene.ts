@@ -173,27 +173,6 @@ export class BenchScene extends Phaser.Scene {
 
     this.flame = new Flame(this, this.burnerModel, this.gasValveModel, BURNER.baseY);
 
-    // The strike zone: the burner's mouth and the air just above it. Holding
-    // the striker and clicking here strikes it instead of setting it down.
-    const mouth = burnerTop();
-    this.add
-      .zone(mouth.x - 70, mouth.y - 150, 140, 175)
-      .setOrigin(0, 0)
-      .setInteractive()
-      .on(
-        "pointerdown",
-        (
-          _pointer: Phaser.Input.Pointer,
-          _localX: number,
-          _localY: number,
-          event: Phaser.Types.Input.EventData,
-        ) => {
-          if (!(this.held instanceof Striker)) return;
-          this.strike(this.held);
-          event.stopPropagation();
-        },
-      );
-
     this.gasValve = new GasValve(
       this,
       this.gasValveModel,
@@ -215,7 +194,15 @@ export class BenchScene extends Phaser.Scene {
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       // While a box is open, clicks belong to the box: nothing in hand gets
       // set down until it's closed.
-      if (this.held && !this.openBox.length) this.setDown(pointer);
+      if (!this.held || this.openBox.length) return;
+
+      // With the striker in hand, a click with its cup over the burner's
+      // mouth is a strike, not a set-down.
+      if (this.held instanceof Striker && this.cupOverBurner(this.held)) {
+        this.strike(this.held);
+        return;
+      }
+      this.setDown(pointer);
     });
   }
 
@@ -378,17 +365,12 @@ export class BenchScene extends Phaser.Scene {
     // it down by its hold offset to hold it where it looks natural.
     const zoomed = this.openBox.length > 0;
     const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
-    this.held.setScale(scale);
-    if (this.held instanceof Striker) {
-      // Held by the cup: the pointer is the striking point.
-      const cup = this.held.cupOffset(scale);
-      this.held.setPosition(pointer.worldX - cup.x, pointer.worldY - cup.y);
-    } else {
-      this.held.setPosition(
+    this.held
+      .setScale(scale)
+      .setPosition(
         pointer.worldX,
         pointer.worldY + this.held.holdOffset * scale,
       );
-    }
 
     if (zoomed || this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
       this.spotHighlight.clear();
@@ -413,15 +395,30 @@ export class BenchScene extends Phaser.Scene {
     this.spotHighlight.clear();
   }
 
-  // Squeezing the striker: always sparks, and lights the burner if gas is
-  // flowing. (SPEC.md says a strike only sometimes catches; for now it
-  // always does.)
+  // The burner's mouth and the air just above it, where the striker's cup
+  // has to be for a strike to reach the gas.
+  private cupOverBurner(striker: Striker) {
+    const cup = striker.cupPosition();
+    const mouth = burnerTop();
+    return (
+      Math.abs(cup.x - mouth.x) <= 60 &&
+      cup.y >= mouth.y - 130 &&
+      cup.y <= mouth.y + 20
+    );
+  }
+
+  // Squeezing the striker: always sparks. Whether it lights depends on the
+  // gas level and some luck (BurnerModel.LIGHT_CHANCE); if it doesn't,
+  // strike again.
   private strike(striker: Striker) {
     const cup = striker.cupPosition();
     this.sparks(cup.x, cup.y);
-    if (this.gasValveModel.on && !this.burnerModel.lit) {
-      this.burnerModel.lit = true;
+    if (this.burnerModel.lit) return;
+    const level = this.gasValveModel.level;
+    if (this.burnerModel.strike(level)) {
       console.log("Burner lit");
+    } else {
+      console.log(level === 0 ? "Sparks, but no gas" : `Sparks, no catch (gas level ${level})`);
     }
   }
 

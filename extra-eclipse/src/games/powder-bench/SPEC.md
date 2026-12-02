@@ -206,12 +206,13 @@ You soak each splint right before you use it. Splints don't sit in the beaker.
 
 ### C. Light the burner
 
-> **Interim build (2026-12-01).** The striker is carried by its cup, tilted
-> 35° so it lines up with the burner. Clicking the burner's mouth (or just
-> above it) with the striker in hand always sparks. If gas is on at any
-> level, it always lights. A flame at each level follows the "Gas levels"
-> table, and turning the gas off puts it out. Strikes that fail to catch, and
-> the gas-buildup whoomph, are still to come.
+> **Interim build (2026-12-01).** The striker is held by its middle, tilted
+> 35° so it lines up with the burner. Clicking with its cup over the burner's
+> mouth always sparks. Whether it lights depends on the gas level: never at
+> 1, 30% of strikes at 2, 65% at 3. Otherwise you strike again. Once lit, the
+> flame follows the "Gas levels" table, including at 1 if you turn it down,
+> and turning the gas off puts it out. The gas-buildup whoomph is still to
+> come.
 1. Open the drawer and take the striker. Set it on the counter next to the
    burner.
 2. Close the drawer. *Leave it open, and see Consequences.*
