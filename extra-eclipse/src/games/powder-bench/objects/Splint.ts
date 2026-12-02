@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { drawCoating } from "../art/coating";
 import { rect } from "../art/ink";
 import { SplintModel } from "../model/SplintModel";
 import { INK, STICK, WATER, WOOD } from "../palette";
@@ -63,5 +64,7 @@ export class Splint extends Phaser.GameObjects.Container {
         .lineStyle(3, INK, 1)
         .lineBetween(left + TIP_LENGTH, top, left + TIP_LENGTH, 0);
     }
+
+    drawCoating(this.art, this.model.coating, left, top, TIP_LENGTH, SPLINT_THICKNESS);
   }
 }

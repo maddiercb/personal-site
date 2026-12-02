@@ -12,7 +12,7 @@ const CRYSTAL_EDGE = 0xaeb3b8;
 
 // A small seeded random generator, so each well's speckles land in the same
 // places every time the box opens instead of shimmering.
-function seeded(seed: number) {
+export function seeded(seed: number) {
   let t = seed + 0x6d2b79f5;
   return () => {
     t = (t + 0x6d2b79f5) | 0;

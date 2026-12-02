@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { drawFixtures } from "../art/fixtures";
 import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
-import { SCIOLY_SAMPLES } from "../data/samples";
+import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
   GAME_HEIGHT,
@@ -195,11 +195,29 @@ export class BenchScene extends Phaser.Scene {
       SCIOLY_SAMPLES,
       "SCIOLY",
       BOX_SCIOLY,
-      (sample) => console.log(sample.name),
+      (sample) => this.pickFromWell(sample),
     ).setDepth(TRAY_DEPTH + 1);
 
     this.openBox = [backdrop, tray];
     this.carry(this.input.activePointer);
+  }
+
+  // Clicking a well: with a splint in hand, dip it; otherwise just say what
+  // the well holds.
+  private pickFromWell(sample: Sample) {
+    if (!(this.held instanceof Splint)) {
+      console.log(sample.name);
+      return;
+    }
+    const splint = this.held;
+    if (splint.model.dip(sample)) {
+      splint.refresh();
+      console.log(
+        `Splint coated: ${splint.model.coating.map((s) => s.name).join(" + ")}`,
+      );
+    } else {
+      console.log(`${sample.name} won't stick to a dry splint`);
+    }
   }
 
   private closeBox() {
