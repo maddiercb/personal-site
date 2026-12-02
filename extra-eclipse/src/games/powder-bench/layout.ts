@@ -44,6 +44,15 @@ export function inside(box: Box, x: number, y: number) {
   );
 }
 
+// The gas hose: from the wall valve's stub, curving across the counter to the
+// burner's inlet. [start, control point, end] of a quadratic curve, shared by
+// the hose art and the gas-flow animation.
+export const HOSE_PATH: [[number, number], [number, number], [number, number]] = [
+  [1501, 398],
+  [1470, 560],
+  [1338, 556],
+];
+
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
 // their height.

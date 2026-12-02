@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import {
   COLORS_BOX,
+  HOSE_PATH,
   COUNTER_LIP_BOTTOM,
   SCIOLY_BOX,
   SPLINT_BOX,
@@ -20,7 +21,6 @@ import {
   NOTEBOOK,
   SALMON,
   STICK,
-  VALVE_HANDLE,
   WOOD,
   WOOD_DARK,
   WOOD_LIGHT,
@@ -107,11 +107,10 @@ function drawGasLine(g: Phaser.GameObjects.Graphics) {
   // Wall valve: a plate, a stub down to the counter, and the handle.
   roundRect(g, METAL, 1466, 286, 70, 70, 10);
   tube(g, METAL_DARK, [[1501, 356], [1501, 396]], 14);
-  tube(g, VALVE_HANDLE, [[1501, 320], [1572, 320]], 16);
-  ellipse(g, METAL_DARK, 1501, 320, 26, 26, 4);
+  // The handle turns with the gas level, so objects/GasValve.ts draws it.
 
   // Rubber hose across the counter to the burner's inlet.
-  tube(g, HOSE, curve([1501, 398], [1470, 560], [1338, 556]), 14);
+  tube(g, HOSE, curve(...HOSE_PATH), 14);
 
   // Bunsen burner, scaled for how far back it sits.
   const baseY = 590;

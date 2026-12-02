@@ -18,8 +18,10 @@ import {
 } from "../layout";
 import { BeakerModel } from "../model/BeakerModel";
 import { FaucetModel } from "../model/FaucetModel";
+import { GasValveModel } from "../model/GasValveModel";
 import { Beaker } from "../objects/Beaker";
 import { Faucet } from "../objects/Faucet";
+import { GasValve } from "../objects/GasValve";
 import { SampleTray } from "../objects/SampleTray";
 import { Splint } from "../objects/Splint";
 import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
@@ -49,6 +51,9 @@ export class BenchScene extends Phaser.Scene {
   // Game state, separate from the drawings (see model/).
   readonly faucetModel = new FaucetModel();
   readonly beakerModel = new BeakerModel();
+  readonly gasValveModel = new GasValveModel();
+
+  private gasValve!: GasValve;
 
   // The open sample box and the dimmed bench behind it, while one is open.
   private openBox: Phaser.GameObjects.GameObject[] = [];
@@ -130,6 +135,20 @@ export class BenchScene extends Phaser.Scene {
       { handle: SPOT_HIGHLIGHT_DEPTH + 1, stream: sink.y - 1 },
     );
 
+    this.gasValve = new GasValve(
+      this,
+      this.gasValveModel,
+      {
+        // One thing at a time, same as the faucet.
+        onClick: () => (this.held ? false : undefined),
+        onTurned: () => {
+          const { level } = this.gasValveModel;
+          console.log(`Gas: ${level === 0 ? "off" : `level ${level}`}`);
+        },
+      },
+      SPOT_HIGHLIGHT_DEPTH + 1,
+    );
+
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) =>
       this.carry(pointer),
     );
@@ -144,6 +163,8 @@ export class BenchScene extends Phaser.Scene {
   // Runs every frame. `delta` is the milliseconds since the last frame, so
   // filling takes the same time however fast the browser draws.
   update(_time: number, delta: number) {
+    this.gasValve.update(delta);
+
     const filling =
       this.faucetModel.on && this.beaker.restingOn === "sink";
 
