@@ -1,9 +1,13 @@
 import Phaser from "phaser";
 import { rect } from "../art/ink";
-import { STICK, WOOD } from "../palette";
+import { SplintModel } from "../model/SplintModel";
+import { INK, STICK, WATER, WOOD } from "../palette";
 
 export const SPLINT_LENGTH = 190;
 export const SPLINT_THICKNESS = 12;
+
+// The end that gets dipped: the left end, this many pixels long.
+const TIP_LENGTH = 46;
 
 // One wooden splint, lying flat. Like every object, (0, 0) is the middle of
 // its base, here the middle of its bottom edge.
@@ -15,16 +19,17 @@ export class Splint extends Phaser.GameObjects.Container {
   // The spot it's resting on, or null while carried.
   restingOn: string | null = null;
 
+  // Every splint has its own state, so each one keeps its own model.
+  readonly model = new SplintModel();
+
+  private art: Phaser.GameObjects.Graphics;
+
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
 
-    const art = scene.add.graphics();
-    rect(art, STICK, -SPLINT_LENGTH / 2, -SPLINT_THICKNESS, SPLINT_LENGTH, SPLINT_THICKNESS, 4);
-    // One line of wood grain, so it reads as wood and not as a bar.
-    art
-      .lineStyle(2, WOOD, 1)
-      .lineBetween(-SPLINT_LENGTH / 2 + 20, -SPLINT_THICKNESS / 2, SPLINT_LENGTH / 2 - 40, -SPLINT_THICKNESS / 2 - 1);
-    this.add(art);
+    this.art = scene.add.graphics();
+    this.add(this.art);
+    this.refresh();
 
     // Taller than the drawing: a 12px-high target is hard to hit.
     this.setInteractive(
@@ -33,5 +38,30 @@ export class Splint extends Phaser.GameObjects.Container {
     );
 
     scene.add.existing(this);
+  }
+
+  // Redraw to match the model. Call after changing it.
+  refresh() {
+    const left = -SPLINT_LENGTH / 2;
+    const top = -SPLINT_THICKNESS;
+
+    this.art.clear();
+    rect(this.art, STICK, left, top, SPLINT_LENGTH, SPLINT_THICKNESS, 4);
+    // One line of wood grain, so it reads as wood and not as a bar.
+    this.art
+      .lineStyle(2, WOOD, 1)
+      .lineBetween(left + 20, top / 2, SPLINT_LENGTH / 2 - 40, top / 2 - 1);
+
+    if (this.model.wet) {
+      // The dipped end soaks up water: tint it, then mark where the wet part
+      // stops with a short ink line, like a water line on the wood.
+      this.art
+        .fillStyle(WATER, 1)
+        .fillRect(left, top, TIP_LENGTH, SPLINT_THICKNESS)
+        .lineStyle(4, INK, 1)
+        .strokeRect(left, top, SPLINT_LENGTH, SPLINT_THICKNESS)
+        .lineStyle(3, INK, 1)
+        .lineBetween(left + TIP_LENGTH, top, left + TIP_LENGTH, 0);
+    }
   }
 }

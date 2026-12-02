@@ -197,7 +197,13 @@ export class BenchScene extends Phaser.Scene {
         _localY: number,
         event: Phaser.Types.Input.EventData,
       ) => {
-        if (this.held) return;
+        // With something in hand, clicking another object uses the carried
+        // thing on it (SPEC.md → Controls). If that does nothing, the click
+        // falls through to the scene and sets the carried thing down.
+        if (this.held) {
+          if (this.use(this.held, thing)) event.stopPropagation();
+          return;
+        }
         this.pickUp(thing, pointer);
         // The same click would otherwise reach the scene's pointerdown and
         // set the thing straight back down.
@@ -206,9 +212,28 @@ export class BenchScene extends Phaser.Scene {
     );
   }
 
+  // Use the carried thing on a target. Returns true if something happened.
+  private use(carried: Carryable, target: Carryable) {
+    if (
+      carried instanceof Splint &&
+      target instanceof Beaker &&
+      target.model.level > 0
+    ) {
+      carried.model.wet = true;
+      carried.refresh();
+      console.log("Splint dipped: wet");
+      return true;
+    }
+    return false;
+  }
+
   private pickUp(thing: Carryable, pointer: Phaser.Input.Pointer) {
     this.held = thing;
     thing.restingOn = null;
+    // The carried thing sits under the pointer, so it would catch every
+    // click itself and hide whatever it's held over. Switch its own input
+    // off while it's in hand.
+    if (thing.input) thing.input.enabled = false;
     thing.setDepth(CARRIED_DEPTH);
     this.carry(pointer);
   }
@@ -258,6 +283,7 @@ export class BenchScene extends Phaser.Scene {
 
   private rest(thing: Carryable, spot: Spot) {
     thing.restingOn = spot.name;
+    if (thing.input) thing.input.enabled = true;
     thing
       .setPosition(spot.x, spot.y)
       .setScale(depthScale(spot.y))

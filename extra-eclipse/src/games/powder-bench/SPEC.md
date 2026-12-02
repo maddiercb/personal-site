@@ -193,6 +193,11 @@ state machines in Phase 3.
 5. Pick up the beaker and set it on the beaker spot.
 
 ### B. Soak a splint
+
+> **Interim build (2026-12-01).** Holding a splint and *clicking* a beaker
+> with any water in it wets the splint at once. Its left end turns blue. The
+> press-and-hold and the dry / damp / soaked stages below are still the
+> target.
 1. Take a splint from the splint box.
 2. Press and hold on the water in the beaker for **about 3 seconds**. Let go
    early and the splint is only damp.
