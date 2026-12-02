@@ -97,9 +97,8 @@ function drawSink(g: Phaser.GameObjects.Graphics) {
     ...curve([1690, 296], [1725, 296], [1725, 334]),
     [1725, 352],
   ], 14);
-  // Lever handle at the base.
-  tube(g, METAL, [[1655, 424], [1700, 410]], 10);
-  ellipse(g, METAL_DARK, 1702, 409, 18, 18, 4);
+  // The lever handle and the water stream change with the faucet's state, so
+  // they're drawn by objects/Faucet.ts, not here.
 }
 
 function drawGasLine(g: Phaser.GameObjects.Graphics) {

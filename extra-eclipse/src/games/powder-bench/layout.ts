@@ -43,7 +43,8 @@ export const SPOTS: Spot[] = [
   { name: "free-counter", x: 375, y: 690 },
   { name: "work-spot", x: 1010, y: 540 },
   { name: "beaker-spot", x: 1000, y: 700 },
-  { name: "sink", x: 1660, y: 560 },
+  // Right under the spout, so a beaker set in the sink catches the stream.
+  { name: "sink", x: 1715, y: 560 },
 ];
 
 export function nearestSpot(x: number, y: number, spots: Spot[] = SPOTS) {

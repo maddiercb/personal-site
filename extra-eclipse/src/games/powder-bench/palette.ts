@@ -20,6 +20,7 @@ export const WOOD_DARK = 0x9c7146;
 export const METAL = 0xc9ccd1;
 export const METAL_DARK = 0x8d9298;
 export const GLASS = 0xe3f3f7;
+export const WATER = 0x6ec6f0;
 export const HIGHLIGHT = 0xfbfaf6;
 export const HOSE = 0xe07a3f;
 export const VALVE_HANDLE = 0xf7c948;

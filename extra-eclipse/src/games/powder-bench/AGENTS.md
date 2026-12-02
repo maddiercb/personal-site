@@ -54,8 +54,10 @@ memory.
 | `PHASE-2.md` | Walkthrough of how pick up / carry / set down works |
 | `reference/` | Design references (the layout sketch). Not shipped |
 
-Expected addition: `model/` for plain-TypeScript state machines with no Phaser
-imports (Phase 3), so they can be unit tested.
+`model/` holds game state as plain TypeScript with no Phaser imports, so it
+can be unit tested. Started with `FaucetModel`; Phase 3 fills in the rest.
+Objects in `objects/` read their model and redraw to match. They never hold
+the state themselves.
 
 ## Rules
 

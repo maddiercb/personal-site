@@ -12,7 +12,9 @@ import {
   nearestSpot,
   type Spot,
 } from "../layout";
+import { FaucetModel } from "../model/FaucetModel";
 import { Beaker, BEAKER_HEIGHT, BEAKER_WIDTH } from "../objects/Beaker";
+import { Faucet } from "../objects/Faucet";
 import { SampleTray } from "../objects/SampleTray";
 import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
 
@@ -26,6 +28,9 @@ const TRAY_DEPTH = 20_000;
 export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
   private spotHighlight!: Phaser.GameObjects.Graphics;
+
+  // Game state, separate from the drawings (see model/).
+  readonly faucetModel = new FaucetModel();
 
   // The open sample box and the dimmed bench behind it, while one is open.
   private openBox: Phaser.GameObjects.GameObject[] = [];
@@ -65,6 +70,24 @@ export class BenchScene extends Phaser.Scene {
       });
 
     this.input.keyboard?.on("keydown-ESC", () => this.closeBox());
+
+    const sink = SPOTS.find((spot) => spot.name === "sink")!;
+    new Faucet(
+      this,
+      this.faucetModel,
+      {
+        onHandleClick: () => {
+          // One thing at a time (SPEC.md → Controls): with something in
+          // hand, the click falls through and sets it down instead.
+          if (this.held) return false;
+          console.log(`Faucet ${this.faucetModel.on ? "off" : "on"}`);
+        },
+        onWaterClick: () => console.log("Water clicked"),
+      },
+      // The stream sits just behind anything resting in the sink, so a
+      // beaker there hides the water's lower end, as if it's pouring in.
+      { handle: SPOT_HIGHLIGHT_DEPTH + 1, stream: sink.y - 1 },
+    );
 
     // A Container has no size of its own, so it needs an explicit hit area.
     // Its coordinates are relative to the container's (0, 0), the middle of
