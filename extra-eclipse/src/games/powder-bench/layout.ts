@@ -33,6 +33,17 @@ export type Box = { x: number; y: number; width: number; height: number };
 export const COLORS_BOX: Box = { x: 82, y: 958, width: 212, height: 102 };
 export const SCIOLY_BOX: Box = { x: 326, y: 958, width: 212, height: 102 };
 
+// The box of wooden splints on the counter, and the open bay under the
+// counter that holds the trash can.
+export const SPLINT_BOX: Box = { x: 360, y: 392, width: 238, height: 126 };
+export const TRASH_BAY: Box = { x: 660, y: 770, width: 500, height: 300 };
+
+export function inside(box: Box, x: number, y: number) {
+  return (
+    x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
+  );
+}
+
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
 // their height.

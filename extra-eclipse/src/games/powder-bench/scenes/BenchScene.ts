@@ -4,18 +4,23 @@ import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
 import { SCIOLY_SAMPLES } from "../data/samples";
 import {
+  COUNTER_LIP_BOTTOM,
   GAME_HEIGHT,
   GAME_WIDTH,
   SCIOLY_BOX,
+  SPLINT_BOX,
   SPOTS,
+  TRASH_BAY,
   depthScale,
+  inside,
   nearestSpot,
   type Spot,
 } from "../layout";
 import { FaucetModel } from "../model/FaucetModel";
-import { Beaker, BEAKER_HEIGHT, BEAKER_WIDTH } from "../objects/Beaker";
+import { Beaker } from "../objects/Beaker";
 import { Faucet } from "../objects/Faucet";
 import { SampleTray } from "../objects/SampleTray";
+import { Splint } from "../objects/Splint";
 import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
 
 // Draw order. Objects resting on the bench use their base y as their depth,
@@ -24,6 +29,9 @@ const BENCH_DEPTH = 0;
 const SPOT_HIGHLIGHT_DEPTH = 1;
 const CARRIED_DEPTH = 10_000;
 const TRAY_DEPTH = 20_000;
+
+// Anything you can pick up and carry.
+type Carryable = Beaker | Splint;
 
 export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
@@ -36,7 +44,7 @@ export class BenchScene extends Phaser.Scene {
   private openBox: Phaser.GameObjects.GameObject[] = [];
 
   // What's being carried right now, or null for nothing.
-  private held: Beaker | null = null;
+  private held: Carryable | null = null;
 
   constructor() {
     super("bench");
@@ -54,7 +62,30 @@ export class BenchScene extends Phaser.Scene {
     this.input.setDefaultCursor(`url("${cursorUrl}") 16 16, auto`);
 
     this.beaker = new Beaker(this, 0, 0);
+    this.makeCarryable(this.beaker);
     this.rest(this.beaker, SPOTS[0]);
+
+    // Clicking the splint box with nothing in hand takes a fresh splint out
+    // of it. The box never runs out.
+    this.add
+      .zone(SPLINT_BOX.x, SPLINT_BOX.y, SPLINT_BOX.width, SPLINT_BOX.height)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on(
+        "pointerdown",
+        (
+          pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          if (this.held) return;
+          const splint = new Splint(this, pointer.worldX, pointer.worldY);
+          this.makeCarryable(splint);
+          this.pickUp(splint, pointer);
+          event.stopPropagation();
+        },
+      );
 
     // The box is part of the static bench drawing, so an invisible Zone over
     // it is what catches the click. The Colors box gets the same treatment
@@ -87,36 +118,6 @@ export class BenchScene extends Phaser.Scene {
       // The stream sits just behind anything resting in the sink, so a
       // beaker there hides the water's lower end, as if it's pouring in.
       { handle: SPOT_HIGHLIGHT_DEPTH + 1, stream: sink.y - 1 },
-    );
-
-    // A Container has no size of its own, so it needs an explicit hit area.
-    // Its coordinates are relative to the container's (0, 0), the middle of
-    // the beaker's base, so the top-left corner is half a width left and a
-    // full height up. It scales along with the container.
-    this.beaker.setInteractive(
-      new Phaser.Geom.Rectangle(
-        -BEAKER_WIDTH / 2,
-        -BEAKER_HEIGHT,
-        BEAKER_WIDTH,
-        BEAKER_HEIGHT,
-      ),
-      Phaser.Geom.Rectangle.Contains,
-    );
-
-    this.beaker.on(
-      "pointerdown",
-      (
-        pointer: Phaser.Input.Pointer,
-        _localX: number,
-        _localY: number,
-        event: Phaser.Types.Input.EventData,
-      ) => {
-        if (this.held) return;
-        this.pickUp(this.beaker, pointer);
-        // The same click would otherwise reach the scene's pointerdown below
-        // and set the beaker straight back down.
-        event.stopPropagation();
-      },
     );
 
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) =>
@@ -161,38 +162,77 @@ export class BenchScene extends Phaser.Scene {
     this.openBox = [];
   }
 
-  private pickUp(beaker: Beaker, pointer: Phaser.Input.Pointer) {
-    this.held = beaker;
-    beaker.setDepth(CARRIED_DEPTH);
+  // Each object sets up its own hit area; this wires up the click that picks
+  // it up.
+  private makeCarryable(thing: Carryable) {
+    thing.on(
+      "pointerdown",
+      (
+        pointer: Phaser.Input.Pointer,
+        _localX: number,
+        _localY: number,
+        event: Phaser.Types.Input.EventData,
+      ) => {
+        if (this.held) return;
+        this.pickUp(thing, pointer);
+        // The same click would otherwise reach the scene's pointerdown and
+        // set the thing straight back down.
+        event.stopPropagation();
+      },
+    );
+  }
+
+  private pickUp(thing: Carryable, pointer: Phaser.Input.Pointer) {
+    this.held = thing;
+    thing.setDepth(CARRIED_DEPTH);
     this.carry(pointer);
+  }
+
+  // A splint is the one thing that can leave the bench: into the trash, or
+  // onto the floor anywhere else below the counter (SPEC.md → Controls).
+  private splintDisposal(thing: Carryable, x: number, y: number) {
+    if (!(thing instanceof Splint) || y < COUNTER_LIP_BOTTOM) return null;
+    return inside(TRASH_BAY, x, y) ? "trash" : "floor";
   }
 
   private carry(pointer: Phaser.Input.Pointer) {
     if (!this.held) return;
 
     // worldX/worldY are already in the 1920×1080 game space, whatever size
-    // the canvas is on screen. The beaker's position is its base, so shift it
-    // down half a beaker to hold it by the middle.
+    // the canvas is on screen. Each object's position is its base, so shift
+    // it down by its hold offset to hold it where it looks natural.
     const scale = depthScale(pointer.worldY);
     this.held
       .setScale(scale)
       .setPosition(
         pointer.worldX,
-        pointer.worldY + (BEAKER_HEIGHT * scale) / 2,
+        pointer.worldY + this.held.holdOffset * scale,
       );
 
-    this.highlight(nearestSpot(pointer.worldX, pointer.worldY));
+    if (this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
+      this.spotHighlight.clear();
+    } else {
+      this.highlight(nearestSpot(pointer.worldX, pointer.worldY));
+    }
   }
 
   private setDown(pointer: Phaser.Input.Pointer) {
     if (!this.held) return;
-    this.rest(this.held, nearestSpot(pointer.worldX, pointer.worldY));
+
+    const disposal = this.splintDisposal(this.held, pointer.worldX, pointer.worldY);
+    if (disposal) {
+      console.log(`Splint ${disposal === "trash" ? "in the trash" : "on the floor"}`);
+      this.held.destroy();
+    } else {
+      this.rest(this.held, nearestSpot(pointer.worldX, pointer.worldY));
+    }
+
     this.held = null;
     this.spotHighlight.clear();
   }
 
-  private rest(beaker: Beaker, spot: Spot) {
-    beaker
+  private rest(thing: Carryable, spot: Spot) {
+    thing
       .setPosition(spot.x, spot.y)
       .setScale(depthScale(spot.y))
       .setDepth(spot.y);

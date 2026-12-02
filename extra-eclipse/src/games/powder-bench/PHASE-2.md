@@ -7,7 +7,11 @@ How the beaker interaction works, step by step. The code is all in
 - `layout.ts`: `SPOTS` (where things can sit) and `nearestSpot(x, y)`
 - `assets/cursor.svg`: the placeholder cursor
 
-Since this was written, the beaker also scales with depth and the landing
+Since this was written, the code has been generalized so splints can be
+carried too. Each object's hit area now lives in its own class
+(`objects/Beaker.ts`, `objects/Splint.ts`), the pick-up click is wired by
+`makeCarryable()`, and `holdOffset` on each object replaces the hard-coded
+half-beaker shift. The beaker also scales with depth and the landing
 spot glows while you carry it (`depthScale()` in `layout.ts`, and `rest()` and
 `highlight()` in the scene).
 

@@ -3,6 +3,8 @@ import {
   COLORS_BOX,
   COUNTER_LIP_BOTTOM,
   SCIOLY_BOX,
+  SPLINT_BOX,
+  TRASH_BAY,
   depthScale,
   type Box,
 } from "../layout";
@@ -124,35 +126,42 @@ function drawGasLine(g: Phaser.GameObjects.Graphics) {
 }
 
 function drawSplintBox(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
-  // Open top first, so the sticks can stand in it and the front can cover
-  // their feet.
+  const { x, y, width, height } = SPLINT_BOX;
+  const rimY = y + 74;
+  const right = x + width;
+
+  // The open top, seen from above. Its far edge is pulled in a little, like
+  // the counter's, so the box sits in the same perspective.
   poly(g, WOOD_DARK, [
-    [374, 414],
-    [596, 414],
-    [584, 440],
-    [360, 440],
+    [x + 16, y + 12],
+    [right, y + 12],
+    [right - 14, rimY],
+    [x, rimY],
   ]);
 
-  const sticks: Array<[number, number, number]> = [
-    [392, 352, -4],
-    [418, 338, 2],
-    [446, 360, -2],
-    [472, 344, 5],
-    [500, 356, 0],
-    [528, 340, -3],
-    [556, 362, 3],
+  // Sticks lying flat in a loose pile, drawn back to front so each row
+  // overlaps the one behind it: [left end, right end, y, tilt].
+  const sticks: Array<[number, number, number, number]> = [
+    [384, 572, 418, -2],
+    [396, 590, 424, 3],
+    [378, 560, 430, 1],
+    [404, 586, 436, -3],
+    [382, 574, 441, 2],
+    [392, 588, 447, -1],
+    [372, 556, 452, 2],
+    [398, 582, 457, -2],
   ];
-  for (const [x, top, lean] of sticks) {
+  for (const [left, end, stickY, tilt] of sticks) {
     poly(g, STICK, [
-      [x + lean, top],
-      [x + lean + 12, top],
-      [x + 12, 436],
-      [x, 436],
-    ], 4);
+      [left, stickY],
+      [end, stickY + tilt],
+      [end, stickY + tilt + 9],
+      [left, stickY + 9],
+    ], 3);
   }
 
-  rect(g, WOOD, 360, 440, 224, 78);
-  label(scene, 472, 479, "STIX", 34);
+  rect(g, WOOD, x, rimY, width - 14, height - (rimY - y));
+  label(scene, x + (width - 14) / 2, rimY + (height - (rimY - y)) / 2, "STIX", 34);
 }
 
 function drawNotebook(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
@@ -203,8 +212,7 @@ function drawPowderBox(
 }
 
 function drawTrashBay(g: Phaser.GameObjects.Graphics) {
-  const top = COUNTER_LIP_BOTTOM + 20;
-  rect(g, WOOD_DARK, 660, top, 500, 300);
+  rect(g, WOOD_DARK, TRASH_BAY.x, TRASH_BAY.y, TRASH_BAY.width, TRASH_BAY.height);
 
   poly(g, BIN, [
     [792, 860],
