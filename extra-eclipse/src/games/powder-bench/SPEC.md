@@ -217,6 +217,14 @@ striker first. If you turn on the gas before you have the striker, the gas
 builds up while you go dig in the drawer.
 
 ### D. Prepare a sample — two ways
+> **Interim build (2026-12-01).** Clicking the Scioly box in its holder opens a
+> close-up of the box from above: a 3×5 tray of round wells, one powder per
+> well, in the Scioly-set order below. Clicking a well logs its name to the
+> console. Clicking outside the box, or pressing Esc, closes it. The steps
+> below (pulling the box out onto the work spot, jars with caps) are still
+> the target. Wells may replace jars; that's undecided. The Colors box isn't
+> clickable yet.
+
 Common start:
 1. Pull either powder box out of the holder and set it on the work spot.
 2. Open the lid.

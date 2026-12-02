@@ -1,5 +1,11 @@
 import Phaser from "phaser";
-import { COUNTER_LIP_BOTTOM, depthScale } from "../layout";
+import {
+  COLORS_BOX,
+  COUNTER_LIP_BOTTOM,
+  SCIOLY_BOX,
+  depthScale,
+  type Box,
+} from "../layout";
 import {
   BIN,
   BOX_COLORS,
@@ -179,21 +185,22 @@ function drawShelves(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
   rect(g, WOOD_LIGHT, 60, 936, 500, 124);
   rect(g, WOOD_DARK, 74, 948, 228, 112, 4);
   rect(g, WOOD_DARK, 318, 948, 228, 112, 4);
-  drawPowderBox(scene, g, 82, 958, BOX_COLORS, "COLORS");
-  drawPowderBox(scene, g, 326, 958, BOX_SCIOLY, "SCIOLY");
+  drawPowderBox(scene, g, COLORS_BOX, BOX_COLORS, "COLORS");
+  drawPowderBox(scene, g, SCIOLY_BOX, BOX_SCIOLY, "SCIOLY");
 }
 
 function drawPowderBox(
   scene: Phaser.Scene,
   g: Phaser.GameObjects.Graphics,
-  x: number,
-  y: number,
+  box: Box,
   color: number,
   name: string,
 ) {
-  rect(g, color, x, y, 212, 102);
-  rect(g, HIGHLIGHT, x + 36, y + 30, 140, 42, 4);
-  label(scene, x + 106, y + 51, name, 26);
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  rect(g, color, box.x, box.y, box.width, box.height);
+  rect(g, HIGHLIGHT, cx - 70, cy - 21, 140, 42, 4);
+  label(scene, cx, cy, name, 26);
 }
 
 function drawTrashBay(g: Phaser.GameObjects.Graphics) {

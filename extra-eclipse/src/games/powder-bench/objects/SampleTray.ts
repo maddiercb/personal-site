@@ -1,0 +1,90 @@
+import Phaser from "phaser";
+import { darker, poly, rect } from "../art/ink";
+import { drawWell, WELL_RADIUS } from "../art/well";
+import type { Sample } from "../data/samples";
+import { HIGHLIGHT } from "../palette";
+
+const COLUMNS = 5;
+const SPACING = 150;
+const PADDING = 50;
+const TRAY_INSERT = 0xf4f6f7;
+
+// An open sample box, seen from above: its lid tipped back, and a plastic
+// insert of round wells, one powder per well. Centered on its (x, y).
+export class SampleTray extends Phaser.GameObjects.Container {
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    samples: Sample[],
+    name: string,
+    color: number,
+    onPick: (sample: Sample) => void,
+  ) {
+    super(scene, x, y);
+
+    const rows = Math.ceil(samples.length / COLUMNS);
+    const insertWidth = COLUMNS * SPACING;
+    const insertHeight = rows * SPACING;
+    const boxWidth = insertWidth + PADDING * 2;
+    const boxHeight = insertHeight + PADDING * 2;
+    const left = -boxWidth / 2;
+    const top = -boxHeight / 2;
+
+    const box = scene.add.graphics();
+
+    // The lid, opened back and away from you, so it shows as a strip above
+    // the box that narrows toward the top.
+    poly(box, darker(color), [
+      [left, top],
+      [left + boxWidth, top],
+      [left + boxWidth - 40, top - 90],
+      [left + 40, top - 90],
+    ]);
+    rect(box, color, left, top, boxWidth, boxHeight);
+    rect(box, TRAY_INSERT, -insertWidth / 2, -insertHeight / 2, insertWidth, insertHeight, 4);
+
+    const lidLabel = scene.add
+      .text(0, top - 45, name, {
+        fontFamily: "DynaPuff, system-ui, sans-serif",
+        fontSize: "38px",
+        fontStyle: "600",
+        color: `#${HIGHLIGHT.toString(16)}`,
+      })
+      .setOrigin(0.5);
+
+    this.add([box, lidLabel]);
+
+    samples.forEach((sample, i) => {
+      const column = i % COLUMNS;
+      const row = Math.floor(i / COLUMNS);
+      const wellX = -insertWidth / 2 + SPACING * (column + 0.5);
+      const wellY = -insertHeight / 2 + SPACING * (row + 0.5);
+
+      const well = scene.add.container(wellX, wellY);
+      const art = scene.add.graphics();
+      drawWell(art, sample, i + 1);
+      const number = scene.add
+        .text(-WELL_RADIUS - 4, -WELL_RADIUS - 4, String(i + 1), {
+          fontFamily: "DynaPuff, system-ui, sans-serif",
+          fontSize: "22px",
+          fontStyle: "600",
+          color: "#1a1a1a",
+        })
+        .setOrigin(0.5);
+      well.add([art, number]);
+
+      // Same hit-area rule as the beaker: a Container has no size, so it
+      // gets an explicit shape, in coordinates relative to its own (0, 0).
+      well.setInteractive(
+        new Phaser.Geom.Circle(0, 0, WELL_RADIUS),
+        Phaser.Geom.Circle.Contains,
+      );
+      well.on("pointerdown", () => onPick(sample));
+
+      this.add(well);
+    });
+
+    scene.add.existing(this);
+  }
+}

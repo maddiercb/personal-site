@@ -6,7 +6,17 @@ import { INK, INK_WIDTH } from "../palette";
 
 export type Pt = [number, number];
 
-const toVectors = (pts: Pt[]) =>
+// The coloring-book "one shadow tone": the same color, a step darker.
+export function darker(color: number, amount = 30) {
+  const c = Phaser.Display.Color.IntegerToColor(color);
+  return Phaser.Display.Color.GetColor(
+    Math.max(0, c.red - amount),
+    Math.max(0, c.green - amount),
+    Math.max(0, c.blue - amount),
+  );
+}
+
+const toVectors =(pts: Pt[]) =>
   pts.map(([x, y]) => new Phaser.Math.Vector2(x, y));
 
 // Thick strokes can leave notches at sharp corners. A dot of ink at each

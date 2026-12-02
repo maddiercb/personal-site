@@ -26,6 +26,13 @@ export function depthScale(baseY: number) {
   return BACK_SCALE + (1 - BACK_SCALE) * clamped;
 }
 
+// The two powder boxes, sitting in their holder on the lower shelf. Shared by
+// the art (fixtures.ts) and the click areas (BenchScene), so they can't drift
+// apart.
+export type Box = { x: number; y: number; width: number; height: number };
+export const COLORS_BOX: Box = { x: 82, y: 958, width: 212, height: 102 };
+export const SCIOLY_BOX: Box = { x: 326, y: 958, width: 212, height: 102 };
+
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
 // their height.

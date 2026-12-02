@@ -2,19 +2,33 @@ import Phaser from "phaser";
 import { drawFixtures } from "../art/fixtures";
 import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
-import { SPOTS, depthScale, nearestSpot, type Spot } from "../layout";
+import { SCIOLY_SAMPLES } from "../data/samples";
+import {
+  GAME_HEIGHT,
+  GAME_WIDTH,
+  SCIOLY_BOX,
+  SPOTS,
+  depthScale,
+  nearestSpot,
+  type Spot,
+} from "../layout";
 import { Beaker, BEAKER_HEIGHT, BEAKER_WIDTH } from "../objects/Beaker";
-import { HIGHLIGHT, INK } from "../palette";
+import { SampleTray } from "../objects/SampleTray";
+import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
 
 // Draw order. Objects resting on the bench use their base y as their depth,
 // so whatever sits nearer the front draws over whatever sits behind it.
 const BENCH_DEPTH = 0;
 const SPOT_HIGHLIGHT_DEPTH = 1;
 const CARRIED_DEPTH = 10_000;
+const TRAY_DEPTH = 20_000;
 
 export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
   private spotHighlight!: Phaser.GameObjects.Graphics;
+
+  // The open sample box and the dimmed bench behind it, while one is open.
+  private openBox: Phaser.GameObjects.GameObject[] = [];
 
   // What's being carried right now, or null for nothing.
   private held: Beaker | null = null;
@@ -36,6 +50,21 @@ export class BenchScene extends Phaser.Scene {
 
     this.beaker = new Beaker(this, 0, 0);
     this.rest(this.beaker, SPOTS[0]);
+
+    // The box is part of the static bench drawing, so an invisible Zone over
+    // it is what catches the click. The Colors box gets the same treatment
+    // once its samples exist.
+    this.add
+      .zone(SCIOLY_BOX.x, SCIOLY_BOX.y, SCIOLY_BOX.width, SCIOLY_BOX.height)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on("pointerdown", () => {
+        // Holding something: let the click fall through and set it down.
+        if (this.held) return;
+        this.openSciolyBox();
+      });
+
+    this.input.keyboard?.on("keydown-ESC", () => this.closeBox());
 
     // A Container has no size of its own, so it needs an explicit hit area.
     // Its coordinates are relative to the container's (0, 0), the middle of
@@ -74,6 +103,39 @@ export class BenchScene extends Phaser.Scene {
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
       if (this.held) this.setDown(pointer);
     });
+  }
+
+  // Interim (SPEC.md → D): clicking the box opens it straight into a close-up
+  // of its wells. Pulling it out onto the work spot comes later.
+  private openSciolyBox() {
+    if (this.openBox.length) return;
+
+    // Dims the bench, and because it's interactive and on top, it soaks up
+    // clicks so nothing on the bench reacts while the box is open. Clicking
+    // it closes the box.
+    const backdrop = this.add
+      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, INK, 0.5)
+      .setOrigin(0, 0)
+      .setDepth(TRAY_DEPTH)
+      .setInteractive()
+      .on("pointerdown", () => this.closeBox());
+
+    const tray = new SampleTray(
+      this,
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2 + 40,
+      SCIOLY_SAMPLES,
+      "SCIOLY",
+      BOX_SCIOLY,
+      (sample) => console.log(sample.name),
+    ).setDepth(TRAY_DEPTH + 1);
+
+    this.openBox = [backdrop, tray];
+  }
+
+  private closeBox() {
+    for (const thing of this.openBox) thing.destroy();
+    this.openBox = [];
   }
 
   private pickUp(beaker: Beaker, pointer: Phaser.Input.Pointer) {
