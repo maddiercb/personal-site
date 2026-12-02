@@ -16,6 +16,7 @@ import {
   nearestSpot,
   type Spot,
 } from "../layout";
+import { BeakerModel } from "../model/BeakerModel";
 import { FaucetModel } from "../model/FaucetModel";
 import { Beaker } from "../objects/Beaker";
 import { Faucet } from "../objects/Faucet";
@@ -30,6 +31,9 @@ const SPOT_HIGHLIGHT_DEPTH = 1;
 const CARRIED_DEPTH = 10_000;
 const TRAY_DEPTH = 20_000;
 
+// How long an empty beaker takes to fill under the running faucet.
+const FILL_MS = 4000;
+
 // Anything you can pick up and carry.
 type Carryable = Beaker | Splint;
 
@@ -39,6 +43,7 @@ export class BenchScene extends Phaser.Scene {
 
   // Game state, separate from the drawings (see model/).
   readonly faucetModel = new FaucetModel();
+  readonly beakerModel = new BeakerModel();
 
   // The open sample box and the dimmed bench behind it, while one is open.
   private openBox: Phaser.GameObjects.GameObject[] = [];
@@ -61,7 +66,7 @@ export class BenchScene extends Phaser.Scene {
     // an unquoted url() invalid CSS, and the browser silently ignores it.
     this.input.setDefaultCursor(`url("${cursorUrl}") 16 16, auto`);
 
-    this.beaker = new Beaker(this, 0, 0);
+    this.beaker = new Beaker(this, 0, 0, this.beakerModel);
     this.makeCarryable(this.beaker);
     this.rest(this.beaker, SPOTS[0]);
 
@@ -129,6 +134,25 @@ export class BenchScene extends Phaser.Scene {
     });
   }
 
+  // Runs every frame. `delta` is the milliseconds since the last frame, so
+  // filling takes the same time however fast the browser draws.
+  update(_time: number, delta: number) {
+    const filling =
+      this.faucetModel.on && this.beaker.restingOn === "sink";
+
+    if (!filling) {
+      this.beakerModel.stopFilling();
+      return;
+    }
+
+    const wasOverflowing = this.beakerModel.overflowing;
+    this.beakerModel.fill(delta / FILL_MS);
+    this.beaker.refresh();
+    if (this.beakerModel.overflowing && !wasOverflowing) {
+      console.log("Beaker overflowing into the sink");
+    }
+  }
+
   // Interim (SPEC.md → D): clicking the box opens it straight into a close-up
   // of its wells. Pulling it out onto the work spot comes later.
   private openSciolyBox() {
@@ -184,6 +208,7 @@ export class BenchScene extends Phaser.Scene {
 
   private pickUp(thing: Carryable, pointer: Phaser.Input.Pointer) {
     this.held = thing;
+    thing.restingOn = null;
     thing.setDepth(CARRIED_DEPTH);
     this.carry(pointer);
   }
@@ -232,6 +257,7 @@ export class BenchScene extends Phaser.Scene {
   }
 
   private rest(thing: Carryable, spot: Spot) {
+    thing.restingOn = spot.name;
     thing
       .setPosition(spot.x, spot.y)
       .setScale(depthScale(spot.y))

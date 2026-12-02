@@ -1,20 +1,34 @@
 import Phaser from "phaser";
-import { GLASS, HIGHLIGHT, INK_WIDTH } from "../palette";
+import { GLASS, HIGHLIGHT, INK, INK_WIDTH, WATER } from "../palette";
 import { line, poly, rect } from "./ink";
 
+// How high water can sit, as a fraction of the beaker's height. A full
+// beaker still shows a strip of glass below the rim.
+const MAX_WATER = 0.85;
+
 // A beaker with its base centered on (cx, baseY). Shared by the playable
-// Beaker and the decorative ones on the shelf.
+// Beaker and the decorative ones on the shelf. `level` is how full it is,
+// from 0 (empty) to 1 (full).
 export function drawBeaker(
   g: Phaser.GameObjects.Graphics,
   cx: number,
   baseY: number,
   w: number,
   h: number,
+  level = 0,
 ) {
   const left = cx - w / 2;
   const top = baseY - h;
 
   rect(g, GLASS, left, top, w, h);
+
+  if (level > 0) {
+    const waterTop = baseY - h * MAX_WATER * level;
+    g.fillStyle(WATER, 1).fillRect(left, waterTop, w, baseY - waterTop);
+    g.lineStyle(INK_WIDTH / 2, INK, 1).lineBetween(left, waterTop, left + w, waterTop);
+    // The water covered the glass's inner outline, so ink it back in.
+    g.lineStyle(INK_WIDTH, INK, 1).strokeRect(left, top, w, h);
+  }
 
   // Pour spout on the left of the rim.
   poly(g, GLASS, [

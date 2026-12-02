@@ -12,6 +12,9 @@ export class Splint extends Phaser.GameObjects.Container {
   // thin, so it's held right at the pointer.
   readonly holdOffset = SPLINT_THICKNESS / 2;
 
+  // The spot it's resting on, or null while carried.
+  restingOn: string | null = null;
+
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
 

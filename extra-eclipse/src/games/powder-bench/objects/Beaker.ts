@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { drawBeaker } from "../art/beaker";
+import type { BeakerModel } from "../model/BeakerModel";
 
 export const BEAKER_WIDTH = 110;
 export const BEAKER_HEIGHT = 140;
@@ -12,12 +13,23 @@ export class Beaker extends Phaser.GameObjects.Container {
   // it's held by the middle.
   readonly holdOffset = BEAKER_HEIGHT / 2;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
+  // The spot it's resting on, or null while carried.
+  restingOn: string | null = null;
+
+  private art: Phaser.GameObjects.Graphics;
+  private drawnLevel = -1;
+
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    readonly model: BeakerModel,
+  ) {
     super(scene, x, y);
 
-    const art = scene.add.graphics();
-    drawBeaker(art, 0, 0, BEAKER_WIDTH, BEAKER_HEIGHT);
-    this.add(art);
+    this.art = scene.add.graphics();
+    this.add(this.art);
+    this.refresh();
 
     // A Container has no size of its own, so it needs an explicit hit area.
     // Its coordinates are relative to the container's (0, 0), the middle of
@@ -35,5 +47,14 @@ export class Beaker extends Phaser.GameObjects.Container {
 
     // A Container isn't drawn until it's added to the scene's display list.
     scene.add.existing(this);
+  }
+
+  // Redraw to match the model, but only when the water level has changed,
+  // since this can be called every frame.
+  refresh() {
+    if (this.model.level === this.drawnLevel) return;
+    this.drawnLevel = this.model.level;
+    this.art.clear();
+    drawBeaker(this.art, 0, 0, BEAKER_WIDTH, BEAKER_HEIGHT, this.model.level);
   }
 }
