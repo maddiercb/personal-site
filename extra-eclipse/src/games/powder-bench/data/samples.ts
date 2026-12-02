@@ -18,6 +18,7 @@ const YELLOW = 0xffd23f; // sodium
 const CRIMSON = 0xd7193f; // lithium
 const LILAC = 0xc39bff; // potassium
 const ORANGE_RED = 0xff5a2a; // calcium
+const GREEN = 0x4fd36b; // boron
 
 // In box order: read left to right, top to bottom, 3 rows of 5.
 export const SCIOLY_SAMPLES: Sample[] = [
@@ -34,6 +35,6 @@ export const SCIOLY_SAMPLES: Sample[] = [
   { name: "Glucose", fill: 0xf4f2e8, texture: "powder", flame: null },
   { name: "Sucrose", fill: 0xfdfdf9, texture: "crystal", flame: null },
   { name: "Magnesium Sulfate", fill: 0xe7ecee, texture: "crystal", flame: null },
-  { name: "Boric Acid", fill: 0xefefe9, texture: "powder", flame: null },
+  { name: "Boric Acid", fill: 0xefefe9, texture: "powder", flame: GREEN },
   { name: "Ammonium Chloride", fill: 0xe4e4e4, texture: "crystal", flame: null },
 ];
