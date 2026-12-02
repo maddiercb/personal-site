@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import {
+  BURNER,
   COLORS_BOX,
   HOSE_PATH,
   COUNTER_LIP_BOTTOM,
@@ -113,11 +114,11 @@ function drawGasLine(g: Phaser.GameObjects.Graphics) {
   tube(g, HOSE, curve(...HOSE_PATH), 14);
 
   // Bunsen burner, scaled for how far back it sits.
-  const baseY = 590;
+  const baseY = BURNER.baseY;
   const s = depthScale(baseY);
-  const cx = 1300;
+  const cx = BURNER.x;
   ellipse(g, METAL_DARK, cx, baseY, 176 * s, 40 * s);
-  rect(g, METAL, cx - 20 * s, baseY - 236 * s, 40 * s, 230 * s);
+  rect(g, METAL, cx - 20 * s, baseY - BURNER.barrelHeight * s, 40 * s, (BURNER.barrelHeight - 6) * s);
   // Air collar near the bottom of the barrel (decorative in v1).
   rect(g, METAL_DARK, cx - 27 * s, baseY - 78 * s, 54 * s, 32 * s, 4);
   ellipse(g, INK, cx - 8 * s, baseY - 62 * s, 10 * s, 10 * s, 2);

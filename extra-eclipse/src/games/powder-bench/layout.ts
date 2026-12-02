@@ -53,6 +53,17 @@ export const HOSE_PATH: [[number, number], [number, number], [number, number]] =
   [1338, 556],
 ];
 
+// The Bunsen burner: where its base sits, and the height of its barrel
+// before depth scaling. Shared by the art and the gas wisps above it.
+export const BURNER = { x: 1300, baseY: 590, barrelHeight: 236 };
+
+export function burnerTop() {
+  return {
+    x: BURNER.x,
+    y: BURNER.baseY - BURNER.barrelHeight * depthScale(BURNER.baseY),
+  };
+}
+
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
 // their height.
