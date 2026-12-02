@@ -64,6 +64,12 @@ export function burnerTop() {
   };
 }
 
+// The drawer under the counter, closed and pulled open. Open, it slides
+// toward you: its front drops lower on screen and its inside shows above.
+export const DRAWER_CLOSED: Box = { x: 1220, y: 770, width: 680, height: 210 };
+export const DRAWER_OPEN_FRONT: Box = { x: 1200, y: 890, width: 720, height: 190 };
+export const DRAWER_INSIDE: Box = { x: 1210, y: 770, width: 700, height: 120 };
+
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
 // their height.
@@ -71,6 +77,8 @@ export type Spot = { name: string; x: number; y: number };
 
 export const SPOTS: Spot[] = [
   { name: "upper-shelf", x: 200, y: 900 },
+  // Inside the drawer. Only usable while it's open (see BenchScene).
+  { name: "drawer", x: 1480, y: 872 },
   { name: "free-counter", x: 375, y: 690 },
   { name: "work-spot", x: 1010, y: 540 },
   { name: "beaker-spot", x: 1000, y: 700 },

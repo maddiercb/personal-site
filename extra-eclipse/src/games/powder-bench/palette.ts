@@ -25,6 +25,7 @@ export const HIGHLIGHT = 0xfbfaf6;
 export const HOSE = 0xe07a3f;
 export const VALVE_HANDLE = 0xf7c948;
 export const STICK = 0xf0d9a6;
+export const FLINT = 0x57534c;
 export const NOTEBOOK = 0x4f8a8b;
 export const BIN = 0x8fa3b8;
 export const BOX_COLORS = 0xe2483d;

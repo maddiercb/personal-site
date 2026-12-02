@@ -5,6 +5,7 @@ import cursorUrl from "../assets/cursor.svg?url";
 import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
+  DRAWER_INSIDE,
   GAME_HEIGHT,
   GAME_WIDTH,
   SCIOLY_BOX,
@@ -17,13 +18,16 @@ import {
   type Spot,
 } from "../layout";
 import { BeakerModel } from "../model/BeakerModel";
+import { DrawerModel } from "../model/DrawerModel";
 import { FaucetModel } from "../model/FaucetModel";
 import { GasValveModel } from "../model/GasValveModel";
 import { Beaker } from "../objects/Beaker";
+import { Drawer } from "../objects/Drawer";
 import { Faucet } from "../objects/Faucet";
 import { GasValve } from "../objects/GasValve";
 import { SampleTray } from "../objects/SampleTray";
 import { Splint } from "../objects/Splint";
+import { Striker } from "../objects/Striker";
 import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
 
 // Draw order. Objects resting on the bench use their base y as their depth,
@@ -42,7 +46,7 @@ const TRAY_ZOOM = 2;
 const FILL_MS = 4000;
 
 // Anything you can pick up and carry.
-type Carryable = Beaker | Splint;
+type Carryable = Beaker | Splint | Striker;
 
 export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
@@ -52,6 +56,11 @@ export class BenchScene extends Phaser.Scene {
   readonly faucetModel = new FaucetModel();
   readonly beakerModel = new BeakerModel();
   readonly gasValveModel = new GasValveModel();
+  readonly drawerModel = new DrawerModel();
+
+  // Everything that can be carried, so the scene can find what's resting
+  // where (e.g. to hide what's in the drawer when it shuts).
+  private things: Carryable[] = [];
 
   private gasValve!: GasValve;
 
@@ -134,6 +143,26 @@ export class BenchScene extends Phaser.Scene {
       // beaker there hides the water's lower end, as if it's pouring in.
       { handle: SPOT_HIGHLIGHT_DEPTH + 1, stream: sink.y - 1 },
     );
+
+    new Drawer(
+      this,
+      this.drawerModel,
+      {
+        // One thing at a time: with something in hand, the click sets it
+        // down instead (into the drawer, if it's open and nearest).
+        onClick: () => (this.held ? false : undefined),
+        onToggled: () => {
+          console.log(`Drawer ${this.drawerModel.open ? "open" : "closed"}`);
+          this.showDrawerContents();
+        },
+      },
+      SPOT_HIGHLIGHT_DEPTH - 0.5,
+    );
+
+    const striker = new Striker(this, 0, 0);
+    this.makeCarryable(striker);
+    this.rest(striker, SPOTS.find((spot) => spot.name === "drawer")!);
+    this.showDrawerContents();
 
     this.gasValve = new GasValve(
       this,
@@ -250,6 +279,7 @@ export class BenchScene extends Phaser.Scene {
   // Each object sets up its own hit area; this wires up the click that picks
   // it up.
   private makeCarryable(thing: Carryable) {
+    this.things.push(thing);
     thing.on(
       "pointerdown",
       (
@@ -303,6 +333,7 @@ export class BenchScene extends Phaser.Scene {
   // onto the floor anywhere else below the counter (SPEC.md → Controls).
   private splintDisposal(thing: Carryable, x: number, y: number) {
     if (!(thing instanceof Splint) || y < COUNTER_LIP_BOTTOM) return null;
+    if (this.drawerModel.open && inside(DRAWER_INSIDE, x, y)) return null;
     return inside(TRASH_BAY, x, y) ? "trash" : "floor";
   }
 
@@ -324,7 +355,7 @@ export class BenchScene extends Phaser.Scene {
     if (zoomed || this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
       this.spotHighlight.clear();
     } else {
-      this.highlight(nearestSpot(pointer.worldX, pointer.worldY));
+      this.highlight(nearestSpot(pointer.worldX, pointer.worldY, this.availableSpots()));
     }
   }
 
@@ -334,13 +365,31 @@ export class BenchScene extends Phaser.Scene {
     const disposal = this.splintDisposal(this.held, pointer.worldX, pointer.worldY);
     if (disposal) {
       console.log(`Splint ${disposal === "trash" ? "in the trash" : "on the floor"}`);
+      this.things = this.things.filter((thing) => thing !== this.held);
       this.held.destroy();
     } else {
-      this.rest(this.held, nearestSpot(pointer.worldX, pointer.worldY));
+      this.rest(this.held, nearestSpot(pointer.worldX, pointer.worldY, this.availableSpots()));
     }
 
     this.held = null;
     this.spotHighlight.clear();
+  }
+
+  // The drawer spot only exists while the drawer is open.
+  private availableSpots() {
+    return SPOTS.filter(
+      (spot) => spot.name !== "drawer" || this.drawerModel.open,
+    );
+  }
+
+  // What's in a shut drawer can't be seen or grabbed.
+  private showDrawerContents() {
+    const open = this.drawerModel.open;
+    for (const thing of this.things) {
+      if (thing.restingOn !== "drawer") continue;
+      thing.setVisible(open);
+      if (thing.input) thing.input.enabled = open;
+    }
   }
 
   private rest(thing: Carryable, spot: Spot) {

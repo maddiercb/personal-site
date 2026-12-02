@@ -236,10 +236,9 @@ function drawTrashBay(g: Phaser.GameObjects.Graphics) {
 }
 
 function drawDrawer(g: Phaser.GameObjects.Graphics) {
-  roundRect(g, WOOD_LIGHT, 1220, COUNTER_LIP_BOTTOM + 20, 680, 210, 10);
-  tube(g, METAL, [[1480, 870], [1640, 870]], 14);
-  ellipse(g, METAL_DARK, 1480, 870, 18, 18, 4);
-  ellipse(g, METAL_DARK, 1640, 870, 18, 18, 4);
+  // The drawer itself opens and closes, so objects/Drawer.ts draws it. Its
+  // opening stays here, dark, for when the drawer is pulled out.
+  rect(g, WOOD_DARK, 1220, COUNTER_LIP_BOTTOM + 20, 680, 210);
 
   // Cupboard doors below the drawer run off the bottom of the frame.
   roundRect(g, WOOD_LIGHT, 1220, 1000, 330, 110, 10);
