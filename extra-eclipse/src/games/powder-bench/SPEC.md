@@ -261,6 +261,14 @@ Common start:
 The tray way takes more steps, but it keeps the jar clean (see Consequences).
 
 ### E. Burn it
+
+> **Interim build (2026-12-01).** While a coated splint's tip is in the
+> flame, the flame takes the powder's color, from `flame` in
+> `data/samples.ts`: yellow (sodium), crimson (lithium), lilac (potassium),
+> orange-red (calcium). Powders with no flame color leave it unchanged. A
+> splint with several colored powders flickers between them. The color lasts
+> as long as the tip is in the flame. Fading as the powder burns off, and the
+> splint charring or catching fire, are still to come.
 1. Hover the coated tip at the edge of the flame. The flame shows the sample's
    color for a few seconds, then fades back to normal as the powder burns off.
    The splint chars.
@@ -344,7 +352,7 @@ All 15, confirmed by Maddie.
 | Glucose | no color. Melts, bubbles, chars, smells like caramel |
 | Sucrose | no color. Melts, bubbles, chars, smells like caramel |
 | Magnesium sulfate | no color |
-| Boric acid | green |
+| Boric acid | no color (Maddie's list, 2026-12-01; real boric acid burns green) |
 | Ammonium chloride | no color |
 
 ### Realism rules worth keeping

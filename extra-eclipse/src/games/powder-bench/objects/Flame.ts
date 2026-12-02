@@ -16,11 +16,19 @@ const FLAMES = [
   { height: 170, width: 42, lift: 12, outer: 0x8fc8ff, inner: 0x3d6fd9, sway: 6 },
 ];
 
+// A paler version of a color, for the inner cone of a colored flame.
+function lighter(color: number) {
+  const c = Phaser.Display.Color.IntegerToColor(color);
+  const mix = (v: number) => Math.round(v + (255 - v) * 0.55);
+  return Phaser.Display.Color.GetColor(mix(c.red), mix(c.green), mix(c.blue));
+}
+
 // The flame on top of the burner, drawn in the same ink-and-flat-color style
 // as everything else, and flickering a little every frame.
 export class Flame {
   private art: Phaser.GameObjects.Graphics;
   private time = 0;
+  private colorClock = 0;
   private reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
@@ -34,11 +42,39 @@ export class Flame {
     this.art = scene.add.graphics().setDepth(depth);
   }
 
-  // Call every frame with the milliseconds since the last one.
-  update(delta: number) {
+  // The area the flame fills right now, or null if there's no flame. For
+  // checking whether something is touching it.
+  bounds() {
+    const look = FLAMES[this.gas.level];
+    if (!this.burner.lit || !look) return null;
+    const top = burnerTop();
+    // A bit wider than the drawing: the flame is narrow, and a near miss
+    // still heats the tip.
+    return new Phaser.Geom.Rectangle(
+      top.x - look.width / 2 - 20,
+      top.y - look.lift - look.height,
+      look.width + 40,
+      look.height,
+    );
+  }
+
+  // Call every frame with the milliseconds since the last one. `tint` is
+  // the flame colors of powder being burned in it right now; empty for a
+  // plain flame. More than one (a mixed splint) and the flame flickers
+  // between them.
+  update(delta: number, tint: number[] = []) {
     this.art.clear();
     const look = FLAMES[this.gas.level];
     if (!this.burner.lit || !look) return;
+
+    // Switching colors isn't motion, so this clock runs even when the
+    // flicker is held still for reduced motion.
+    this.colorClock += delta / 1000;
+    const color = tint.length
+      ? tint[Math.floor(this.colorClock * 2.5) % tint.length]
+      : null;
+    const outer = color ?? look.outer;
+    const inner = color === null ? look.inner : lighter(color);
 
     // With reduced motion the flame holds still.
     if (!this.reducedMotion) this.time += delta / 1000;
@@ -47,8 +83,8 @@ export class Flame {
     const flicker = 1 + Math.sin(this.time * 17) * 0.05 + Math.sin(this.time * 31) * 0.03;
     const baseY = top.y - look.lift;
 
-    this.drawTeardrop(top.x, baseY, look.width, look.height * flicker, look.sway, look.outer, 5);
-    this.drawTeardrop(top.x, baseY, look.width * 0.5, look.height * 0.45 * flicker, look.sway * 0.5, look.inner, 3);
+    this.drawTeardrop(top.x, baseY, look.width, look.height * flicker, look.sway, outer, 5);
+    this.drawTeardrop(top.x, baseY, look.width * 0.5, look.height * 0.45 * flicker, look.sway * 0.5, inner, 3);
   }
 
   // A flame shape: wide and round at the base, narrowing to a tip that sways.

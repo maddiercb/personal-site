@@ -67,4 +67,13 @@ export class Splint extends Phaser.GameObjects.Container {
 
     drawCoating(this.art, this.model.coating, left, top, TIP_LENGTH, SPLINT_THICKNESS);
   }
+
+  // The middle of the dipped tip in the scene, after position and scale:
+  // the part that has to touch the flame.
+  tipPosition() {
+    return {
+      x: this.x + (-SPLINT_LENGTH / 2 + TIP_LENGTH / 2) * this.scaleX,
+      y: this.y - (SPLINT_THICKNESS / 2) * this.scaleY,
+    };
+  }
 }

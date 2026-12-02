@@ -9,23 +9,31 @@ export type Sample = {
   name: string;
   fill: number;
   texture: Texture;
+  // The color it turns the flame, or null if it doesn't change the flame.
+  flame: number | null;
 };
+
+// Flame colors, by the metal in the powder (SPEC.md → Chemistry).
+const YELLOW = 0xffd23f; // sodium
+const CRIMSON = 0xd7193f; // lithium
+const LILAC = 0xc39bff; // potassium
+const ORANGE_RED = 0xff5a2a; // calcium
 
 // In box order: read left to right, top to bottom, 3 rows of 5.
 export const SCIOLY_SAMPLES: Sample[] = [
-  { name: "Sodium Acetate", fill: 0xf4f4ee, texture: "crystal" },
-  { name: "Sodium Chloride", fill: 0xfbfbfb, texture: "crystal" },
-  { name: "Sodium Hydrogen Carbonate", fill: 0xf6f5ef, texture: "powder" },
-  { name: "Sodium Carbonate", fill: 0xeeede6, texture: "powder" },
-  { name: "Lithium Chloride", fill: 0xecece8, texture: "crystal" },
-  { name: "Potassium Chloride", fill: 0xf5f5f3, texture: "crystal" },
-  { name: "Calcium Nitrate", fill: 0xe9e7de, texture: "crystal" },
-  { name: "Calcium Sulfate", fill: 0xe5e3da, texture: "chalky" },
-  { name: "Calcium Carbonate", fill: 0xf0eee6, texture: "chalky" },
-  { name: "Cornstarch", fill: 0xfcfbf5, texture: "chalky" },
-  { name: "Glucose", fill: 0xf4f2e8, texture: "powder" },
-  { name: "Sucrose", fill: 0xfdfdf9, texture: "crystal" },
-  { name: "Magnesium Sulfate", fill: 0xe7ecee, texture: "crystal" },
-  { name: "Boric Acid", fill: 0xefefe9, texture: "powder" },
-  { name: "Ammonium Chloride", fill: 0xe4e4e4, texture: "crystal" },
+  { name: "Sodium Acetate", fill: 0xf4f4ee, texture: "crystal", flame: YELLOW },
+  { name: "Sodium Chloride", fill: 0xfbfbfb, texture: "crystal", flame: YELLOW },
+  { name: "Sodium Hydrogen Carbonate", fill: 0xf6f5ef, texture: "powder", flame: YELLOW },
+  { name: "Sodium Carbonate", fill: 0xeeede6, texture: "powder", flame: YELLOW },
+  { name: "Lithium Chloride", fill: 0xecece8, texture: "crystal", flame: CRIMSON },
+  { name: "Potassium Chloride", fill: 0xf5f5f3, texture: "crystal", flame: LILAC },
+  { name: "Calcium Nitrate", fill: 0xe9e7de, texture: "crystal", flame: ORANGE_RED },
+  { name: "Calcium Sulfate", fill: 0xe5e3da, texture: "chalky", flame: ORANGE_RED },
+  { name: "Calcium Carbonate", fill: 0xf0eee6, texture: "chalky", flame: ORANGE_RED },
+  { name: "Cornstarch", fill: 0xfcfbf5, texture: "chalky", flame: null },
+  { name: "Glucose", fill: 0xf4f2e8, texture: "powder", flame: null },
+  { name: "Sucrose", fill: 0xfdfdf9, texture: "crystal", flame: null },
+  { name: "Magnesium Sulfate", fill: 0xe7ecee, texture: "crystal", flame: null },
+  { name: "Boric Acid", fill: 0xefefe9, texture: "powder", flame: null },
+  { name: "Ammonium Chloride", fill: 0xe4e4e4, texture: "crystal", flame: null },
 ];

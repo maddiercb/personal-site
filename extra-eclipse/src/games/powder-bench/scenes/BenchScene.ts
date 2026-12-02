@@ -214,7 +214,7 @@ export class BenchScene extends Phaser.Scene {
     // Turning the gas off puts the flame out.
     if (!this.gasValveModel.on) this.burnerModel.lit = false;
     this.gasValve.update(delta, this.burnerModel.lit);
-    this.flame.update(delta);
+    this.flame.update(delta, this.flameTint());
 
     const filling =
       this.faucetModel.on && this.beaker.restingOn === "sink";
@@ -395,6 +395,21 @@ export class BenchScene extends Phaser.Scene {
 
     this.held = null;
     this.spotHighlight.clear();
+  }
+
+  // The flame colors of whatever is being burned right now: the powders on
+  // a carried splint whose tip is in the flame. Powders that don't color a
+  // flame are left out, so they leave it as it is.
+  private flameTint() {
+    const splint = this.held;
+    if (!(splint instanceof Splint) || this.openBox.length) return [];
+    const flame = this.flame.bounds();
+    if (!flame) return [];
+    const tip = splint.tipPosition();
+    if (!flame.contains(tip.x, tip.y)) return [];
+    return splint.model.coating
+      .map((sample) => sample.flame)
+      .filter((color): color is number => color !== null);
   }
 
   // The burner's mouth and the air just above it, where the striker's cup
