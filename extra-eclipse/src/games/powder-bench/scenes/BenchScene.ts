@@ -5,7 +5,9 @@ import cursorUrl from "../assets/cursor.svg?url";
 import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
+  BURNER,
   DRAWER_INSIDE,
+  burnerTop,
   GAME_HEIGHT,
   GAME_WIDTH,
   SCIOLY_BOX,
@@ -18,12 +20,14 @@ import {
   type Spot,
 } from "../layout";
 import { BeakerModel } from "../model/BeakerModel";
+import { BurnerModel } from "../model/BurnerModel";
 import { DrawerModel } from "../model/DrawerModel";
 import { FaucetModel } from "../model/FaucetModel";
 import { GasValveModel } from "../model/GasValveModel";
 import { Beaker } from "../objects/Beaker";
 import { Drawer } from "../objects/Drawer";
 import { Faucet } from "../objects/Faucet";
+import { Flame } from "../objects/Flame";
 import { GasValve } from "../objects/GasValve";
 import { SampleTray } from "../objects/SampleTray";
 import { Splint } from "../objects/Splint";
@@ -57,6 +61,9 @@ export class BenchScene extends Phaser.Scene {
   readonly beakerModel = new BeakerModel();
   readonly gasValveModel = new GasValveModel();
   readonly drawerModel = new DrawerModel();
+  readonly burnerModel = new BurnerModel();
+
+  private flame!: Flame;
 
   // Everything that can be carried, so the scene can find what's resting
   // where (e.g. to hide what's in the drawer when it shuts).
@@ -164,6 +171,29 @@ export class BenchScene extends Phaser.Scene {
     this.rest(striker, SPOTS.find((spot) => spot.name === "drawer")!);
     this.showDrawerContents();
 
+    this.flame = new Flame(this, this.burnerModel, this.gasValveModel, BURNER.baseY);
+
+    // The strike zone: the burner's mouth and the air just above it. Holding
+    // the striker and clicking here strikes it instead of setting it down.
+    const mouth = burnerTop();
+    this.add
+      .zone(mouth.x - 70, mouth.y - 150, 140, 175)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on(
+        "pointerdown",
+        (
+          _pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          if (!(this.held instanceof Striker)) return;
+          this.strike(this.held);
+          event.stopPropagation();
+        },
+      );
+
     this.gasValve = new GasValve(
       this,
       this.gasValveModel,
@@ -192,7 +222,10 @@ export class BenchScene extends Phaser.Scene {
   // Runs every frame. `delta` is the milliseconds since the last frame, so
   // filling takes the same time however fast the browser draws.
   update(_time: number, delta: number) {
-    this.gasValve.update(delta);
+    // Turning the gas off puts the flame out.
+    if (!this.gasValveModel.on) this.burnerModel.lit = false;
+    this.gasValve.update(delta, this.burnerModel.lit);
+    this.flame.update(delta);
 
     const filling =
       this.faucetModel.on && this.beaker.restingOn === "sink";
@@ -345,12 +378,17 @@ export class BenchScene extends Phaser.Scene {
     // it down by its hold offset to hold it where it looks natural.
     const zoomed = this.openBox.length > 0;
     const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
-    this.held
-      .setScale(scale)
-      .setPosition(
+    this.held.setScale(scale);
+    if (this.held instanceof Striker) {
+      // Held by the cup: the pointer is the striking point.
+      const cup = this.held.cupOffset(scale);
+      this.held.setPosition(pointer.worldX - cup.x, pointer.worldY - cup.y);
+    } else {
+      this.held.setPosition(
         pointer.worldX,
         pointer.worldY + this.held.holdOffset * scale,
       );
+    }
 
     if (zoomed || this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
       this.spotHighlight.clear();
@@ -373,6 +411,42 @@ export class BenchScene extends Phaser.Scene {
 
     this.held = null;
     this.spotHighlight.clear();
+  }
+
+  // Squeezing the striker: always sparks, and lights the burner if gas is
+  // flowing. (SPEC.md says a strike only sometimes catches; for now it
+  // always does.)
+  private strike(striker: Striker) {
+    const cup = striker.cupPosition();
+    this.sparks(cup.x, cup.y);
+    if (this.gasValveModel.on && !this.burnerModel.lit) {
+      this.burnerModel.lit = true;
+      console.log("Burner lit");
+    }
+  }
+
+  // A quick burst of short yellow rays that fades out.
+  private sparks(x: number, y: number) {
+    const burst = this.add.graphics().setDepth(CARRIED_DEPTH + 1);
+    for (let i = 0; i < 9; i++) {
+      const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
+      const from = Phaser.Math.FloatBetween(6, 14);
+      const to = from + Phaser.Math.FloatBetween(12, 26);
+      burst
+        .lineStyle(4, 0xffd54a, 1)
+        .lineBetween(
+          x + Math.cos(angle) * from,
+          y + Math.sin(angle) * from,
+          x + Math.cos(angle) * to,
+          y + Math.sin(angle) * to,
+        );
+    }
+    this.tweens.add({
+      targets: burst,
+      alpha: 0,
+      duration: 220,
+      onComplete: () => burst.destroy(),
+    });
   }
 
   // The drawer spot only exists while the drawer is open.

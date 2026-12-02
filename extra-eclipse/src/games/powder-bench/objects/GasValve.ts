@@ -74,10 +74,12 @@ export class GasValve {
   }
 
   // Call every frame with the milliseconds since the last one.
-  update(delta: number) {
+  // `burning`: once the burner is lit, the gas burns instead of escaping,
+  // so no wisps.
+  update(delta: number, burning: boolean) {
     this.wisps.clear();
     const level = this.model.level;
-    if (level === 0) return;
+    if (level === 0 || burning) return;
 
     // With reduced motion the wisps still show gas is on, they just don't
     // drift.

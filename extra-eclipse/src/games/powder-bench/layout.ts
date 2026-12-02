@@ -78,7 +78,7 @@ export type Spot = { name: string; x: number; y: number };
 export const SPOTS: Spot[] = [
   { name: "upper-shelf", x: 200, y: 900 },
   // Inside the drawer. Only usable while it's open (see BenchScene).
-  { name: "drawer", x: 1480, y: 872 },
+  { name: "drawer", x: 1480, y: 832 },
   { name: "free-counter", x: 375, y: 690 },
   { name: "work-spot", x: 1010, y: 540 },
   { name: "beaker-spot", x: 1000, y: 700 },
