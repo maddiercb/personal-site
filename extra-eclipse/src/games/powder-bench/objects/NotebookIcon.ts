@@ -3,7 +3,7 @@ import { ellipse, poly, roundRect } from "../art/ink";
 import { HIGHLIGHT, NOTEBOOK } from "../palette";
 
 // Drawn from a 90×86 design, scaled up to this size on screen.
-const SCALE = 1.5;
+const SCALE = 1.25;
 const WIDTH = 90 * SCALE;
 const HEIGHT = 86 * SCALE;
 // Top-right corner, inset a little from the frame's edges.
