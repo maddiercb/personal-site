@@ -52,6 +52,14 @@ const CARRIED_DEPTH = 30_000;
 // Game UI, like the notebook icon, sits above everything.
 const UI_DEPTH = 40_000;
 
+// Stirring a splint in a well: the tip circles the well's middle, and the
+// stick leans along with it.
+const STIR_TURNS_PER_SECOND = 0.8;
+const STIR_RADIUS_X = 14;
+const STIR_RADIUS_Y = 6; // flatter: the circle is seen at an angle
+const STIR_LEAN_DEGREES = 10;
+const UPRIGHT = -90; // the splint's angle standing in a well, tip down
+
 // The open box is a close-up, so whatever you're holding is drawn bigger to
 // match. Roughly to scale with the wells, but not so big it fills the screen.
 const TRAY_ZOOM = 2;
@@ -86,6 +94,21 @@ export class BenchScene extends Phaser.Scene {
   // Which close-up is open, if any. The box and plate are zoomed-in views of
   // the bench, so what's in hand is drawn bigger; the notebook isn't.
   private openKind: "box" | "plate" | "notebook" | null = null;
+
+  // A splint standing upright in a spot-plate well, in the plate close-up.
+  // While it's there it stays put instead of following the pointer;
+  // `stirring` is true while the button is held down.
+  private stir: {
+    well: number;
+    x: number;
+    y: number;
+    stirring: boolean;
+    phase: number;
+  } | null = null;
+
+  private reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
 
   // What's being carried right now, or null for nothing.
   private held: Carryable | null = null;
@@ -212,6 +235,13 @@ export class BenchScene extends Phaser.Scene {
       SPOT_HIGHLIGHT_DEPTH + 1,
     );
 
+    // Letting go stops stirring; the splint stays standing in the well.
+    this.input.on("pointerup", () => {
+      if (!this.stir?.stirring) return;
+      this.stir.stirring = false;
+      if (this.held instanceof Splint) this.poseInWell(this.held);
+    });
+
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) =>
       this.carry(pointer),
     );
@@ -234,6 +264,11 @@ export class BenchScene extends Phaser.Scene {
   // Runs every frame. `delta` is the milliseconds since the last frame, so
   // filling takes the same time however fast the browser draws.
   update(_time: number, delta: number) {
+    if (this.stir?.stirring && this.held instanceof Splint) {
+      this.stir.phase += (delta / 1000) * STIR_TURNS_PER_SECOND * Math.PI * 2;
+      this.poseInWell(this.held);
+    }
+
     // Turning the gas off puts the flame out.
     if (!this.gasValveModel.on) this.burnerModel.lit = false;
     this.gasValve.update(delta, this.burnerModel.lit);
@@ -344,6 +379,20 @@ export class BenchScene extends Phaser.Scene {
         event.stopPropagation();
         const held = this.held;
 
+        if (held instanceof Splint) {
+          const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
+          if (cell >= 0 && plate.model.cells[cell]) {
+            const at = closeUp.cellPosition(cell);
+            this.stir = { well: cell, x: at.x, y: at.y, stirring: true, phase: 0 };
+            this.poseInWell(held);
+            console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.name})`);
+          } else if (this.stir) {
+            // Clicking anywhere else on the plate lifts it back out.
+            this.liftFromWell();
+          }
+          return;
+        }
+
         if (held instanceof Pipette) {
           const tip = held.tipPosition();
           const cell = closeUp.cellAt(tip.x, tip.y);
@@ -395,6 +444,7 @@ export class BenchScene extends Phaser.Scene {
   }
 
   private closeBox() {
+    this.liftFromWell();
     for (const thing of this.openBox) thing.destroy();
     this.openBox = [];
     this.openKind = null;
@@ -480,8 +530,31 @@ export class BenchScene extends Phaser.Scene {
     return inside(TRASH_BAY, x, y) ? "trash" : "floor";
   }
 
+  // Stand the held splint upright with its tip in the stir well, leaning and
+  // circling a little if it's being stirred.
+  private poseInWell(splint: Splint) {
+    if (!this.stir) return;
+    const { x, y, stirring, phase } = this.stir;
+    const moving = stirring && !this.reducedMotion;
+    // With reduced motion, a held stir just leans the stick, without
+    // circling.
+    const lean = stirring ? (moving ? Math.cos(phase) : 1) * STIR_LEAN_DEGREES : 0;
+    splint.setAngle(UPRIGHT + lean);
+    splint.placeTipAt(
+      x + (moving ? Math.cos(phase) * STIR_RADIUS_X : 0),
+      y + (moving ? Math.sin(phase) * STIR_RADIUS_Y : 0),
+    );
+  }
+
+  private liftFromWell() {
+    if (!this.stir) return;
+    this.stir = null;
+    this.held?.setAngle(0);
+    this.carry(this.input.activePointer);
+  }
+
   private carry(pointer: Phaser.Input.Pointer) {
-    if (!this.held) return;
+    if (!this.held || this.stir) return;
 
     // worldX/worldY are already in the 1920×1080 game space, whatever size
     // the canvas is on screen. Each object's position is its base, so shift

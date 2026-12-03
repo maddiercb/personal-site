@@ -68,6 +68,16 @@ export class Splint extends Phaser.GameObjects.Container {
     drawCoating(this.art, this.model.coating, left, top, TIP_LENGTH, SPLINT_THICKNESS);
   }
 
+  // Move the splint so the very end of its tip lands on (x, y), keeping its
+  // current tilt and scale. Used to stand it upright in a well.
+  placeTipAt(x: number, y: number) {
+    const end = new Phaser.Math.Vector2(
+      (-SPLINT_LENGTH / 2) * this.scaleX,
+      (-SPLINT_THICKNESS / 2) * this.scaleY,
+    ).rotate(this.rotation);
+    this.setPosition(x - end.x, y - end.y);
+  }
+
   // The middle of the dipped tip in the scene, after position and scale:
   // the part that has to touch the flame.
   tipPosition() {

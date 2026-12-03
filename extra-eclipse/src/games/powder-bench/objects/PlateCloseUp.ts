@@ -36,6 +36,12 @@ export class PlateCloseUp extends Phaser.GameObjects.Container {
     drawPlate(this.art, this.left, this.top, ZOOM, this.model.cells);
   }
 
+  // The center of well `i` in the scene.
+  cellPosition(i: number) {
+    const c = cellCenter(i, ZOOM);
+    return { x: this.x + this.left + c.x, y: this.y + this.top + c.y };
+  }
+
   // Which well is at a point in the scene, or -1 for none (the plate's rim,
   // or off the plate).
   cellAt(x: number, y: number) {
