@@ -3,6 +3,7 @@ import { drawFixtures } from "../art/fixtures";
 import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
 import { WATER } from "../data/liquids";
+import { PANEL_KEY, SHORTCUTS, SHORTCUTS_TOGGLED } from "../debug/shortcuts";
 import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
@@ -23,6 +24,7 @@ import {
   type Spot,
 } from "../layout";
 import { BeakerModel } from "../model/BeakerModel";
+import { PLATE_COLUMNS, PLATE_ROWS } from "../model/WellPlateModel";
 import { BurnerModel } from "../model/BurnerModel";
 import { DrawerModel } from "../model/DrawerModel";
 import { FaucetModel } from "../model/FaucetModel";
@@ -82,6 +84,10 @@ export class BenchScene extends Phaser.Scene {
   readonly burnerModel = new BurnerModel();
 
   private flame!: Flame;
+  private wellPlate!: WellPlate;
+
+  // Testing shortcuts only work while their panel is showing (H).
+  private shortcutsOn = false;
 
   // Everything that can be carried, so the scene can find what's resting
   // where (e.g. to hide what's in the drawer when it shuts).
@@ -171,6 +177,16 @@ export class BenchScene extends Phaser.Scene {
 
     new NotebookIcon(this, () => this.toggleNotebook(), UI_DEPTH);
 
+    for (const { key } of SHORTCUTS) {
+      this.input.keyboard?.on(`keydown-${key}`, () => this.runShortcut(key));
+    }
+    this.input.keyboard?.on(`keydown-${PANEL_KEY}`, () => {
+      this.shortcutsOn = !this.shortcutsOn;
+      window.dispatchEvent(
+        new CustomEvent(SHORTCUTS_TOGGLED, { detail: this.shortcutsOn }),
+      );
+    });
+
     const sink = SPOTS.find((spot) => spot.name === "sink")!;
     new Faucet(
       this,
@@ -208,7 +224,7 @@ export class BenchScene extends Phaser.Scene {
     const spot = (name: string) => SPOTS.find((s) => s.name === name)!;
     const stock: Array<[Carryable, string]> = [
       [new Striker(this, 0, 0), "drawer-left"],
-      [new WellPlate(this, 0, 0), "drawer-middle"],
+      [(this.wellPlate = new WellPlate(this, 0, 0)), "drawer-middle"],
       [new Pipette(this, 0, 0), "drawer-right"],
     ];
     for (const [thing, spotName] of stock) {
@@ -674,8 +690,64 @@ export class BenchScene extends Phaser.Scene {
     }
   }
 
+  // Testing shortcuts (debug/shortcuts.ts): skip ahead to a point in the
+  // procedure. Each closes any close-up first, so the result is visible.
+  private runShortcut(key: string) {
+    if (!this.shortcutsOn) return;
+    this.closeBox();
+    const spot = (name: string) => SPOTS.find((s) => s.name === name)!;
+
+    if (key === "F") {
+      this.gasValveModel.level = 2;
+      this.gasValveModel.direction = 1;
+      this.gasValve.drawHandle();
+      this.burnerModel.lit = true;
+    }
+
+    if (key === "B") {
+      this.beakerModel.level = 1;
+      this.beaker.refresh();
+      this.moveTo(this.beaker, spot("beaker-spot"));
+    }
+
+    if (key === "W") {
+      const plate = this.wellPlate;
+      if (!isCounterSpot(plate.restingOn)) {
+        this.moveTo(plate, spot("free-counter"));
+      } else {
+        // Fill the first column that still has an empty well.
+        const cells = plate.model.cells;
+        for (let column = 0; column < PLATE_COLUMNS; column++) {
+          const wells = Array.from(
+            { length: PLATE_ROWS },
+            (_, row) => row * PLATE_COLUMNS + column,
+          );
+          if (wells.some((i) => !cells[i])) {
+            for (const i of wells) cells[i] = WATER;
+            break;
+          }
+        }
+        plate.refresh();
+      }
+    }
+
+    console.log(`Shortcut ${key}`);
+  }
+
+  // Put a thing on a spot, even if it's currently in hand.
+  private moveTo(thing: Carryable, spot: Spot) {
+    if (this.held === thing) {
+      this.held = null;
+      this.spotHighlight.clear();
+    }
+    this.rest(thing, spot);
+  }
+
   private rest(thing: Carryable, spot: Spot) {
     thing.restingOn = spot.name;
+    // It may have been hidden in a closed drawer. showDrawerContents() hides
+    // it again if it's going into one.
+    thing.setVisible(true);
     if (thing.input) thing.input.enabled = true;
     thing
       .setPosition(spot.x, spot.y)

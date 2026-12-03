@@ -47,6 +47,7 @@ memory.
 | `layout.ts` | The fixed 1920×1080 coordinate space and the zone numbers from SPEC.md |
 | `palette.ts` | The flat coloring-book colors as `0xRRGGBB` numbers, and the ink outline width |
 | `art/` | Code-drawn placeholder art. `ink.ts` has the fill-then-outline helpers. `room.ts` is the static room, `fixtures.ts` is everything on and under the bench that doesn't move yet, and `beaker.ts` is shared by the playable and decorative beakers. Maddie's illustrations will replace these |
+| `debug/` | Testing shortcuts. `shortcuts.ts` lists them; `BenchScene.runShortcut()` does them; the game page shows them in a side panel. H toggles both the panel and whether the keys work |
 | `data/` | Plain data, no Phaser. `samples.ts` lists each box's powders, in box order |
 | `scenes/` | One file per Phaser scene. `BenchScene` is the bench |
 | `objects/` | One class per interactive object. Each is positioned at the middle of its base, so its x/y match a `Spot` |

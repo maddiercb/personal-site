@@ -74,7 +74,9 @@ export class GasValve {
     this.drawHandle();
   }
 
-  private drawHandle() {
+  // Redraw the handle to match the model. Call after changing the model
+  // from outside, e.g. a testing shortcut.
+  drawHandle() {
     const angle = Phaser.Math.DegToRad(HANDLE_ANGLE[this.model.level]);
     const tipX = PIVOT_X + Math.cos(angle) * HANDLE_LENGTH;
     const tipY = PIVOT_Y + Math.sin(angle) * HANDLE_LENGTH;
