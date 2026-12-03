@@ -78,7 +78,7 @@ trapezoid for the looking-down camera, which moves the counter spots.
 | Counter top | 0–1920 | 400–720 | surface you set things on |
 | Splint box | 330–620 | 330–520 | yes |
 | Free counter space | 150–600 | 560–720 | surface you set things on |
-| Notebook | 620–860 | 560–720 | no (v1 prop) |
+| Notebook icon (top right, over the cabinets) | 1790–1880 | 14–100 | yes: opens the notebook |
 | Work spot (open box goes here) | 860–1160 | 420–560 | drop target |
 | Beaker spot | 900–1100 | 580–720 | drop target |
 | Bunsen burner | 1200–1400 | 250–620 | yes |
@@ -152,7 +152,7 @@ him in v1.
 | Powder box holder | lower shelf | slot 1 / slot 2: empty or holding a box | Either box fits either slot. Fixed in place, can't be picked up |
 | Sample box ×2 | holder, one per slot | closed / open, position | Colorful set and Scioly set. Open the lid to reach the jars. An open box won't slide into the holder, so you have to close the lid first |
 | Sample jar ×n | in its box | in box / out, capped / uncapped, contaminated? | A labeled jar of powder. Leaving it uncapped does nothing |
-| Notebook | counter, front | — | Prop for now. Becomes the answer sheet once there's an objective |
+| Notebook | an icon in the top-right corner (since 2026-12-02; no longer on the counter) | open / closed | Clicking the icon opens a notebook page over the bench. For now it's a static page listing the Scioly powders. It will become where you take notes on tests |
 | Trash can | under counter, center | — | Takes used splints (not burning ones) and trays |
 
 ### Gas valve

@@ -52,7 +52,11 @@ import Layout from "../../layouts/Layout.astro";
   // Phaser draws text into the canvas once, so the label font has to be
   // loaded before the scene starts or the labels stay in the fallback font.
   // load() resolves even if the font can't be fetched.
-  await document.fonts.load('600 34px "DynaPuff"');
+  await Promise.all([
+    document.fonts.load('600 34px "DynaPuff"'),
+    // The notebook's handwriting.
+    document.fonts.load('34px "Hi Melody"'),
+  ]);
 
   const parent = document.getElementById("powder-bench");
   if (parent) startPowderBench(parent);

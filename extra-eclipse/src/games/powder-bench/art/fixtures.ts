@@ -19,7 +19,6 @@ import {
   INK,
   METAL,
   METAL_DARK,
-  NOTEBOOK,
   SALMON,
   STICK,
   WOOD,
@@ -58,7 +57,6 @@ export function drawFixtures(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics
   drawSink(g);
   drawGasLine(g);
   drawSplintBox(scene, g);
-  drawNotebook(scene, g);
   drawShelves(scene, g);
   drawTrashBay(g);
   drawDrawer(g);
@@ -162,21 +160,6 @@ function drawSplintBox(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
 
   rect(g, WOOD, x, rimY, width - 14, height - (rimY - y));
   label(scene, x + (width - 14) / 2, rimY + (height - (rimY - y)) / 2, "STIX", 34);
-}
-
-function drawNotebook(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
-  // Lying flat on the counter, so its far edge is narrower.
-  poly(g, NOTEBOOK, [
-    [656, 596],
-    [842, 596],
-    [860, 704],
-    [636, 704],
-  ]);
-  for (let i = 0; i < 6; i++) {
-    const t = (i + 0.5) / 6;
-    ellipse(g, HIGHLIGHT, 656 - 20 * t, 596 + 108 * t, 16, 12, 3);
-  }
-  label(scene, 752, 650, "Notes", 34, "#f2f3f4");
 }
 
 function drawShelves(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {

@@ -33,6 +33,8 @@ import { Faucet } from "../objects/Faucet";
 import { Flame } from "../objects/Flame";
 import { GasValve } from "../objects/GasValve";
 import { SampleTray } from "../objects/SampleTray";
+import { NotebookIcon } from "../objects/NotebookIcon";
+import { NotebookPage } from "../objects/NotebookPage";
 import { Pipette } from "../objects/Pipette";
 import { PlateCloseUp } from "../objects/PlateCloseUp";
 import { Splint } from "../objects/Splint";
@@ -47,6 +49,8 @@ const SPOT_HIGHLIGHT_DEPTH = 1;
 const TRAY_DEPTH = 20_000;
 // Above the open box too, so you can hold something over its wells.
 const CARRIED_DEPTH = 30_000;
+// Game UI, like the notebook icon, sits above everything.
+const UI_DEPTH = 40_000;
 
 // The open box is a close-up, so whatever you're holding is drawn bigger to
 // match. Roughly to scale with the wells, but not so big it fills the screen.
@@ -79,6 +83,9 @@ export class BenchScene extends Phaser.Scene {
 
   // The open sample box and the dimmed bench behind it, while one is open.
   private openBox: Phaser.GameObjects.GameObject[] = [];
+  // Which close-up is open, if any. The box and plate are zoomed-in views of
+  // the bench, so what's in hand is drawn bigger; the notebook isn't.
+  private openKind: "box" | "plate" | "notebook" | null = null;
 
   // What's being carried right now, or null for nothing.
   private held: Carryable | null = null;
@@ -138,6 +145,8 @@ export class BenchScene extends Phaser.Scene {
       });
 
     this.input.keyboard?.on("keydown-ESC", () => this.closeBox());
+
+    new NotebookIcon(this, () => this.toggleNotebook(), UI_DEPTH);
 
     const sink = SPOTS.find((spot) => spot.name === "sink")!;
     new Faucet(
@@ -273,6 +282,25 @@ export class BenchScene extends Phaser.Scene {
       );
   }
 
+  // The notebook icon opens the notebook over whatever's open, or closes it
+  // if it's already open.
+  private toggleNotebook() {
+    const wasOpen = this.openKind === "notebook";
+    this.closeBox();
+    if (wasOpen) return;
+
+    const backdrop = this.addBackdrop();
+    const page = new NotebookPage(
+      this,
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2 + 10,
+      SCIOLY_SAMPLES,
+    ).setDepth(TRAY_DEPTH + 1);
+    this.openBox = [backdrop, page];
+    this.openKind = "notebook";
+    this.carry(this.input.activePointer);
+  }
+
   private openSciolyBox() {
     if (this.openBox.length) return;
     const backdrop = this.addBackdrop();
@@ -288,6 +316,7 @@ export class BenchScene extends Phaser.Scene {
     ).setDepth(TRAY_DEPTH + 1);
 
     this.openBox = [backdrop, tray];
+    this.openKind = "box";
     this.carry(this.input.activePointer);
   }
 
@@ -343,6 +372,7 @@ export class BenchScene extends Phaser.Scene {
     );
 
     this.openBox = [backdrop, closeUp];
+    this.openKind = "plate";
     this.carry(this.input.activePointer);
   }
 
@@ -367,6 +397,7 @@ export class BenchScene extends Phaser.Scene {
   private closeBox() {
     for (const thing of this.openBox) thing.destroy();
     this.openBox = [];
+    this.openKind = null;
     this.carry(this.input.activePointer);
   }
 
@@ -455,7 +486,7 @@ export class BenchScene extends Phaser.Scene {
     // worldX/worldY are already in the 1920×1080 game space, whatever size
     // the canvas is on screen. Each object's position is its base, so shift
     // it down by its hold offset to hold it where it looks natural.
-    const zoomed = this.openBox.length > 0;
+    const zoomed = this.openKind === "box" || this.openKind === "plate";
     const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
     this.held
       .setScale(scale)
@@ -464,7 +495,7 @@ export class BenchScene extends Phaser.Scene {
         pointer.worldY + this.held.holdOffset * scale,
       );
 
-    if (zoomed || this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
+    if (this.openKind || this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
       this.spotHighlight.clear();
     } else {
       this.highlight(nearestSpot(pointer.worldX, pointer.worldY, this.availableSpots()));
