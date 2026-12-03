@@ -3,7 +3,8 @@ import { drawFixtures } from "../art/fixtures";
 import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
 import { WATER } from "../data/liquids";
-import { PANEL_KEY, SHORTCUTS, SHORTCUTS_TOGGLED } from "../debug/shortcuts";
+import { WALL_NOTES, type NoteContent, type WallNote } from "../data/notes";
+import { PANEL_KEY, SHORTCUTS, shortcutsNote } from "../debug/shortcuts";
 import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
@@ -35,11 +36,13 @@ import { Faucet } from "../objects/Faucet";
 import { Flame } from "../objects/Flame";
 import { GasValve } from "../objects/GasValve";
 import { SampleTray } from "../objects/SampleTray";
+import { NoteCloseUp } from "../objects/NoteCloseUp";
 import { NotebookIcon } from "../objects/NotebookIcon";
 import { NotebookPage } from "../objects/NotebookPage";
 import { Pipette } from "../objects/Pipette";
 import { PlateCloseUp } from "../objects/PlateCloseUp";
 import { Splint } from "../objects/Splint";
+import { StickyNote } from "../objects/StickyNote";
 import { Striker } from "../objects/Striker";
 import { WellPlate } from "../objects/WellPlate";
 import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
@@ -86,8 +89,9 @@ export class BenchScene extends Phaser.Scene {
   private flame!: Flame;
   private wellPlate!: WellPlate;
 
-  // Testing shortcuts only work while their panel is showing (H).
+  // Testing shortcuts only work while their sticky note is up (H).
   private shortcutsOn = false;
+  private notes = new Map<string, StickyNote>();
 
   // Everything that can be carried, so the scene can find what's resting
   // where (e.g. to hide what's in the drawer when it shuts).
@@ -99,7 +103,7 @@ export class BenchScene extends Phaser.Scene {
   private openBox: Phaser.GameObjects.GameObject[] = [];
   // Which close-up is open, if any. The box and plate are zoomed-in views of
   // the bench, so what's in hand is drawn bigger; the notebook isn't.
-  private openKind: "box" | "plate" | "notebook" | null = null;
+  private openKind: "box" | "plate" | "notebook" | "note" | null = null;
 
   // A splint standing upright in a spot-plate well, in the plate close-up.
   // While it's there it stays put instead of following the pointer;
@@ -177,15 +181,31 @@ export class BenchScene extends Phaser.Scene {
 
     new NotebookIcon(this, () => this.toggleNotebook(), UI_DEPTH);
 
-    for (const { key } of SHORTCUTS) {
-      this.input.keyboard?.on(`keydown-${key}`, () => this.runShortcut(key));
-    }
-    this.input.keyboard?.on(`keydown-${PANEL_KEY}`, () => {
-      this.shortcutsOn = !this.shortcutsOn;
-      window.dispatchEvent(
-        new CustomEvent(SHORTCUTS_TOGGLED, { detail: this.shortcutsOn }),
+    // Sticky notes on the wall (data/notes.ts). A note with content opens
+    // big when clicked.
+    for (const note of WALL_NOTES) {
+      const content = this.noteContent(note.id);
+      const sticky = new StickyNote(
+        this,
+        note,
+        SPOT_HIGHLIGHT_DEPTH + 1,
+        content ? () => this.openNote(note, content) : undefined,
       );
-    });
+      this.notes.set(note.id, sticky);
+    }
+    this.notes.get("shortcuts")?.setShown(false);
+
+    // Testing shortcuts (debug/shortcuts.ts), only when running locally.
+    if (import.meta.env.DEV) {
+      for (const { key } of SHORTCUTS) {
+        this.input.keyboard?.on(`keydown-${key}`, () => this.runShortcut(key));
+      }
+      this.input.keyboard?.on(`keydown-${PANEL_KEY}`, () => {
+        this.shortcutsOn = !this.shortcutsOn;
+        if (!this.shortcutsOn && this.openKind === "note") this.closeBox();
+        this.notes.get("shortcuts")?.setShown(this.shortcutsOn);
+      });
+    }
 
     const sink = SPOTS.find((spot) => spot.name === "sink")!;
     new Faucet(
@@ -331,6 +351,28 @@ export class BenchScene extends Phaser.Scene {
           event.stopPropagation();
         },
       );
+  }
+
+  // What each wall note says, by id. Notes without content are decoration.
+  // Content is built when asked for, so it can reflect the game's state.
+  private noteContent(id: string): NoteContent | null {
+    if (id === "shortcuts") return shortcutsNote();
+    return null;
+  }
+
+  private openNote(note: WallNote, content: NoteContent) {
+    this.closeBox();
+    const backdrop = this.addBackdrop();
+    const closeUp = new NoteCloseUp(
+      this,
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2,
+      note,
+      content,
+    ).setDepth(TRAY_DEPTH + 1);
+    this.openBox = [backdrop, closeUp];
+    this.openKind = "note";
+    this.carry(this.input.activePointer);
   }
 
   // The notebook icon opens the notebook over whatever's open, or closes it

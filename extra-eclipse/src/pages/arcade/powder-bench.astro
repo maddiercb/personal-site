@@ -1,6 +1,5 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { PANEL_KEY, SHORTCUTS } from "../../games/powder-bench/debug/shortcuts";
 ---
 
 <Layout
@@ -15,25 +14,6 @@ import { PANEL_KEY, SHORTCUTS } from "../../games/powder-bench/debug/shortcuts";
       </div>
     </div>
   </section>
-
-  <aside id="shortcuts" class="shortcuts" aria-label="Testing shortcuts" hidden>
-    <h2>Shortcuts</h2>
-    <p class="note">For testing. These work while this list is open.</p>
-    <dl>
-      {
-        SHORTCUTS.map((s) => (
-          <div>
-            <dt><kbd>{s.key}</kbd> {s.label}</dt>
-            <dd>{s.detail}</dd>
-          </div>
-        ))
-      }
-      <div>
-        <dt><kbd>{PANEL_KEY}</kbd> Hide this list</dt>
-        <dd>And turn the shortcuts off.</dd>
-      </div>
-    </dl>
-  </aside>
 </Layout>
 
 <style>
@@ -59,57 +39,6 @@ import { PANEL_KEY, SHORTCUTS } from "../../games/powder-bench/debug/shortcuts";
     aspect-ratio: 16 / 9;
   }
 
-  /* Sits in the page's right margin, beside the game, without changing the
-     game's size. On narrow screens it overlaps the game; it's a testing
-     tool, so that's fine. */
-  .shortcuts {
-    position: fixed;
-    top: calc(var(--nav-height) + 1rem);
-    right: 1rem;
-    z-index: 10;
-    width: 15rem;
-    padding: 0.75rem 1rem;
-    background: var(--bg);
-    border: 3px solid var(--accent);
-    border-radius: 8px;
-    font-size: 0.95rem;
-    line-height: 1.4;
-  }
-
-  .shortcuts h2 {
-    margin: 0;
-    font-size: 1.2rem;
-    color: var(--accent);
-  }
-
-  .shortcuts .note {
-    margin: 0.25rem 0 0.75rem;
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  .shortcuts dl {
-    display: grid;
-    gap: 0.6rem;
-    margin: 0;
-  }
-
-  .shortcuts dd {
-    margin: 0.1rem 0 0;
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  kbd {
-    display: inline-block;
-    min-width: 1.5em;
-    padding: 0 0.3em;
-    border: 2px solid var(--offwhite);
-    border-radius: 4px;
-    font-family: var(--font-display);
-    text-align: center;
-  }
-
   /* An inline canvas gets text descender space under it, which makes the
      stage taller than 16:9 and pushes the game off-center. */
   .stage :global(canvas) {
@@ -118,14 +47,7 @@ import { PANEL_KEY, SHORTCUTS } from "../../games/powder-bench/debug/shortcuts";
 </style>
 
 <script>
-  import { SHORTCUTS_TOGGLED } from "../../games/powder-bench/debug/shortcuts";
   import { startPowderBench } from "../../games/powder-bench/main";
-
-  // The game decides when shortcuts are on (H); the panel just follows.
-  const panel = document.getElementById("shortcuts");
-  window.addEventListener(SHORTCUTS_TOGGLED, (event) => {
-    if (panel) panel.hidden = !(event as CustomEvent<boolean>).detail;
-  });
 
   // Phaser draws text into the canvas once, so the label font has to be
   // loaded before the scene starts or the labels stay in the fallback font.

@@ -19,7 +19,6 @@ import {
   INK,
   METAL,
   METAL_DARK,
-  SALMON,
   STICK,
   WOOD,
   WOOD_DARK,
@@ -53,25 +52,12 @@ function label(
 }
 
 export function drawFixtures(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
-  drawStickyNote(g);
   drawSink(g);
   drawGasLine(g);
   drawSplintBox(scene, g);
   drawShelves(scene, g);
   drawTrashBay(g);
   drawDrawer(g);
-}
-
-function drawStickyNote(g: Phaser.GameObjects.Graphics) {
-  poly(g, SALMON, [
-    [1592, 196],
-    [1664, 188],
-    [1672, 258],
-    [1600, 266],
-  ], 4);
-  for (const y of [214, 230, 246]) {
-    line(g, [[1606, y + 2], [1650, y - 3]], 3);
-  }
 }
 
 function drawSink(g: Phaser.GameObjects.Graphics) {
