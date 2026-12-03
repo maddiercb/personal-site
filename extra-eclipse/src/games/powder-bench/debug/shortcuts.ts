@@ -30,6 +30,11 @@ export const SHORTCUTS: Shortcut[] = [
     detail:
       "Puts the spot plate on the counter. Each press after that fills the next column of wells with water.",
   },
+  {
+    key: "R",
+    label: "Reset",
+    detail: "Starts the bench over from scratch. Shortcuts stay on.",
+  },
 ];
 
 // Turns the shortcuts on and off. While they're on, a second sticky note

@@ -79,52 +79,73 @@ export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
   private spotHighlight!: Phaser.GameObjects.Graphics;
 
+  // Everything below that changes during play is (re)set in init(), not
+  // here: restarting a scene (the R shortcut) reuses this same object, so
+  // values given next to a field would carry over from the last run.
+
   // Game state, separate from the drawings (see model/).
-  readonly faucetModel = new FaucetModel();
-  readonly beakerModel = new BeakerModel();
-  readonly gasValveModel = new GasValveModel();
-  readonly drawerModel = new DrawerModel();
-  readonly burnerModel = new BurnerModel();
+  faucetModel!: FaucetModel;
+  beakerModel!: BeakerModel;
+  gasValveModel!: GasValveModel;
+  drawerModel!: DrawerModel;
+  burnerModel!: BurnerModel;
 
   private flame!: Flame;
   private wellPlate!: WellPlate;
 
   // Testing shortcuts only work while their sticky note is up (H).
-  private shortcutsOn = false;
-  private notes = new Map<string, StickyNote>();
+  private shortcutsOn!: boolean;
+  private notes!: Map<string, StickyNote>;
 
   // Everything that can be carried, so the scene can find what's resting
   // where (e.g. to hide what's in the drawer when it shuts).
-  private things: Carryable[] = [];
+  private things!: Carryable[];
 
   private gasValve!: GasValve;
 
   // The open sample box and the dimmed bench behind it, while one is open.
-  private openBox: Phaser.GameObjects.GameObject[] = [];
+  private openBox!: Phaser.GameObjects.GameObject[];
   // Which close-up is open, if any. The box and plate are zoomed-in views of
   // the bench, so what's in hand is drawn bigger; the notebook isn't.
-  private openKind: "box" | "plate" | "notebook" | "note" | null = null;
+  private openKind!: "box" | "plate" | "notebook" | "note" | null;
 
   // A splint standing upright in a spot-plate well, in the plate close-up.
   // While it's there it stays put instead of following the pointer;
   // `stirring` is true while the button is held down.
-  private stir: {
+  private stir!: {
     well: number;
     x: number;
     y: number;
     stirring: boolean;
     phase: number;
-  } | null = null;
+  } | null;
 
   private reducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
 
   // What's being carried right now, or null for nothing.
-  private held: Carryable | null = null;
+  private held!: Carryable | null;
 
   constructor() {
     super("bench");
+  }
+
+  // Runs before create() on every start, including restarts. `data` is what
+  // restart() passes along: just whether shortcuts were on.
+  init(data: { shortcutsOn?: boolean }) {
+    this.faucetModel = new FaucetModel();
+    this.beakerModel = new BeakerModel();
+    this.gasValveModel = new GasValveModel();
+    this.drawerModel = new DrawerModel();
+    this.burnerModel = new BurnerModel();
+    this.shortcutsOn = data.shortcutsOn ?? false;
+    this.notes = new Map();
+    this.things = [];
+    this.openBox = [];
+    this.openKind = null;
+    this.stir = null;
+    this.held = null;
   }
 
   create() {
@@ -193,7 +214,7 @@ export class BenchScene extends Phaser.Scene {
       );
       this.notes.set(note.id, sticky);
     }
-    this.notes.get("shortcuts")?.setShown(false);
+    this.notes.get("shortcuts")?.setShown(this.shortcutsOn);
 
     // Testing shortcuts (debug/shortcuts.ts), only when running locally.
     if (import.meta.env.DEV) {
@@ -738,6 +759,12 @@ export class BenchScene extends Phaser.Scene {
     if (!this.shortcutsOn) return;
     this.closeBox();
     const spot = (name: string) => SPOTS.find((s) => s.name === name)!;
+
+    if (key === "R") {
+      // Start over from a fresh bench, keeping shortcuts on.
+      this.scene.restart({ shortcutsOn: true });
+      return;
+    }
 
     if (key === "F") {
       this.gasValveModel.level = 2;
