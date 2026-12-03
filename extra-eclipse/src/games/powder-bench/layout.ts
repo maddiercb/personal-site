@@ -89,6 +89,13 @@ export const SPOTS: Spot[] = [
   { name: "sink", x: 1715, y: 560 },
 ];
 
+// Spots on the counter top itself (not the shelf, sink, or drawer).
+export function isCounterSpot(name: string | null) {
+  return (
+    name === "free-counter" || name === "work-spot" || name === "beaker-spot"
+  );
+}
+
 export function isDrawerSpot(name: string | null) {
   return name?.startsWith("drawer-") ?? false;
 }

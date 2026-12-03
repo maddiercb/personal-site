@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { drawFixtures } from "../art/fixtures";
 import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
+import { WATER } from "../data/liquids";
 import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
@@ -16,6 +17,7 @@ import {
   TRASH_BAY,
   depthScale,
   inside,
+  isCounterSpot,
   isDrawerSpot,
   nearestSpot,
   type Spot,
@@ -32,6 +34,7 @@ import { Flame } from "../objects/Flame";
 import { GasValve } from "../objects/GasValve";
 import { SampleTray } from "../objects/SampleTray";
 import { Pipette } from "../objects/Pipette";
+import { PlateCloseUp } from "../objects/PlateCloseUp";
 import { Splint } from "../objects/Splint";
 import { Striker } from "../objects/Striker";
 import { WellPlate } from "../objects/WellPlate";
@@ -245,13 +248,11 @@ export class BenchScene extends Phaser.Scene {
 
   // Interim (SPEC.md → D): clicking the box opens it straight into a close-up
   // of its wells. Pulling it out onto the work spot comes later.
-  private openSciolyBox() {
-    if (this.openBox.length) return;
-
-    // Dims the bench, and because it's interactive and on top, it soaks up
-    // clicks so nothing on the bench reacts while the box is open. Clicking
-    // it closes the box.
-    const backdrop = this.add
+  // Dims the bench behind a close-up (the open box, the spot plate). It's
+  // interactive and on top, so it soaks up clicks and nothing on the bench
+  // reacts while a close-up is open. Clicking it closes the close-up.
+  private addBackdrop() {
+    return this.add
       .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, INK, 0.5)
       .setOrigin(0, 0)
       .setDepth(TRAY_DEPTH)
@@ -265,11 +266,16 @@ export class BenchScene extends Phaser.Scene {
           event: Phaser.Types.Input.EventData,
         ) => {
           this.closeBox();
-          // The box is closed by now, so without this the same click would
-          // reach the scene and set down whatever's in hand.
+          // The close-up is gone by now, so without this the same click
+          // would reach the scene and set down whatever's in hand.
           event.stopPropagation();
         },
       );
+  }
+
+  private openSciolyBox() {
+    if (this.openBox.length) return;
+    const backdrop = this.addBackdrop();
 
     const tray = new SampleTray(
       this,
@@ -282,6 +288,61 @@ export class BenchScene extends Phaser.Scene {
     ).setDepth(TRAY_DEPTH + 1);
 
     this.openBox = [backdrop, tray];
+    this.carry(this.input.activePointer);
+  }
+
+  // The spot plate's close-up. With a filled pipette in hand, a click drops
+  // its liquid into the well under the pipette's tip (wherever the pointer
+  // is). With nothing in hand, clicking the plate's rim picks the plate up.
+  private openPlate(plate: WellPlate) {
+    if (this.openBox.length) return;
+    const backdrop = this.addBackdrop();
+    const closeUp = new PlateCloseUp(
+      this,
+      GAME_WIDTH / 2,
+      GAME_HEIGHT / 2,
+      plate.model,
+    ).setDepth(TRAY_DEPTH + 1);
+
+    closeUp.on(
+      "pointerdown",
+      (
+        pointer: Phaser.Input.Pointer,
+        _localX: number,
+        _localY: number,
+        event: Phaser.Types.Input.EventData,
+      ) => {
+        event.stopPropagation();
+        const held = this.held;
+
+        if (held instanceof Pipette) {
+          const tip = held.tipPosition();
+          const cell = closeUp.cellAt(tip.x, tip.y);
+          if (cell < 0) return;
+          if (!held.model.contents) {
+            console.log("Pipette is empty");
+            return;
+          }
+          plate.model.cells[cell] = held.model.contents;
+          closeUp.refresh();
+          plate.refresh();
+          console.log(`Drop of ${held.model.contents.name} in well ${cell + 1}`);
+          return;
+        }
+
+        if (!held) {
+          const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
+          if (cell >= 0) {
+            console.log(`Well ${cell + 1}: ${plate.model.cells[cell]?.name ?? "empty"}`);
+            return;
+          }
+          this.closeBox();
+          this.pickUp(plate, pointer);
+        }
+      },
+    );
+
+    this.openBox = [backdrop, closeUp];
     this.carry(this.input.activePointer);
   }
 
@@ -321,6 +382,14 @@ export class BenchScene extends Phaser.Scene {
         _localY: number,
         event: Phaser.Types.Input.EventData,
       ) => {
+        // A spot plate sitting on the counter opens into its close-up instead
+        // of being picked up, whatever's in hand.
+        if (thing instanceof WellPlate && isCounterSpot(thing.restingOn)) {
+          this.openPlate(thing);
+          event.stopPropagation();
+          return;
+        }
+
         // With something in hand, clicking another object uses the carried
         // thing on it (SPEC.md → Controls). If that does nothing, the click
         // falls through to the scene and sets the carried thing down.
@@ -338,6 +407,16 @@ export class BenchScene extends Phaser.Scene {
 
   // Use the carried thing on a target. Returns true if something happened.
   private use(carried: Carryable, target: Carryable) {
+    if (
+      carried instanceof Pipette &&
+      target instanceof Beaker &&
+      target.model.level > 0
+    ) {
+      carried.model.contents = WATER;
+      carried.refresh();
+      console.log("Pipette filled with water");
+      return true;
+    }
     if (
       carried instanceof Splint &&
       target instanceof Beaker &&

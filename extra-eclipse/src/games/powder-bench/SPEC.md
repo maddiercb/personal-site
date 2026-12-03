@@ -144,8 +144,8 @@ him in v1.
 | Flint striker | drawer | position | Strike = click on the burner barrel. Doesn't always catch |
 | Metal scoop | drawer | clean / loaded(sample) / dirty(sample) | Scoop from a jar, pour into a tray |
 | Plastic trays (stack) | drawer | — | Take one at a time. A tray holds a pinch of one sample |
-| Spot plate | drawer | position | Added 2026-12-01: a white plate with 2×6 shallow wells, for pH and other small tests. Carryable; no tests use it yet |
-| Pipette | drawer | position | Added 2026-12-01: a plastic transfer pipette (bulb and stem). Carryable; it doesn't draw up liquid yet |
+| Spot plate | drawer | position, what's in each of its 12 wells | Added 2026-12-01: a white plate with 2×6 shallow wells, for pH and other small tests. Picked up from the drawer or shelf. On the counter, clicking it opens a close-up instead. In the close-up, a filled pipette drops its liquid into the well under its tip, and clicking the rim with nothing in hand picks the plate up |
+| Pipette | drawer | position, contents | Added 2026-12-01: a plastic transfer pipette (bulb and stem). Click a beaker with water to fill it. For now it never runs out |
 | Tray | counter once placed | empty / holding(sample, contaminated?) | One use, then trash |
 | Bunsen burner | counter, already hooked up | unlit / lit | Hose runs to the gas valve on the wall. No setup step |
 | Gas valve | wall, right of burner | level **off / 1 / 2 / 3**, direction up / down | See "Gas valve" below |
