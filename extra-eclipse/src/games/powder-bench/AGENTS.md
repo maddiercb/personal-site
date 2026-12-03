@@ -1,4 +1,4 @@
-# Powder Bench
+# Forensics Powder Bench
 
 A first-person flame-test bench simulator. Phaser 4 + TypeScript, mounted by
 `src/pages/arcade/powder-bench.astro`.

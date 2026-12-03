@@ -1,4 +1,4 @@
-# Powder Bench — spec (v1)
+# Forensics Powder Bench — spec (v1)
 
 A first-person flame-test bench for the Arcade, inspired by the Science Olympiad
 Forensics event. You burn small powder samples on wooden splints (sticks) and
