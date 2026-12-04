@@ -5,6 +5,7 @@ import {
   HOSE_PATH,
   COUNTER_LIP_BOTTOM,
   PH_BOX,
+  PH_POSTER,
   SCIOLY_BOX,
   SPLINT_BOX,
   TRASH_BAY,
@@ -28,6 +29,7 @@ import {
 } from "../palette";
 import { drawBeaker } from "./beaker";
 import { DRY_PAD } from "../data/ph";
+import { drawPhChart, drawPin } from "./phChart";
 import { curve, darker, ellipse, line, poly, rect, roundRect, tube } from "./ink";
 
 // Everything on and under the bench that doesn't move yet. As Phase 3 and 4
@@ -59,6 +61,7 @@ export function drawFixtures(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics
   drawGasLine(g);
   drawSplintBox(scene, g);
   drawPhBox(scene, g);
+  drawPhPoster(scene, g);
   drawShelves(scene, g);
   drawTrashBay(g);
   drawDrawer(g);
@@ -190,6 +193,18 @@ function drawPhBox(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
 
   rect(g, BOX_PH, x, rimY, width - 10, height - (rimY - y));
   label(scene, x + (width - 10) / 2, rimY + (height - (rimY - y)) / 2, "pH", 32);
+}
+
+// The pH poster on the wall: a small version of the chart that opens big
+// when clicked (objects/PhPoster.ts). Too small here for the numbers.
+function drawPhPoster(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
+  const { x, y, width, height } = PH_POSTER;
+  drawPhChart(g, x, y, width, height, y + 58, 50, 4);
+  drawPin(g, x + 12, y + 12, 6);
+  drawPin(g, x + width - 12, y + 12, 6);
+  label(scene, x + width / 2, y + 32, "pH", 30);
+  label(scene, x + 30, y + height - 18, "acid", 16);
+  label(scene, x + width - 30, y + height - 18, "base", 16);
 }
 
 function drawShelves(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {

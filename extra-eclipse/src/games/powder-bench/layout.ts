@@ -38,6 +38,8 @@ export const SCIOLY_BOX: Box = { x: 326, y: 958, width: 212, height: 102 };
 export const SPLINT_BOX: Box = { x: 360, y: 392, width: 238, height: 126 };
 // The box of pH test strips, on the counter just right of the splints.
 export const PH_BOX: Box = { x: 622, y: 420, width: 150, height: 98 };
+// The pH color chart pinned to the wall above the strip box.
+export const PH_POSTER: Box = { x: 582, y: 160, width: 230, height: 140 };
 export const TRASH_BAY: Box = { x: 660, y: 770, width: 500, height: 300 };
 
 export function inside(box: Box, x: number, y: number) {

@@ -10,6 +10,7 @@ import {
   COUNTER_LIP_BOTTOM,
   BURNER,
   PH_BOX,
+  PH_POSTER,
   DRAWER_INSIDE,
   burnerTop,
   GAME_HEIGHT,
@@ -47,6 +48,7 @@ import { SampleTray } from "../objects/SampleTray";
 import { NoteCloseUp } from "../objects/NoteCloseUp";
 import { NotebookIcon } from "../objects/NotebookIcon";
 import { NotebookPage } from "../objects/NotebookPage";
+import { PhPoster } from "../objects/PhPoster";
 import { PhStrip } from "../objects/PhStrip";
 import { Pipette } from "../objects/Pipette";
 import { PlateCloseUp } from "../objects/PlateCloseUp";
@@ -82,6 +84,11 @@ const STIR_SECONDS_TO_MIX = 0.8;
 // The open box is a close-up, so whatever you're holding is drawn bigger to
 // match. Roughly to scale with the wells, but not so big it fills the screen.
 const TRAY_ZOOM = 2;
+
+// A pH strip held up to the open poster: turned upright, pad at the top
+// where the pointer is, and big enough to match the poster's swatches.
+const POSTER_ZOOM = 2.5;
+const HELD_UP_ANGLE = 90;
 
 // How long a pH strip's color takes to come in once it's in a well.
 const PH_DEVELOP_MS = 1200;
@@ -139,7 +146,7 @@ export class BenchScene extends Phaser.Scene {
   private openBox!: Phaser.GameObjects.GameObject[];
   // Which close-up is open, if any. The box and plate are zoomed-in views of
   // the bench, so what's in hand is drawn bigger; the notebook isn't.
-  private openKind!: "box" | "plate" | "notebook" | "note" | null;
+  private openKind!: "box" | "plate" | "notebook" | "note" | "poster" | null;
 
   // A splint standing upright in a spot-plate well, in the plate close-up.
   // While it's there it stays put instead of following the pointer;
@@ -240,6 +247,26 @@ export class BenchScene extends Phaser.Scene {
           const strip = new PhStrip(this, pointer.worldX, pointer.worldY);
           this.makeCarryable(strip);
           this.pickUp(strip, pointer);
+          event.stopPropagation();
+        },
+      );
+
+    // The pH poster on the wall opens big, whatever's in hand.
+    this.add
+      .zone(PH_POSTER.x, PH_POSTER.y, PH_POSTER.width, PH_POSTER.height)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on(
+        "pointerdown",
+        (
+          _pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          this.openPoster();
+          // Otherwise the same click reaches the scene and sets down
+          // whatever's in hand.
           event.stopPropagation();
         },
       );
@@ -477,6 +504,19 @@ export class BenchScene extends Phaser.Scene {
     ).setDepth(TRAY_DEPTH + 1);
     this.openBox = [backdrop, page];
     this.openKind = "notebook";
+    this.carry(this.input.activePointer);
+  }
+
+  // The pH poster, big. Holding a strip, you hold it up against the chart
+  // (see carry()).
+  private openPoster() {
+    if (this.openBox.length) return;
+    const backdrop = this.addBackdrop();
+    const poster = new PhPoster(this, GAME_WIDTH / 2, GAME_HEIGHT / 2).setDepth(
+      TRAY_DEPTH + 1,
+    );
+    this.openBox = [backdrop, poster];
+    this.openKind = "poster";
     this.carry(this.input.activePointer);
   }
 
@@ -853,6 +893,14 @@ export class BenchScene extends Phaser.Scene {
     // worldX/worldY are already in the 1920×1080 game space, whatever size
     // the canvas is on screen. Each object's position is its base, so shift
     // it down by its hold offset to hold it where it looks natural.
+    if (this.openKind === "poster" && this.held instanceof PhStrip) {
+      this.held.setScale(POSTER_ZOOM).setAngle(HELD_UP_ANGLE);
+      this.held.placePadAt(pointer.worldX, pointer.worldY);
+      return;
+    }
+    // Back to lying flat, in case it was just held up to the poster.
+    if (this.held instanceof PhStrip) this.held.setAngle(0);
+
     const zoomed = this.openKind === "box" || this.openKind === "plate";
     const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
     this.held

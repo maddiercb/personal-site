@@ -53,4 +53,14 @@ export class PhStrip extends Phaser.GameObjects.Container {
       y: this.y - (WIDTH / 2) * this.scaleY,
     };
   }
+
+  // Move the strip so the middle of its pad lands on (x, y), keeping its
+  // current angle and scale. Used to hold it up against the pH poster.
+  placePadAt(x: number, y: number) {
+    const pad = new Phaser.Math.Vector2(
+      (LEFT + 12) * this.scaleX,
+      (-WIDTH / 2) * this.scaleY,
+    ).rotate(this.rotation);
+    this.setPosition(x - pad.x, y - pad.y);
+  }
 }
