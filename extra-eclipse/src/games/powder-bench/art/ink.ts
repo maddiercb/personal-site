@@ -16,7 +16,19 @@ export function darker(color: number, amount = 30) {
   );
 }
 
-const toVectors =(pts: Pt[]) =>
+// Blend two colors: amount 0 is all `a`, 1 is all `b`.
+export function mix(a: number, b: number, amount: number) {
+  const from = Phaser.Display.Color.IntegerToColor(a);
+  const to = Phaser.Display.Color.IntegerToColor(b);
+  const channel = (x: number, y: number) => Math.round(x + (y - x) * amount);
+  return Phaser.Display.Color.GetColor(
+    channel(from.red, to.red),
+    channel(from.green, to.green),
+    channel(from.blue, to.blue),
+  );
+}
+
+const toVectors = (pts: Pt[]) =>
   pts.map(([x, y]) => new Phaser.Math.Vector2(x, y));
 
 // Thick strokes can leave notches at sharp corners. A dot of ink at each

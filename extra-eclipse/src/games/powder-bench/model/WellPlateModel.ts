@@ -21,15 +21,29 @@ export function wellOf(liquid: Liquid): Well {
 export class WellPlateModel {
   cells: Array<Well | null> = Array(PLATE_ROWS * PLATE_COLUMNS).fill(null);
 
-  // Stir powders into a well that has liquid in it. Soluble ones dissolve;
-  // the rest stay suspended. Returns false if the well is empty.
-  stirIn(cell: number, powders: Sample[]) {
+  // What a well would hold after stirring powders into it, without changing
+  // anything. Soluble powders dissolve; the rest stay suspended. Null if the
+  // well is empty.
+  previewStir(cell: number, powders: Sample[]): Well | null {
     const well = this.cells[cell];
-    if (!well) return false;
+    if (!well) return null;
+    const next = {
+      liquid: well.liquid,
+      dissolved: [...well.dissolved],
+      undissolved: [...well.undissolved],
+    };
     for (const powder of powders) {
-      const into = powder.soluble ? well.dissolved : well.undissolved;
+      const into = powder.soluble ? next.dissolved : next.undissolved;
       if (!into.includes(powder)) into.push(powder);
     }
+    return next;
+  }
+
+  // Stir powders into a well for real. Returns false if the well is empty.
+  stirIn(cell: number, powders: Sample[]) {
+    const next = this.previewStir(cell, powders);
+    if (!next) return false;
+    this.cells[cell] = next;
     return true;
   }
 }

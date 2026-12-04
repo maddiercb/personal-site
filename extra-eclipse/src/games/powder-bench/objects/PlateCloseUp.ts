@@ -1,5 +1,12 @@
 import Phaser from "phaser";
-import { cellCenter, cellRadius, drawPlate, PLATE_HEIGHT, PLATE_WIDTH } from "../art/plate";
+import {
+  cellCenter,
+  cellRadius,
+  drawPlate,
+  PLATE_HEIGHT,
+  PLATE_WIDTH,
+  type WellBlend,
+} from "../art/plate";
 import type { WellPlateModel } from "../model/WellPlateModel";
 
 const ZOOM = 4;
@@ -31,9 +38,10 @@ export class PlateCloseUp extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  refresh() {
+  // Redraw to match the model. `blend` shows one well mid-stir.
+  refresh(blend?: WellBlend) {
     this.art.clear();
-    drawPlate(this.art, this.left, this.top, ZOOM, this.model.cells);
+    drawPlate(this.art, this.left, this.top, ZOOM, this.model.cells, blend);
   }
 
   // The center of well `i` in the scene.

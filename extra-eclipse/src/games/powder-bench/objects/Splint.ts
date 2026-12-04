@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { drawCoating } from "../art/coating";
-import { rect } from "../art/ink";
+import { mix, rect } from "../art/ink";
 import { SplintModel } from "../model/SplintModel";
 import { INK, STICK, WATER, WOOD } from "../palette";
 
@@ -28,12 +28,19 @@ export class Splint extends Phaser.GameObjects.Container {
   readonly model = new SplintModel();
 
   private art: Phaser.GameObjects.Graphics;
+  // The powder crust gets its own layer so it can fade as it washes off.
+  private coatingArt: Phaser.GameObjects.Graphics;
+
+  // How far a stir has washed this splint, 0 to 1, while it's happening.
+  // Only for drawing: the model changes once, when the stir finishes.
+  private washProgress = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
 
     this.art = scene.add.graphics();
-    this.add(this.art);
+    this.coatingArt = scene.add.graphics();
+    this.add([this.art, this.coatingArt]);
     this.refresh();
 
     // Taller than the drawing: a 12px-high target is hard to hit.
@@ -49,6 +56,7 @@ export class Splint extends Phaser.GameObjects.Container {
   refresh() {
     const left = -SPLINT_LENGTH / 2;
     const top = -SPLINT_THICKNESS;
+    const dirtiness = this.model.dirty ? 1 : this.washProgress;
 
     this.art.clear();
     rect(this.art, STICK, left, top, SPLINT_LENGTH, SPLINT_THICKNESS, 4);
@@ -62,7 +70,7 @@ export class Splint extends Phaser.GameObjects.Container {
       // stops with a short ink line, like a water line on the wood. Once it
       // has stirred a well it's murky instead of clean blue.
       this.art
-        .fillStyle(this.model.dirty ? DIRTY_WATER : WATER, 1)
+        .fillStyle(mix(WATER, DIRTY_WATER, dirtiness), 1)
         .fillRect(left, top, TIP_LENGTH, SPLINT_THICKNESS)
         .lineStyle(4, INK, 1)
         .strokeRect(left, top, SPLINT_LENGTH, SPLINT_THICKNESS)
@@ -70,15 +78,22 @@ export class Splint extends Phaser.GameObjects.Container {
         .lineBetween(left + TIP_LENGTH, top, left + TIP_LENGTH, 0);
     }
 
-    if (this.model.dirty) {
+    if (dirtiness > 0) {
       // A few leftover grains stuck in the wet wood.
-      this.art.fillStyle(RESIDUE, 1);
+      this.art.fillStyle(RESIDUE, dirtiness);
       for (const [dx, dy] of [[8, 4], [19, 8], [30, 3], [38, 9], [13, 10]]) {
         this.art.fillRect(left + dx, top + dy - 1, 3, 3);
       }
     }
 
-    drawCoating(this.art, this.model.coating, left, top, TIP_LENGTH, SPLINT_THICKNESS);
+    this.coatingArt.clear().setAlpha(1 - this.washProgress);
+    drawCoating(this.coatingArt, this.model.coating, left, top, TIP_LENGTH, SPLINT_THICKNESS);
+  }
+
+  // Show a stir partway done: the tip going murky and the powder fading off.
+  setWashProgress(t: number) {
+    this.washProgress = t;
+    this.refresh();
   }
 
   // Move the splint so the very end of its tip lands on (x, y), keeping its

@@ -494,6 +494,11 @@ export class BenchScene extends Phaser.Scene {
           const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
           if (cell >= 0 && plate.model.cells[cell]) {
             const at = closeUp.cellPosition(cell);
+            // Moving to another well abandons any half-done stir.
+            if (this.stir) {
+              closeUp.refresh();
+              held.setWashProgress(0);
+            }
             this.stir = {
               well: cell,
               x: at.x,
@@ -674,12 +679,22 @@ export class BenchScene extends Phaser.Scene {
   private stirred(splint: Splint, delta: number) {
     const stir = this.stir;
     if (!stir) return;
+    if (!splint.model.coating.length) return;
     stir.stirred += delta / 1000;
-    if (stir.stirred < STIR_SECONDS_TO_MIX || !splint.model.coating.length) return;
+
+    // While stirring, show the change happening: the well blending toward
+    // what it'll hold, the tip going murky, the powder fading off it.
+    const t = Math.min(1, stir.stirred / STIR_SECONDS_TO_MIX);
+    if (t < 1) {
+      const to = stir.plate.model.previewStir(stir.well, splint.model.coating);
+      if (to) stir.closeUp.refresh({ cell: stir.well, to, t });
+      splint.setWashProgress(t);
+      return;
+    }
 
     const powders = splint.model.stirOff();
     stir.plate.model.stirIn(stir.well, powders);
-    splint.refresh();
+    splint.setWashProgress(0);
     stir.closeUp.refresh();
     stir.plate.refresh();
     console.log(
@@ -689,6 +704,10 @@ export class BenchScene extends Phaser.Scene {
 
   private liftFromWell() {
     if (!this.stir) return;
+    // Lifted out before the stir finished: nothing mixed in, so put the
+    // well and splint back the way they were.
+    this.stir.closeUp.refresh();
+    if (this.held instanceof Splint) this.held.setWashProgress(0);
     this.stir = null;
     this.held?.setAngle(0);
     this.carry(this.input.activePointer);
