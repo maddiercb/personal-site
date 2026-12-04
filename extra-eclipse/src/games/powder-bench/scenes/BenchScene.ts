@@ -43,6 +43,7 @@ import { Pipette } from "../objects/Pipette";
 import { PlateCloseUp } from "../objects/PlateCloseUp";
 import { Splint } from "../objects/Splint";
 import { StickyNote } from "../objects/StickyNote";
+import { Tooltip } from "../objects/Tooltip";
 import { Striker } from "../objects/Striker";
 import { WellPlate } from "../objects/WellPlate";
 import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
@@ -56,6 +57,8 @@ const TRAY_DEPTH = 20_000;
 const CARRIED_DEPTH = 30_000;
 // Game UI, like the notebook icon, sits above everything.
 const UI_DEPTH = 40_000;
+// Hover labels sit above what's in hand, so a held splint can't cover them.
+const TOOLTIP_DEPTH = 35_000;
 
 // Stirring a splint in a well: the tip circles the well's middle, and the
 // stick leans along with it.
@@ -106,6 +109,7 @@ export class BenchScene extends Phaser.Scene {
   burnerModel!: BurnerModel;
 
   private flame!: Flame;
+  private tooltip!: Tooltip;
   private wellPlate!: WellPlate;
 
   // Testing shortcuts only work while their sticky note is up (H).
@@ -221,6 +225,7 @@ export class BenchScene extends Phaser.Scene {
     this.input.keyboard?.on("keydown-ESC", () => this.closeBox());
 
     new NotebookIcon(this, () => this.toggleNotebook(), UI_DEPTH);
+    this.tooltip = new Tooltip(this, TOOLTIP_DEPTH);
 
     // Sticky notes on the wall (data/notes.ts). A note with content opens
     // big when clicked.
@@ -244,6 +249,7 @@ export class BenchScene extends Phaser.Scene {
       this.input.keyboard?.on(`keydown-${PANEL_KEY}`, () => {
         this.shortcutsOn = !this.shortcutsOn;
         if (!this.shortcutsOn && this.openKind === "note") this.closeBox();
+        if (!this.shortcutsOn) this.tooltip.hide();
         this.notes.get("shortcuts")?.setShown(this.shortcutsOn);
       });
     }
@@ -448,6 +454,11 @@ export class BenchScene extends Phaser.Scene {
       "SCIOLY",
       BOX_SCIOLY,
       (sample) => this.pickFromWell(sample),
+      // With hints on, hovering a powder names it.
+      (sample, x, y) => {
+        if (sample && this.shortcutsOn) this.tooltip.show(sample.name, x, y);
+        else this.tooltip.hide();
+      },
     ).setDepth(TRAY_DEPTH + 1);
 
     this.openBox = [backdrop, tray];
@@ -555,6 +566,7 @@ export class BenchScene extends Phaser.Scene {
   }
 
   private closeBox() {
+    this.tooltip?.hide();
     this.liftFromWell();
     for (const thing of this.openBox) thing.destroy();
     this.openBox = [];

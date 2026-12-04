@@ -20,6 +20,9 @@ export class SampleTray extends Phaser.GameObjects.Container {
     name: string,
     color: number,
     onPick: (sample: Sample) => void,
+    // Called with a sample and the top-middle of its well (in the scene)
+    // when the pointer moves onto a well, and with null when it leaves.
+    onHover?: (sample: Sample | null, x: number, y: number) => void,
   ) {
     super(scene, x, y);
 
@@ -81,6 +84,12 @@ export class SampleTray extends Phaser.GameObjects.Container {
         Phaser.Geom.Circle.Contains,
       );
       well.on("pointerdown", () => onPick(sample));
+      if (onHover) {
+        well.on("pointerover", () =>
+          onHover(sample, this.x + wellX, this.y + wellY - WELL_RADIUS),
+        );
+        well.on("pointerout", () => onHover(null, 0, 0));
+      }
 
       this.add(well);
     });

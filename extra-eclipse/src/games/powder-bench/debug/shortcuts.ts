@@ -48,6 +48,7 @@ export function shortcutsNote(): NoteContent {
     title: "Shortcuts",
     lines: [
       ...SHORTCUTS.map((s) => `${s.key} - ${s.label}`),
+      "Hover a powder in the box to see its name",
       `${PANEL_KEY} - put this note away (shortcuts off)`,
     ],
   };
