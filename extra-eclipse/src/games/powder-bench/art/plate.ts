@@ -30,9 +30,9 @@ export function wellColor(well: Well) {
   return color;
 }
 
-// Nothing stirred in yet: just the liquid.
+// Nothing stirred in yet, not even a dirty splint: just the liquid.
 function isFresh(well: Well) {
-  return !well.dissolved.length && !well.undissolved.length;
+  return !well.dissolved.length && !well.undissolved.length && !well.contaminated;
 }
 
 // The center of well `i`, relative to the plate's top-left corner.

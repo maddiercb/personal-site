@@ -17,13 +17,24 @@ export class SplintModel {
   // residue and murky water on it, not clean from the beaker.
   dirty = false;
 
-  // Stirring the tip in a well washes the powder off into it. Returns what
-  // came off.
-  stirOff() {
+  // Which wells it has been stirred in (WellPlateModel.wellKey), so it
+  // carries their residue to other wells but not back into its own.
+  private stirredIn = new Set<string>();
+
+  // Stirring the tip in a well washes any powder off into it, and leaves the
+  // splint dirty with that well's residue. Returns the powder that came off.
+  stirInto(wellKey: string) {
     const washed = this.coating;
     this.coating = [];
     this.dirty = true;
+    this.stirredIn.add(wellKey);
     return washed;
+  }
+
+  // Whether stirring in this well would bring in residue from somewhere
+  // else.
+  carriesResidueInto(wellKey: string) {
+    return [...this.stirredIn].some((key) => key !== wellKey);
   }
 
   // Powder only sticks to a wet splint. Returns whether it stuck.

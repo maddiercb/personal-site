@@ -25,7 +25,13 @@ import {
   type Spot,
 } from "../layout";
 import { BeakerModel } from "../model/BeakerModel";
-import { PLATE_COLUMNS, PLATE_ROWS, wellOf, type Well } from "../model/WellPlateModel";
+import {
+  PLATE_COLUMNS,
+  PLATE_ROWS,
+  sameWell,
+  wellOf,
+  type Well,
+} from "../model/WellPlateModel";
 import { BurnerModel } from "../model/BurnerModel";
 import { DrawerModel } from "../model/DrawerModel";
 import { FaucetModel } from "../model/FaucetModel";
@@ -90,6 +96,7 @@ function describeWell(well: Well | null) {
   if (well.undissolved.length) {
     parts.push(`not dissolved: ${well.undissolved.map((p) => p.name).join(", ")}`);
   }
+  if (well.contaminated) parts.push("cross-contaminated");
   return parts.join("; ");
 }
 
@@ -679,21 +686,30 @@ export class BenchScene extends Phaser.Scene {
   private stirred(splint: Splint, delta: number) {
     const stir = this.stir;
     if (!stir) return;
-    if (!splint.model.coating.length) return;
+
+    // What stirring this splint would do to the well: powder on its tip
+    // washes in, and a dirty splint cross-contaminates. If nothing would
+    // change (a clean splint, or a well that already has it all), there's
+    // nothing to mix.
+    const key = stir.plate.model.wellKey(stir.well);
+    const { coating } = splint.model;
+    const dirty = splint.model.carriesResidueInto(key);
+    const from = stir.plate.model.cells[stir.well];
+    const to = stir.plate.model.previewStir(stir.well, coating, dirty);
+    if (!from || !to || sameWell(from, to)) return;
     stir.stirred += delta / 1000;
 
     // While stirring, show the change happening: the well blending toward
     // what it'll hold, the tip going murky, the powder fading off it.
     const t = Math.min(1, stir.stirred / STIR_SECONDS_TO_MIX);
     if (t < 1) {
-      const to = stir.plate.model.previewStir(stir.well, splint.model.coating);
-      if (to) stir.closeUp.refresh({ cell: stir.well, to, t });
-      splint.setWashProgress(t);
+      stir.closeUp.refresh({ cell: stir.well, to, t });
+      if (coating.length) splint.setWashProgress(t);
       return;
     }
 
-    const powders = splint.model.stirOff();
-    stir.plate.model.stirIn(stir.well, powders);
+    const powders = splint.model.stirInto(key);
+    stir.plate.model.stirIn(stir.well, powders, dirty);
     splint.setWashProgress(0);
     stir.closeUp.refresh();
     stir.plate.refresh();
