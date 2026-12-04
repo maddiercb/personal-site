@@ -85,8 +85,9 @@ const STIR_SECONDS_TO_MIX = 0.8;
 // match. Roughly to scale with the wells, but not so big it fills the screen.
 const TRAY_ZOOM = 2;
 
-// A pH strip held up to the open poster: turned upright, pad at the top
-// where the pointer is, and big enough to match the poster's swatches.
+// A pH strip held up to the open poster: turned upright, pad at the top and
+// held by its bottom end at the pointer, big enough to match the poster's
+// swatches.
 const POSTER_ZOOM = 2.5;
 const HELD_UP_ANGLE = 90;
 
@@ -895,7 +896,7 @@ export class BenchScene extends Phaser.Scene {
     // it down by its hold offset to hold it where it looks natural.
     if (this.openKind === "poster" && this.held instanceof PhStrip) {
       this.held.setScale(POSTER_ZOOM).setAngle(HELD_UP_ANGLE);
-      this.held.placePadAt(pointer.worldX, pointer.worldY);
+      this.held.placeEndAt(pointer.worldX, pointer.worldY);
       return;
     }
     // Back to lying flat, in case it was just held up to the poster.
