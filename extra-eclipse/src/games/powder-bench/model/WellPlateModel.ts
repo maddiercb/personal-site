@@ -1,5 +1,6 @@
 import type { Liquid } from "../data/liquids";
 import type { Sample } from "../data/samples";
+import type { PhStripModel } from "./PhStripModel";
 
 export const PLATE_ROWS = 2;
 export const PLATE_COLUMNS = 6;
@@ -19,6 +20,16 @@ export function wellOf(liquid: Liquid): Well {
   return { liquid, dissolved: [], undissolved: [], contaminated: false };
 }
 
+// The pH of what's in a well. Plain liquid reads as itself. With powders
+// stirred in, it's the average of theirs: one powder reads as that powder,
+// and an acid and a base stirred into the same well pull toward neutral.
+// Cross-contamination is only traces, too little to move the reading.
+export function wellPH(well: Well) {
+  const powders = [...well.dissolved, ...well.undissolved];
+  if (!powders.length) return well.liquid.ph;
+  return powders.reduce((sum, powder) => sum + powder.ph, 0) / powders.length;
+}
+
 // Two wells hold the same things.
 export function sameWell(a: Well, b: Well) {
   return (
@@ -35,6 +46,9 @@ let nextPlateId = 1;
 
 export class WellPlateModel {
   cells: Array<Well | null> = Array(PLATE_ROWS * PLATE_COLUMNS).fill(null);
+
+  // A pH strip standing in each well, if one's been put there.
+  strips: Array<PhStripModel | null> = Array(PLATE_ROWS * PLATE_COLUMNS).fill(null);
 
   // Tells plates apart, so a splint can remember which wells it has been in.
   readonly id = nextPlateId++;

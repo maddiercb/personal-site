@@ -4,6 +4,7 @@ import {
   COLORS_BOX,
   HOSE_PATH,
   COUNTER_LIP_BOTTOM,
+  PH_BOX,
   SCIOLY_BOX,
   SPLINT_BOX,
   TRASH_BAY,
@@ -13,6 +14,7 @@ import {
 import {
   BIN,
   BOX_COLORS,
+  BOX_PH,
   BOX_SCIOLY,
   HIGHLIGHT,
   HOSE,
@@ -25,7 +27,8 @@ import {
   WOOD_LIGHT,
 } from "../palette";
 import { drawBeaker } from "./beaker";
-import { curve, ellipse, line, poly, rect, roundRect, tube } from "./ink";
+import { DRY_PAD } from "../data/ph";
+import { curve, darker, ellipse, line, poly, rect, roundRect, tube } from "./ink";
 
 // Everything on and under the bench that doesn't move yet. As Phase 3 and 4
 // make things interactive (the valve, faucet, drawer, boxes), each one moves
@@ -55,6 +58,7 @@ export function drawFixtures(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics
   drawSink(g);
   drawGasLine(g);
   drawSplintBox(scene, g);
+  drawPhBox(scene, g);
   drawShelves(scene, g);
   drawTrashBay(g);
   drawDrawer(g);
@@ -146,6 +150,46 @@ function drawSplintBox(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
 
   rect(g, WOOD, x, rimY, width - 14, height - (rimY - y));
   label(scene, x + (width - 14) / 2, rimY + (height - (rimY - y)) / 2, "STIX", 34);
+}
+
+// A small box of pH strips, open at the top, with a few strips showing. Same
+// perspective as the splint box.
+function drawPhBox(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
+  const { x, y, width, height } = PH_BOX;
+  const rimY = y + 50;
+  const right = x + width;
+
+  poly(g, darker(BOX_PH, 50), [
+    [x + 10, y + 8],
+    [right, y + 8],
+    [right - 10, rimY],
+    [x, rimY],
+  ]);
+
+  // Strips lying in a loose stack, pad end on the left: [left, y, tilt].
+  const strips: Array<[number, number, number]> = [
+    [x + 22, y + 18, -2],
+    [x + 16, y + 26, 2],
+    [x + 26, y + 34, -1],
+  ];
+  for (const [left, stripY, tilt] of strips) {
+    const end = left + 104;
+    poly(g, 0xfcfcf8, [
+      [left, stripY],
+      [end, stripY + tilt],
+      [end, stripY + tilt + 8],
+      [left, stripY + 8],
+    ], 3);
+    poly(g, DRY_PAD, [
+      [left, stripY],
+      [left + 22, stripY + tilt * 0.2],
+      [left + 22, stripY + tilt * 0.2 + 8],
+      [left, stripY + 8],
+    ], 3);
+  }
+
+  rect(g, BOX_PH, x, rimY, width - 10, height - (rimY - y));
+  label(scene, x + (width - 10) / 2, rimY + (height - (rimY - y)) / 2, "pH", 32);
 }
 
 function drawShelves(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {

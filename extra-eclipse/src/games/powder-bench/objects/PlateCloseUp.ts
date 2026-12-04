@@ -4,6 +4,7 @@ import {
   cellRadius,
   drawPlate,
   PLATE_HEIGHT,
+  stripBounds,
   PLATE_WIDTH,
   type WellBlend,
 } from "../art/plate";
@@ -30,8 +31,12 @@ export class PlateCloseUp extends Phaser.GameObjects.Container {
     this.add(this.art);
     this.refresh();
 
+    // Taller than the plate: strips standing in the back row stick up past
+    // its far edge, and they need to be clickable too. onPlate() tells the
+    // two apart.
+    const above = stripBounds(0, ZOOM).top;
     this.setInteractive(
-      new Phaser.Geom.Rectangle(this.left, this.top, PLATE_WIDTH * ZOOM, PLATE_HEIGHT * ZOOM),
+      new Phaser.Geom.Rectangle(this.left, this.top + above, PLATE_WIDTH * ZOOM, PLATE_HEIGHT * ZOOM - above),
       Phaser.Geom.Rectangle.Contains,
     );
 
@@ -41,7 +46,7 @@ export class PlateCloseUp extends Phaser.GameObjects.Container {
   // Redraw to match the model. `blend` shows one well mid-stir.
   refresh(blend?: WellBlend) {
     this.art.clear();
-    drawPlate(this.art, this.left, this.top, ZOOM, this.model.cells, blend);
+    drawPlate(this.art, this.left, this.top, ZOOM, this.model, blend);
   }
 
   // The center of well `i` in the scene.
@@ -59,6 +64,25 @@ export class PlateCloseUp extends Phaser.GameObjects.Container {
       const cx = this.x + this.left + c.x;
       const cy = this.y + this.top + c.y;
       if (Math.hypot(x - cx, y - cy) <= r) return i;
+    }
+    return -1;
+  }
+
+  // Whether a point in the scene is on the plate itself.
+  onPlate(x: number, y: number) {
+    const localX = x - this.x - this.left;
+    const localY = y - this.y - this.top;
+    return localX >= 0 && localX <= PLATE_WIDTH * ZOOM && localY >= 0 && localY <= PLATE_HEIGHT * ZOOM;
+  }
+
+  // Which well's pH strip is at a point in the scene, or -1 for none. Front
+  // row first: its strips are drawn over the back row's.
+  stripAt(x: number, y: number) {
+    const cells = this.model.strips.map((_, i) => i).reverse();
+    for (const i of cells) {
+      if (!this.model.strips[i]) continue;
+      const bounds = stripBounds(i, ZOOM);
+      if (bounds.contains(x - this.x - this.left, y - this.y - this.top)) return i;
     }
     return -1;
   }

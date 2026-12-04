@@ -14,6 +14,9 @@ export type Sample = {
   // Whether a pinch dissolves when stirred into a well of water. If not, it
   // stays as visible bits that cloud the water.
   soluble: boolean;
+  // Roughly what a pH strip reads for a pinch stirred into a few drops of
+  // water. Approximate, rounded to whole numbers like a strip's color chart.
+  ph: number;
 };
 
 // Flame colors, by the metal in the powder (SPEC.md → Chemistry).
@@ -25,19 +28,19 @@ const GREEN = 0x4fd36b; // boron
 
 // In box order: read left to right, top to bottom, 3 rows of 5.
 export const SCIOLY_SAMPLES: Sample[] = [
-  { name: "Sodium Acetate", fill: 0xf4f4ee, texture: "crystal", flame: YELLOW, soluble: true },
-  { name: "Sodium Chloride", fill: 0xfbfbfb, texture: "crystal", flame: YELLOW, soluble: true },
-  { name: "Sodium Hydrogen Carbonate", fill: 0xf6f5ef, texture: "powder", flame: YELLOW, soluble: true },
-  { name: "Sodium Carbonate", fill: 0xeeede6, texture: "powder", flame: YELLOW, soluble: true },
-  { name: "Lithium Chloride", fill: 0xecece8, texture: "crystal", flame: CRIMSON, soluble: true },
-  { name: "Potassium Chloride", fill: 0xf5f5f3, texture: "crystal", flame: LILAC, soluble: true },
-  { name: "Calcium Nitrate", fill: 0xe9e7de, texture: "crystal", flame: ORANGE_RED, soluble: true },
-  { name: "Calcium Sulfate", fill: 0xe5e3da, texture: "chalky", flame: ORANGE_RED, soluble: false },
-  { name: "Calcium Carbonate", fill: 0xf0eee6, texture: "chalky", flame: ORANGE_RED, soluble: false },
-  { name: "Cornstarch", fill: 0xfcfbf5, texture: "chalky", flame: null, soluble: false },
-  { name: "Glucose", fill: 0xf4f2e8, texture: "powder", flame: null, soluble: true },
-  { name: "Sucrose", fill: 0xfdfdf9, texture: "crystal", flame: null, soluble: true },
-  { name: "Magnesium Sulfate", fill: 0xe7ecee, texture: "crystal", flame: null, soluble: true },
-  { name: "Boric Acid", fill: 0xefefe9, texture: "powder", flame: GREEN, soluble: true },
-  { name: "Ammonium Chloride", fill: 0xe4e4e4, texture: "crystal", flame: null, soluble: true },
+  { name: "Sodium Acetate", fill: 0xf4f4ee, texture: "crystal", flame: YELLOW, soluble: true, ph: 8 },
+  { name: "Sodium Chloride", fill: 0xfbfbfb, texture: "crystal", flame: YELLOW, soluble: true, ph: 7 },
+  { name: "Sodium Hydrogen Carbonate", fill: 0xf6f5ef, texture: "powder", flame: YELLOW, soluble: true, ph: 8 },
+  { name: "Sodium Carbonate", fill: 0xeeede6, texture: "powder", flame: YELLOW, soluble: true, ph: 11 },
+  { name: "Lithium Chloride", fill: 0xecece8, texture: "crystal", flame: CRIMSON, soluble: true, ph: 7 },
+  { name: "Potassium Chloride", fill: 0xf5f5f3, texture: "crystal", flame: LILAC, soluble: true, ph: 7 },
+  { name: "Calcium Nitrate", fill: 0xe9e7de, texture: "crystal", flame: ORANGE_RED, soluble: true, ph: 6 },
+  { name: "Calcium Sulfate", fill: 0xe5e3da, texture: "chalky", flame: ORANGE_RED, soluble: false, ph: 7 },
+  { name: "Calcium Carbonate", fill: 0xf0eee6, texture: "chalky", flame: ORANGE_RED, soluble: false, ph: 9 },
+  { name: "Cornstarch", fill: 0xfcfbf5, texture: "chalky", flame: null, soluble: false, ph: 6 },
+  { name: "Glucose", fill: 0xf4f2e8, texture: "powder", flame: null, soluble: true, ph: 7 },
+  { name: "Sucrose", fill: 0xfdfdf9, texture: "crystal", flame: null, soluble: true, ph: 7 },
+  { name: "Magnesium Sulfate", fill: 0xe7ecee, texture: "crystal", flame: null, soluble: true, ph: 7 },
+  { name: "Boric Acid", fill: 0xefefe9, texture: "powder", flame: GREEN, soluble: true, ph: 5 },
+  { name: "Ammonium Chloride", fill: 0xe4e4e4, texture: "crystal", flame: null, soluble: true, ph: 5 },
 ];

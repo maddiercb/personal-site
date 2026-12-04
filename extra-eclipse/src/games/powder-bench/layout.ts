@@ -36,6 +36,8 @@ export const SCIOLY_BOX: Box = { x: 326, y: 958, width: 212, height: 102 };
 // The box of wooden splints on the counter, and the open bay under the
 // counter that holds the trash can.
 export const SPLINT_BOX: Box = { x: 360, y: 392, width: 238, height: 126 };
+// The box of pH test strips, on the counter just right of the splints.
+export const PH_BOX: Box = { x: 622, y: 420, width: 150, height: 98 };
 export const TRASH_BAY: Box = { x: 660, y: 770, width: 500, height: 300 };
 
 export function inside(box: Box, x: number, y: number) {

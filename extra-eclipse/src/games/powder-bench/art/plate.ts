@@ -1,6 +1,12 @@
 import Phaser from "phaser";
-import { PLATE_COLUMNS, PLATE_ROWS, type Well } from "../model/WellPlateModel";
+import {
+  PLATE_COLUMNS,
+  PLATE_ROWS,
+  type Well,
+  type WellPlateModel,
+} from "../model/WellPlateModel";
 import { ellipse, mix, roundRect } from "./ink";
+import { drawPhStrip } from "./phStrip";
 import { seeded } from "./well";
 
 // The spot plate at its normal size on the bench. The close-up draws the
@@ -8,6 +14,12 @@ import { seeded } from "./well";
 export const PLATE_WIDTH = 190;
 export const PLATE_HEIGHT = 80;
 const WELL_RADIUS = 10;
+
+// A pH strip standing in a well, at the plate's normal size. It's drawn
+// upright, like a splint in a well: pad down in the liquid, the rest
+// sticking up toward the back of the plate.
+const STRIP_LENGTH = 46;
+const STRIP_WIDTH = 8;
 
 const PORCELAIN = 0xf7f7f4;
 const EMPTY_WELL = 0xe1e5e8;
@@ -49,16 +61,35 @@ export function cellRadius(scale: number) {
   return WELL_RADIUS * scale;
 }
 
+// Where the pad end of a strip standing in well `i` sits, relative to the
+// plate's top-left corner: a little below the well's middle.
+function stripEnd(i: number, scale: number) {
+  const c = cellCenter(i, scale);
+  return { x: c.x, y: c.y + cellRadius(scale) * 0.4 };
+}
+
+// The area a strip standing in well `i` covers, relative to the plate's
+// top-left corner, padded a little so it's easy to click.
+export function stripBounds(i: number, scale: number) {
+  const end = stripEnd(i, scale);
+  const pad = 4 * scale;
+  const w = STRIP_WIDTH * scale + pad * 2;
+  const h = STRIP_LENGTH * scale + pad;
+  return new Phaser.Geom.Rectangle(end.x - w / 2, end.y - STRIP_LENGTH * scale, w, h);
+}
+
 // The plate with its top-left corner at (left, top), at `scale`, with each
-// well showing what's in it. `blend`, if given, shows one well mid-change.
+// well showing what's in it and any pH strip standing in it. `blend`, if
+// given, shows one well mid-change.
 export function drawPlate(
   g: Phaser.GameObjects.Graphics,
   left: number,
   top: number,
   scale: number,
-  cells: Array<Well | null>,
+  plate: WellPlateModel,
   blend?: WellBlend,
 ) {
+  const cells = plate.cells;
   // Keep the outline weight readable whether the plate is small or blown up.
   const ink = Math.min(6, 3 + scale);
   roundRect(g, PORCELAIN, left, top, PLATE_WIDTH * scale, PLATE_HEIGHT * scale, 14 * scale, ink + 2);
@@ -96,6 +127,22 @@ export function drawPlate(
       const glint = changing && !isFresh(changing.to) ? 1 - t : 1;
       drawGlint(g, cx, cy, r, scale, glint);
     }
+  });
+
+  // Strips after all the wells, so one standing in a front well can lean
+  // over the well behind it. Front row last: it's nearer.
+  plate.strips.forEach((strip, i) => {
+    if (!strip) return;
+    const end = stripEnd(i, scale);
+    drawPhStrip(
+      g,
+      strip,
+      [left + end.x, top + end.y],
+      -Math.PI / 2,
+      STRIP_LENGTH * scale,
+      STRIP_WIDTH * scale,
+      Math.max(2, ink / 2),
+    );
   });
 }
 

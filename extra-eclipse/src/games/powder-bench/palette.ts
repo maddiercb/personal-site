@@ -30,6 +30,7 @@ export const NOTEBOOK = 0x4f8a8b;
 export const BIN = 0x8fa3b8;
 export const BOX_COLORS = 0xe2483d;
 export const BOX_SCIOLY = 0x5b7fc0;
+export const BOX_PH = 0x9d7cc4;
 
 // The site accent. Used sparingly, where it fits naturally (the sticky note).
 export const SALMON = 0xf58f7c;

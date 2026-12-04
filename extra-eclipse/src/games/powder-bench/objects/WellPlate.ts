@@ -30,6 +30,6 @@ export class WellPlate extends Phaser.GameObjects.Container {
   // Redraw to match the model. Call after changing it.
   refresh() {
     this.art.clear();
-    drawPlate(this.art, -PLATE_WIDTH / 2, -PLATE_HEIGHT, 1, this.model.cells);
+    drawPlate(this.art, -PLATE_WIDTH / 2, -PLATE_HEIGHT, 1, this.model);
   }
 }

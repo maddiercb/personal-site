@@ -145,6 +145,8 @@ him in v1.
 | Metal scoop | drawer | clean / loaded(sample) / dirty(sample) | Scoop from a jar, pour into a tray |
 | Plastic trays (stack) | drawer | — | Take one at a time. A tray holds a pinch of one sample |
 | Spot plate | drawer | position, what's in each of its 12 wells | Added 2026-12-01: a white plate with 2×6 shallow wells, for pH and other small tests. Picked up from the drawer or shelf. On the counter, clicking it opens a close-up instead. In the close-up, a filled pipette drops its liquid into the well under its tip, and clicking the rim with nothing in hand picks the plate up. With a splint in hand, clicking a well that has liquid in it stands the splint upright in that well. Holding the button down stirs it in a circle until you let go. Clicking elsewhere on the plate, or closing it, lifts the splint back out. Stirring for about a second washes any powder on the splint into the well. Soluble powders dissolve, turning the water a clearer, paler blue. Insoluble ones (calcium sulfate, calcium carbonate, cornstarch) cloud it and float as visible grains. The splint stays wet but turns murky, with residue: "dirty-wet". Stirring a dirty splint in a different well cross-contaminates it: its color doesn't change, but the fresh-water glint goes away. A splint doesn't contaminate a well with that same well's residue. Fresh water (nothing stirred in) shows a glint. Stirring changes things gradually over the mix time |
+| pH strip box | counter, right of the splint box | — | Added 2026-12-03: endless supply of pH test strips. With nothing in hand, clicking it puts a fresh strip in hand |
+| pH strip | in the pH strip box | unused / developing / developed(pH) | Added 2026-12-03: a white strip with an indicator pad on one end. In the spot plate close-up, clicking with the pad over a well that has liquid in it stands the strip in that well. It reads the well's pH, and the pad turns that pH's color over about a second. Clicking a developed strip with nothing in hand picks it up; it keeps its color. One use: a used strip won't go in another well, and a well holds one strip. Goes in the trash or on the floor like a splint. Plain water reads 7. A well with powders reads the average of their pH values (`data/samples.ts`); cross-contamination doesn't change it |
 | Pipette | drawer | position, contents | Added 2026-12-01: a plastic transfer pipette (bulb and stem). Click a beaker with water to fill it. For now it never runs out |
 | Tray | counter once placed | empty / holding(sample, contaminated?) | One use, then trash |
 | Bunsen burner | counter, already hooked up | unlit / lit | Hose runs to the gas valve on the wall. No setup step |
@@ -396,5 +398,5 @@ All 15, confirmed by Maddie.
 - Spills, breakage, or anything landing on the floor (except splints)
 - Keyboard controls (later)
 - Sound (later)
-- Other forensics tests (solubility, iodine, vinegar, pH, chromatography)
+- Other forensics tests (solubility, iodine, vinegar, chromatography). pH is in, as of 2026-12-03
 - A moving camera, multiple benches, mobile/touch tuning beyond "it scales"

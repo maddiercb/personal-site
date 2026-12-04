@@ -9,6 +9,7 @@ import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
   BURNER,
+  PH_BOX,
   DRAWER_INSIDE,
   burnerTop,
   GAME_HEIGHT,
@@ -30,6 +31,7 @@ import {
   PLATE_ROWS,
   sameWell,
   wellOf,
+  wellPH,
   type Well,
 } from "../model/WellPlateModel";
 import { BurnerModel } from "../model/BurnerModel";
@@ -45,6 +47,7 @@ import { SampleTray } from "../objects/SampleTray";
 import { NoteCloseUp } from "../objects/NoteCloseUp";
 import { NotebookIcon } from "../objects/NotebookIcon";
 import { NotebookPage } from "../objects/NotebookPage";
+import { PhStrip } from "../objects/PhStrip";
 import { Pipette } from "../objects/Pipette";
 import { PlateCloseUp } from "../objects/PlateCloseUp";
 import { Splint } from "../objects/Splint";
@@ -80,11 +83,14 @@ const STIR_SECONDS_TO_MIX = 0.8;
 // match. Roughly to scale with the wells, but not so big it fills the screen.
 const TRAY_ZOOM = 2;
 
+// How long a pH strip's color takes to come in once it's in a well.
+const PH_DEVELOP_MS = 1200;
+
 // How long an empty beaker takes to fill under the running faucet.
 const FILL_MS = 4000;
 
 // Anything you can pick up and carry.
-type Carryable = Beaker | Splint | Striker | WellPlate | Pipette;
+type Carryable = Beaker | Splint | Striker | WellPlate | Pipette | PhStrip;
 
 // A well's contents in words, for the console.
 function describeWell(well: Well | null) {
@@ -212,6 +218,28 @@ export class BenchScene extends Phaser.Scene {
           const splint = new Splint(this, pointer.worldX, pointer.worldY);
           this.makeCarryable(splint);
           this.pickUp(splint, pointer);
+          event.stopPropagation();
+        },
+      );
+
+    // The pH strip box works the same way: with nothing in hand, a click
+    // takes out a fresh strip.
+    this.add
+      .zone(PH_BOX.x, PH_BOX.y, PH_BOX.width, PH_BOX.height)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on(
+        "pointerdown",
+        (
+          pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          if (this.held) return;
+          const strip = new PhStrip(this, pointer.worldX, pointer.worldY);
+          this.makeCarryable(strip);
+          this.pickUp(strip, pointer);
           event.stopPropagation();
         },
       );
@@ -354,6 +382,9 @@ export class BenchScene extends Phaser.Scene {
   // Runs every frame. `delta` is the milliseconds since the last frame, so
   // filling takes the same time however fast the browser draws.
   update(_time: number, delta: number) {
+    // Before stirring, which may redraw the close-up mid-mix on top of this.
+    this.developStrips(delta);
+
     if (this.stir?.stirring && this.held instanceof Splint) {
       this.stir.phase += (delta / 1000) * STIR_TURNS_PER_SECOND * Math.PI * 2;
       this.poseInWell(this.held);
@@ -496,6 +527,29 @@ export class BenchScene extends Phaser.Scene {
       ) => {
         event.stopPropagation();
         const held = this.held;
+        const { worldX, worldY } = pointer;
+
+        // A developed strip standing in a well can be lifted out with an
+        // empty hand.
+        const stripCell = closeUp.stripAt(worldX, worldY);
+        if (!held && stripCell >= 0) {
+          this.liftStrip(plate, closeUp, stripCell, pointer);
+          return;
+        }
+
+        // Above the plate, where only the back row's strips reach: a click
+        // that misses them is a click on the dimmed bench, which closes it.
+        if (!closeUp.onPlate(worldX, worldY)) {
+          this.closeBox();
+          return;
+        }
+
+        if (held instanceof PhStrip) {
+          const tip = held.tipPosition();
+          const cell = closeUp.cellAt(tip.x, tip.y);
+          if (cell >= 0) this.dipStrip(held, plate, closeUp, cell);
+          return;
+        }
 
         if (held instanceof Splint) {
           const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
@@ -657,10 +711,12 @@ export class BenchScene extends Phaser.Scene {
     this.carry(pointer);
   }
 
-  // A splint is the one thing that can leave the bench: into the trash, or
-  // onto the floor anywhere else below the counter (SPEC.md → Controls).
-  private splintDisposal(thing: Carryable, x: number, y: number) {
-    if (!(thing instanceof Splint) || y < COUNTER_LIP_BOTTOM) return null;
+  // Splints and pH strips are the things that can leave the bench: into the
+  // trash, or onto the floor anywhere else below the counter (SPEC.md →
+  // Controls).
+  private disposal(thing: Carryable, x: number, y: number) {
+    const disposable = thing instanceof Splint || thing instanceof PhStrip;
+    if (!disposable || y < COUNTER_LIP_BOTTOM) return null;
     if (this.drawerModel.open && inside(DRAWER_INSIDE, x, y)) return null;
     return inside(TRASH_BAY, x, y) ? "trash" : "floor";
   }
@@ -718,6 +774,68 @@ export class BenchScene extends Phaser.Scene {
     );
   }
 
+  // Put the strip in hand into a well. It leaves your hand and stands in the
+  // well, reading that well's pH; its color comes in over the next second or
+  // so (developStrips). A strip is good for one well.
+  private dipStrip(strip: PhStrip, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
+    const well = plate.model.cells[cell];
+    if (!well) {
+      console.log(`Well ${cell + 1} is dry: nothing for the strip to read`);
+      return;
+    }
+    if (plate.model.strips[cell]) {
+      console.log(`Well ${cell + 1} already has a strip in it`);
+      return;
+    }
+    if (!strip.model.dip(wellPH(well))) {
+      console.log("That strip's already been used");
+      return;
+    }
+    plate.model.strips[cell] = strip.model;
+    this.things = this.things.filter((thing) => thing !== strip);
+    strip.destroy();
+    this.held = null;
+    closeUp.refresh();
+    plate.refresh();
+    console.log(`pH strip in well ${cell + 1}`);
+  }
+
+  // Take a strip back out of its well, into your hand, once it's done
+  // developing.
+  private liftStrip(
+    plate: WellPlate,
+    closeUp: PlateCloseUp,
+    cell: number,
+    pointer: Phaser.Input.Pointer,
+  ) {
+    const model = plate.model.strips[cell]!;
+    if (!model.ready) {
+      console.log("Still developing");
+      return;
+    }
+    plate.model.strips[cell] = null;
+    closeUp.refresh();
+    plate.refresh();
+    const strip = new PhStrip(this, pointer.worldX, pointer.worldY, model);
+    this.makeCarryable(strip);
+    this.pickUp(strip, pointer);
+    console.log(`pH strip from well ${cell + 1} reads pH ${Math.round(model.reading!)}`);
+  }
+
+  // Bring in the color on any strips that are developing, redrawing the
+  // plate (and its close-up, if open) to match.
+  private developStrips(delta: number) {
+    const plate = this.wellPlate;
+    let changed = false;
+    for (const strip of plate.model.strips) {
+      if (strip?.develop(delta / PH_DEVELOP_MS)) changed = true;
+    }
+    if (!changed) return;
+    plate.refresh();
+    const closeUp = this.openBox.find((thing) => thing instanceof PlateCloseUp);
+    closeUp?.refresh();
+  }
+
   private liftFromWell() {
     if (!this.stir) return;
     // Lifted out before the stir finished: nothing mixed in, so put the
@@ -744,7 +862,7 @@ export class BenchScene extends Phaser.Scene {
         pointer.worldY + this.held.holdOffset * scale,
       );
 
-    if (this.openKind || this.splintDisposal(this.held, pointer.worldX, pointer.worldY)) {
+    if (this.openKind || this.disposal(this.held, pointer.worldX, pointer.worldY)) {
       this.spotHighlight.clear();
     } else {
       this.highlight(nearestSpot(pointer.worldX, pointer.worldY, this.availableSpots()));
@@ -754,9 +872,10 @@ export class BenchScene extends Phaser.Scene {
   private setDown(pointer: Phaser.Input.Pointer) {
     if (!this.held) return;
 
-    const disposal = this.splintDisposal(this.held, pointer.worldX, pointer.worldY);
+    const disposal = this.disposal(this.held, pointer.worldX, pointer.worldY);
     if (disposal) {
-      console.log(`Splint ${disposal === "trash" ? "in the trash" : "on the floor"}`);
+      const what = this.held instanceof PhStrip ? "pH strip" : "Splint";
+      console.log(`${what} ${disposal === "trash" ? "in the trash" : "on the floor"}`);
       this.things = this.things.filter((thing) => thing !== this.held);
       this.held.destroy();
     } else {
