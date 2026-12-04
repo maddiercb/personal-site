@@ -9,6 +9,7 @@ import {
   SCIOLY_BOX,
   SPLINT_BOX,
   TRASH_BAY,
+  DISH_BIN,
   depthScale,
   type Box,
 } from "../layout";
@@ -27,6 +28,9 @@ import {
   WOOD_DARK,
   WOOD_LIGHT,
 } from "../palette";
+
+const DISH_TUB = 0x9fc7d4;
+const DISH_WATER = 0xd9eef3;
 import { drawBeaker } from "./beaker";
 import { DRY_PAD } from "../data/ph";
 import { drawPhChart, drawPin } from "./phChart";
@@ -242,25 +246,46 @@ function drawPowderBox(
 function drawTrashBay(g: Phaser.GameObjects.Graphics) {
   rect(g, WOOD_DARK, TRASH_BAY.x, TRASH_BAY.y, TRASH_BAY.width, TRASH_BAY.height);
 
+  // The trash can, at the left of the bay, leaving room for the dish tub.
+  const dx = -108;
   poly(g, BIN, [
-    [792, 860],
-    [1028, 860],
-    [1008, 1080],
-    [812, 1080],
+    [792 + dx, 860],
+    [1028 + dx, 860],
+    [1008 + dx, 1080],
+    [812 + dx, 1080],
   ]);
   // Ribs follow the can's taper: [x at top, x at bottom].
   const ribs: Array<[number, number]> = [[852, 862], [910, 910], [968, 958]];
   for (const [topX, bottomX] of ribs) {
-    line(g, [[topX, 876], [bottomX, 1080]], 4);
+    line(g, [[topX + dx, 876], [bottomX + dx, 1080]], 4);
   }
   // Lid, tipped open toward the back.
-  rect(g, METAL_DARK, 778, 836, 264, 28);
+  rect(g, METAL_DARK, 778 + dx, 836, 264, 28);
   poly(g, BIN, [
-    [800, 836],
-    [1020, 836],
-    [990, 796],
-    [830, 796],
+    [800 + dx, 836],
+    [1020 + dx, 836],
+    [990 + dx, 796],
+    [830 + dx, 796],
   ], 4);
+
+  drawDishBin(g);
+}
+
+// A low plastic tub for dirty dishes, seen from above and in front: its
+// open top, then its front wall.
+function drawDishBin(g: Phaser.GameObjects.Graphics) {
+  const { x, y, width, height } = DISH_BIN;
+  const rimY = y + 50;
+  poly(g, darker(DISH_TUB, 40), [
+    [x + 12, y + 14],
+    [x + width - 12, y + 14],
+    [x + width, rimY],
+    [x, rimY],
+  ]);
+  // Soapy water in the bottom, so it reads as dishes and not trash.
+  ellipse(g, DISH_WATER, x + width / 2, rimY - 12, width - 50, 26, 3);
+  rect(g, DISH_TUB, x, rimY, width, height - (rimY - y));
+  line(g, [[x + 20, rimY + 22], [x + width - 20, rimY + 22]], 3);
 }
 
 function drawDrawer(g: Phaser.GameObjects.Graphics) {

@@ -42,6 +42,10 @@ export const PH_BOX: Box = { x: 622, y: 420, width: 150, height: 98 };
 export const PH_POSTER: Box = { x: 582, y: 160, width: 230, height: 140 };
 export const TRASH_BAY: Box = { x: 660, y: 770, width: 500, height: 300 };
 
+// The tub for dirty dishes, beside the trash can in the same bay. Used
+// scoops go here, not in the trash.
+export const DISH_BIN: Box = { x: 952, y: 900, width: 200, height: 175 };
+
 export function inside(box: Box, x: number, y: number) {
   return (
     x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height
@@ -74,6 +78,10 @@ export const DRAWER_CLOSED: Box = { x: 1220, y: 770, width: 680, height: 210 };
 export const DRAWER_OPEN_FRONT: Box = { x: 1200, y: 890, width: 720, height: 190 };
 export const DRAWER_INSIDE: Box = { x: 1210, y: 770, width: 700, height: 120 };
 
+// The cup of steel scoops standing in the drawer, between the spot plates
+// and the pipette: where its rim sits, and its size.
+export const SCOOP_CUP = { cx: 1671, rimY: 826, width: 66, height: 46 };
+
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
 // their height.
@@ -83,9 +91,9 @@ export const SPOTS: Spot[] = [
   { name: "upper-shelf", x: 200, y: 900 },
   // Inside the drawer, left to right. Only usable while it's open (see
   // isDrawerSpot and BenchScene).
-  { name: "drawer-left", x: 1340, y: 832 },
-  { name: "drawer-middle", x: 1580, y: 870 },
-  { name: "drawer-right", x: 1790, y: 860 },
+  { name: "drawer-left", x: 1320, y: 832 },
+  { name: "drawer-middle", x: 1530, y: 870 },
+  { name: "drawer-right", x: 1810, y: 860 },
   { name: "free-counter", x: 375, y: 690 },
   { name: "work-spot", x: 1010, y: 540 },
   { name: "beaker-spot", x: 1000, y: 700 },

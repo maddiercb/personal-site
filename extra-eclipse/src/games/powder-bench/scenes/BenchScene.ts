@@ -12,6 +12,8 @@ import {
   PH_BOX,
   PH_POSTER,
   DRAWER_INSIDE,
+  DISH_BIN,
+  SCOOP_CUP,
   burnerTop,
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -52,6 +54,7 @@ import { PhPoster } from "../objects/PhPoster";
 import { PhStrip } from "../objects/PhStrip";
 import { Pipette } from "../objects/Pipette";
 import { PlateCloseUp } from "../objects/PlateCloseUp";
+import { Scoop } from "../objects/Scoop";
 import { Splint } from "../objects/Splint";
 import { StickyNote } from "../objects/StickyNote";
 import { Tooltip } from "../objects/Tooltip";
@@ -98,7 +101,7 @@ const PH_DEVELOP_MS = 1200;
 const FILL_MS = 4000;
 
 // Anything you can pick up and carry.
-type Carryable = Beaker | Splint | Striker | WellPlate | Pipette | PhStrip;
+type Carryable = Beaker | Splint | Striker | WellPlate | Pipette | PhStrip | Scoop;
 
 // A well's contents in words, for the console.
 function describeWell(well: Well | null) {
@@ -131,7 +134,11 @@ export class BenchScene extends Phaser.Scene {
 
   private flame!: Flame;
   private tooltip!: Tooltip;
-  private wellPlate!: WellPlate;
+  // The two spot plates, stacked in the drawer to start. They're the same:
+  // which one you use for what is up to you.
+  private plates!: WellPlate[];
+  // Takes a scoop from the cup in the drawer. Only works while it's open.
+  private scoopCup!: Phaser.GameObjects.Zone;
 
   // Testing shortcuts only work while their sticky note is up (H).
   private shortcutsOn!: boolean;
@@ -345,23 +352,56 @@ export class BenchScene extends Phaser.Scene {
         onToggled: () => {
           console.log(`Drawer ${this.drawerModel.open ? "open" : "closed"}`);
           this.showDrawerContents();
+          this.scoopCup.input!.enabled = this.drawerModel.open;
         },
       },
       SPOT_HIGHLIGHT_DEPTH - 0.5,
     );
 
-    // The drawer starts stocked: the striker, a spot plate, and a pipette.
+    // The drawer starts stocked: the striker, two spot plates, and a
+    // pipette. The cup of scoops is part of the drawer's drawing.
     const spot = (name: string) => SPOTS.find((s) => s.name === name)!;
+    this.plates = [new WellPlate(this, 0, 0), new WellPlate(this, 0, 0)];
     const stock: Array<[Carryable, string]> = [
       [new Striker(this, 0, 0), "drawer-left"],
-      [(this.wellPlate = new WellPlate(this, 0, 0)), "drawer-middle"],
+      ...this.plates.map((plate): [Carryable, string] => [plate, "drawer-middle"]),
       [new Pipette(this, 0, 0), "drawer-right"],
     ];
     for (const [thing, spotName] of stock) {
       this.makeCarryable(thing);
       this.rest(thing, spot(spotName));
     }
+    // The second plate sits on top of the first: a little higher, and drawn
+    // (and clicked) first.
+    const [bottom, top] = this.plates;
+    top.setPosition(bottom.x, bottom.y - 8).setDepth(bottom.depth + 1);
     this.showDrawerContents();
+
+    // Like the splint box: with nothing in hand, a click takes a fresh
+    // scoop. Its depth puts it above the drawer's other contents, which
+    // decides who gets the click where they overlap.
+    const cup = SCOOP_CUP;
+    this.scoopCup = this.add
+      .zone(cup.cx - cup.width / 2, cup.rimY - 66, cup.width, cup.height + 66)
+      .setOrigin(0, 0)
+      .setDepth(900)
+      .setInteractive()
+      .on(
+        "pointerdown",
+        (
+          pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          if (this.held) return;
+          const scoop = new Scoop(this, pointer.worldX, pointer.worldY);
+          this.makeCarryable(scoop);
+          this.pickUp(scoop, pointer);
+          event.stopPropagation();
+        },
+      );
+    this.scoopCup.input!.enabled = this.drawerModel.open;
 
     this.flame = new Flame(this, this.burnerModel, this.gasValveModel, BURNER.baseY);
 
@@ -752,13 +792,16 @@ export class BenchScene extends Phaser.Scene {
     this.carry(pointer);
   }
 
-  // Splints and pH strips are the things that can leave the bench: into the
-  // trash, or onto the floor anywhere else below the counter (SPEC.md →
-  // Controls).
+  // Some things can leave the bench, from below the counter (SPEC.md →
+  // Controls). Splints and pH strips go in the trash, or onto the floor
+  // anywhere else. Scoops go only in the dish tub, to be washed. Anywhere
+  // else, things get set down on a spot as usual.
   private disposal(thing: Carryable, x: number, y: number) {
-    const disposable = thing instanceof Splint || thing instanceof PhStrip;
-    if (!disposable || y < COUNTER_LIP_BOTTOM) return null;
+    if (y < COUNTER_LIP_BOTTOM) return null;
     if (this.drawerModel.open && inside(DRAWER_INSIDE, x, y)) return null;
+    const inTub = inside(DISH_BIN, x, y);
+    if (thing instanceof Scoop) return inTub ? "dishes" : null;
+    if (!(thing instanceof Splint || thing instanceof PhStrip) || inTub) return null;
     return inside(TRASH_BAY, x, y) ? "trash" : "floor";
   }
 
@@ -866,15 +909,18 @@ export class BenchScene extends Phaser.Scene {
   // Bring in the color on any strips that are developing, redrawing the
   // plate (and its close-up, if open) to match.
   private developStrips(delta: number) {
-    const plate = this.wellPlate;
-    let changed = false;
-    for (const strip of plate.model.strips) {
-      if (strip?.develop(delta / PH_DEVELOP_MS)) changed = true;
+    for (const plate of this.plates) {
+      let changed = false;
+      for (const strip of plate.model.strips) {
+        if (strip?.develop(delta / PH_DEVELOP_MS)) changed = true;
+      }
+      if (!changed) continue;
+      plate.refresh();
+      // The close-up only shows one plate, but redrawing it either way is
+      // harmless.
+      const closeUp = this.openBox.find((thing) => thing instanceof PlateCloseUp);
+      closeUp?.refresh();
     }
-    if (!changed) return;
-    plate.refresh();
-    const closeUp = this.openBox.find((thing) => thing instanceof PlateCloseUp);
-    closeUp?.refresh();
   }
 
   private liftFromWell() {
@@ -923,8 +969,10 @@ export class BenchScene extends Phaser.Scene {
 
     const disposal = this.disposal(this.held, pointer.worldX, pointer.worldY);
     if (disposal) {
-      const what = this.held instanceof PhStrip ? "pH strip" : "Splint";
-      console.log(`${what} ${disposal === "trash" ? "in the trash" : "on the floor"}`);
+      const what =
+        this.held instanceof PhStrip ? "pH strip" : this.held instanceof Scoop ? "Scoop" : "Splint";
+      const where = { trash: "in the trash", floor: "on the floor", dishes: "in the dish tub" };
+      console.log(`${what} ${where[disposal]}`);
       this.things = this.things.filter((thing) => thing !== this.held);
       this.held.destroy();
     } else {
@@ -1045,7 +1093,9 @@ export class BenchScene extends Phaser.Scene {
     }
 
     if (key === "W") {
-      const plate = this.wellPlate;
+      // The plate already on the counter, or else the top of the stack.
+      const plate =
+        this.plates.find((p) => isCounterSpot(p.restingOn)) ?? this.plates[1];
       if (!isCounterSpot(plate.restingOn)) {
         this.moveTo(plate, spot("free-counter"));
       } else {
