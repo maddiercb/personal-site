@@ -13,6 +13,19 @@ export class SplintModel {
   // splint mixes the colors).
   coating: Sample[] = [];
 
+  // True once it has been stirred into a well: still wet, but with powder
+  // residue and murky water on it, not clean from the beaker.
+  dirty = false;
+
+  // Stirring the tip in a well washes the powder off into it. Returns what
+  // came off.
+  stirOff() {
+    const washed = this.coating;
+    this.coating = [];
+    this.dirty = true;
+    return washed;
+  }
+
   // Powder only sticks to a wet splint. Returns whether it stuck.
   dip(sample: Sample) {
     if (!this.wet) return false;

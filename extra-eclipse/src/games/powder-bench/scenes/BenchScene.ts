@@ -25,7 +25,7 @@ import {
   type Spot,
 } from "../layout";
 import { BeakerModel } from "../model/BeakerModel";
-import { PLATE_COLUMNS, PLATE_ROWS } from "../model/WellPlateModel";
+import { PLATE_COLUMNS, PLATE_ROWS, wellOf, type Well } from "../model/WellPlateModel";
 import { BurnerModel } from "../model/BurnerModel";
 import { DrawerModel } from "../model/DrawerModel";
 import { FaucetModel } from "../model/FaucetModel";
@@ -64,6 +64,8 @@ const STIR_RADIUS_X = 14;
 const STIR_RADIUS_Y = 6; // flatter: the circle is seen at an angle
 const STIR_LEAN_DEGREES = 10;
 const UPRIGHT = -90; // the splint's angle standing in a well, tip down
+// How long you have to stir before powder on the tip washes into the well.
+const STIR_SECONDS_TO_MIX = 0.8;
 
 // The open box is a close-up, so whatever you're holding is drawn bigger to
 // match. Roughly to scale with the wells, but not so big it fills the screen.
@@ -74,6 +76,19 @@ const FILL_MS = 4000;
 
 // Anything you can pick up and carry.
 type Carryable = Beaker | Splint | Striker | WellPlate | Pipette;
+
+// A well's contents in words, for the console.
+function describeWell(well: Well | null) {
+  if (!well) return "empty";
+  const parts = [well.liquid.name];
+  if (well.dissolved.length) {
+    parts.push(`dissolved: ${well.dissolved.map((p) => p.name).join(", ")}`);
+  }
+  if (well.undissolved.length) {
+    parts.push(`not dissolved: ${well.undissolved.map((p) => p.name).join(", ")}`);
+  }
+  return parts.join("; ");
+}
 
 export class BenchScene extends Phaser.Scene {
   private beaker!: Beaker;
@@ -118,6 +133,11 @@ export class BenchScene extends Phaser.Scene {
     y: number;
     stirring: boolean;
     phase: number;
+    // Seconds of stirring so far in this well, and what to redraw when the
+    // powder mixes in.
+    stirred: number;
+    plate: WellPlate;
+    closeUp: PlateCloseUp;
   } | null;
 
   private reducedMotion = window.matchMedia(
@@ -324,6 +344,7 @@ export class BenchScene extends Phaser.Scene {
     if (this.stir?.stirring && this.held instanceof Splint) {
       this.stir.phase += (delta / 1000) * STIR_TURNS_PER_SECOND * Math.PI * 2;
       this.poseInWell(this.held);
+      this.stirred(this.held, delta);
     }
 
     // Turning the gas off puts the flame out.
@@ -462,9 +483,18 @@ export class BenchScene extends Phaser.Scene {
           const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
           if (cell >= 0 && plate.model.cells[cell]) {
             const at = closeUp.cellPosition(cell);
-            this.stir = { well: cell, x: at.x, y: at.y, stirring: true, phase: 0 };
+            this.stir = {
+              well: cell,
+              x: at.x,
+              y: at.y,
+              stirring: true,
+              phase: 0,
+              stirred: 0,
+              plate,
+              closeUp,
+            };
             this.poseInWell(held);
-            console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.name})`);
+            console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.liquid.name})`);
           } else if (this.stir) {
             // Clicking anywhere else on the plate lifts it back out.
             this.liftFromWell();
@@ -480,7 +510,9 @@ export class BenchScene extends Phaser.Scene {
             console.log("Pipette is empty");
             return;
           }
-          plate.model.cells[cell] = held.model.contents;
+          // A drop into an empty well starts it; a drop into one that
+          // already has something just adds a little more.
+          plate.model.cells[cell] ??= wellOf(held.model.contents);
           closeUp.refresh();
           plate.refresh();
           console.log(`Drop of ${held.model.contents.name} in well ${cell + 1}`);
@@ -490,7 +522,7 @@ export class BenchScene extends Phaser.Scene {
         if (!held) {
           const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
           if (cell >= 0) {
-            console.log(`Well ${cell + 1}: ${plate.model.cells[cell]?.name ?? "empty"}`);
+            console.log(`Well ${cell + 1}: ${describeWell(plate.model.cells[cell])}`);
             return;
           }
           this.closeBox();
@@ -622,6 +654,24 @@ export class BenchScene extends Phaser.Scene {
     splint.placeTipAt(
       x + (moving ? Math.cos(phase) * STIR_RADIUS_X : 0),
       y + (moving ? Math.sin(phase) * STIR_RADIUS_Y : 0),
+    );
+  }
+
+  // Counts stirring time. After enough of it, any powder on the splint's
+  // tip washes into the well: dissolving or floating, per powder.
+  private stirred(splint: Splint, delta: number) {
+    const stir = this.stir;
+    if (!stir) return;
+    stir.stirred += delta / 1000;
+    if (stir.stirred < STIR_SECONDS_TO_MIX || !splint.model.coating.length) return;
+
+    const powders = splint.model.stirOff();
+    stir.plate.model.stirIn(stir.well, powders);
+    splint.refresh();
+    stir.closeUp.refresh();
+    stir.plate.refresh();
+    console.log(
+      `Stirred into well ${stir.well + 1}: ${describeWell(stir.plate.model.cells[stir.well])}`,
     );
   }
 
@@ -792,7 +842,7 @@ export class BenchScene extends Phaser.Scene {
             (_, row) => row * PLATE_COLUMNS + column,
           );
           if (wells.some((i) => !cells[i])) {
-            for (const i of wells) cells[i] = WATER;
+            for (const i of wells) cells[i] = wellOf(WATER);
             break;
           }
         }

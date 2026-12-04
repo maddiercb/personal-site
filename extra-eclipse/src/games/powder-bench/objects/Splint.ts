@@ -7,6 +7,10 @@ import { INK, STICK, WATER, WOOD } from "../palette";
 export const SPLINT_LENGTH = 190;
 export const SPLINT_THICKNESS = 12;
 
+// Wet, but after stirring a well: water gone murky, with residue in it.
+const DIRTY_WATER = 0x8da3a6;
+const RESIDUE = 0xe9e6dc;
+
 // The end that gets dipped: the left end, this many pixels long.
 const TIP_LENGTH = 46;
 
@@ -55,14 +59,23 @@ export class Splint extends Phaser.GameObjects.Container {
 
     if (this.model.wet) {
       // The dipped end soaks up water: tint it, then mark where the wet part
-      // stops with a short ink line, like a water line on the wood.
+      // stops with a short ink line, like a water line on the wood. Once it
+      // has stirred a well it's murky instead of clean blue.
       this.art
-        .fillStyle(WATER, 1)
+        .fillStyle(this.model.dirty ? DIRTY_WATER : WATER, 1)
         .fillRect(left, top, TIP_LENGTH, SPLINT_THICKNESS)
         .lineStyle(4, INK, 1)
         .strokeRect(left, top, SPLINT_LENGTH, SPLINT_THICKNESS)
         .lineStyle(3, INK, 1)
         .lineBetween(left + TIP_LENGTH, top, left + TIP_LENGTH, 0);
+    }
+
+    if (this.model.dirty) {
+      // A few leftover grains stuck in the wet wood.
+      this.art.fillStyle(RESIDUE, 1);
+      for (const [dx, dy] of [[8, 4], [19, 8], [30, 3], [38, 9], [13, 10]]) {
+        this.art.fillRect(left + dx, top + dy - 1, 3, 3);
+      }
     }
 
     drawCoating(this.art, this.model.coating, left, top, TIP_LENGTH, SPLINT_THICKNESS);
