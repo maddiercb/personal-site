@@ -1,7 +1,8 @@
 import Phaser from "phaser";
-import { ellipse, line, poly, rect, roundRect, tube } from "../art/ink";
+import { ellipse, poly, rect, roundRect, tube } from "../art/ink";
+import { drawScoop } from "../art/scoop";
 import {
-  SCOOP_CUP,
+  SCOOP_BOX,
   DRAWER_CLOSED,
   DRAWER_INSIDE,
   DRAWER_OPEN_FRONT,
@@ -9,6 +10,8 @@ import {
 } from "../layout";
 import type { DrawerModel } from "../model/DrawerModel";
 import { METAL, METAL_DARK, WOOD, WOOD_DARK, WOOD_LIGHT } from "../palette";
+
+const SCOOP_BOX_COLOR = 0x7bb1a0;
 
 // The drawer under the counter. Clicking its front opens or closes it.
 // Reads DrawerModel and redraws to match; what's inside is handled by the
@@ -71,25 +74,26 @@ export class Drawer {
       [x + width - 18, y + height],
       [x + 18, y + height],
     ], 4);
-    this.drawScoopCup();
+    this.drawScoopBox();
   }
 
-  // A metal cup of scoops standing scoop-end up, fanned out a little. The
-  // scene puts a click zone over it that hands you a scoop.
-  private drawScoopCup() {
-    const { cx, rimY, width, height } = SCOOP_CUP;
-    const left = cx - width / 2;
-    // Handles first, rising out of the cup, then each scoop's bowl on top.
-    const scoops: Array<[number, number]> = [[-18, -12], [-6, -4], [6, 4], [18, 12]];
-    for (const [base, lean] of scoops) {
-      const topX = cx + base + lean;
-      const topY = rimY - 58 + Math.abs(lean) * 0.6;
-      line(this.art, [[cx + base, rimY + 4], [topX, topY + 14]], 7);
-      this.art.lineStyle(3, METAL, 1).lineBetween(cx + base, rimY + 4, topX, topY + 14);
-      ellipse(this.art, METAL, topX, topY, 12, 26, 3);
-    }
-    rect(this.art, METAL_DARK, left, rimY, width, height, 4);
-    ellipse(this.art, METAL, cx, rimY, width, 14, 4);
+  // An open box of scoops lying flat, at the back of the drawer: its
+  // inside, the scoops in a loose pile, then its front. The scene puts a
+  // click zone over it that hands you a scoop.
+  private drawScoopBox() {
+    const { x, y, width, height } = SCOOP_BOX;
+    const rimY = y + 44;
+    const right = x + width;
+    poly(this.art, METAL_DARK, [
+      [x + 10, y + 4],
+      [right - 10, y + 4],
+      [right, rimY],
+      [x, rimY],
+    ], 4);
+    // [x offset of the middle, y of the base], back to front.
+    const scoops: Array<[number, number]> = [[4, 26], [-4, 36], [6, 46]];
+    for (const [dx, baseY] of scoops) drawScoop(this.art, x + width / 2 + dx, y + baseY);
+    rect(this.art, SCOOP_BOX_COLOR, x, rimY, width, height - (rimY - y), 4);
   }
 
   private drawFront(front: Box) {

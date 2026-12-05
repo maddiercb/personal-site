@@ -1,43 +1,37 @@
 import Phaser from "phaser";
-import { ellipse, poly, rect } from "../art/ink";
-import { METAL, METAL_DARK } from "../palette";
+import { drawScoop, SCOOP_BOWL_HEIGHT, SCOOP_LENGTH } from "../art/scoop";
+import { ScoopModel } from "../model/ScoopModel";
 
-const LENGTH = 170;
-const HANDLE_HEIGHT = 8;
-const SCOOP_LENGTH = 46;
-const SCOOP_HEIGHT = 20;
-const LEFT = -LENGTH / 2;
+const LEFT = -SCOOP_LENGTH / 2;
 
-// A small steel lab scoop, lying flat: a long thin handle with a narrow,
-// curved scoop at the left end. (0, 0) is the middle of its base, like
-// every object.
+// A small steel lab scoop, lying flat (art/scoop.ts). (0, 0) is the middle
+// of its base, like every object.
 export class Scoop extends Phaser.GameObjects.Container {
-  readonly holdOffset = SCOOP_HEIGHT / 2;
+  readonly holdOffset = SCOOP_BOWL_HEIGHT / 2;
   restingOn: string | null = null;
+  readonly model = new ScoopModel();
+
+  private art: Phaser.GameObjects.Graphics;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     super(scene, x, y);
 
-    const art = scene.add.graphics();
-    const mid = -SCOOP_HEIGHT / 2;
-    rect(art, METAL, LEFT + SCOOP_LENGTH - 6, mid - HANDLE_HEIGHT / 2, LENGTH - SCOOP_LENGTH + 6, HANDLE_HEIGHT, 4);
-    // The scoop: a long rounded bowl, with its hollow shown darker.
-    poly(art, METAL, [
-      [LEFT + 6, mid - SCOOP_HEIGHT / 2 + 3],
-      [LEFT + SCOOP_LENGTH, mid - 5],
-      [LEFT + SCOOP_LENGTH, mid + 5],
-      [LEFT + 6, mid + SCOOP_HEIGHT / 2 - 3],
-      [LEFT, mid],
-    ], 4);
-    ellipse(art, METAL_DARK, LEFT + SCOOP_LENGTH / 2 - 2, mid, SCOOP_LENGTH - 18, SCOOP_HEIGHT - 10, 2);
-    this.add(art);
+    this.art = scene.add.graphics();
+    this.add(this.art);
+    this.refresh();
 
     // Taller than the drawing, so the thin handle isn't fiddly to click.
     this.setInteractive(
-      new Phaser.Geom.Rectangle(LEFT, -SCOOP_HEIGHT - 8, LENGTH, SCOOP_HEIGHT + 16),
+      new Phaser.Geom.Rectangle(LEFT, -SCOOP_BOWL_HEIGHT - 8, SCOOP_LENGTH, SCOOP_BOWL_HEIGHT + 16),
       Phaser.Geom.Rectangle.Contains,
     );
 
     scene.add.existing(this);
+  }
+
+  // Redraw to match the model.
+  refresh() {
+    this.art.clear();
+    drawScoop(this.art, 0, 0, this.model.contents);
   }
 }

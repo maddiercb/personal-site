@@ -13,7 +13,7 @@ import {
   PH_POSTER,
   DRAWER_INSIDE,
   DISH_BIN,
-  SCOOP_CUP,
+  SCOOP_BOX,
   burnerTop,
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -137,8 +137,8 @@ export class BenchScene extends Phaser.Scene {
   // The two spot plates, stacked in the drawer to start. They're the same:
   // which one you use for what is up to you.
   private plates!: WellPlate[];
-  // Takes a scoop from the cup in the drawer. Only works while it's open.
-  private scoopCup!: Phaser.GameObjects.Zone;
+  // Takes a scoop from the box in the drawer. Only works while it's open.
+  private scoopBox!: Phaser.GameObjects.Zone;
 
   // Testing shortcuts only work while their sticky note is up (H).
   private shortcutsOn!: boolean;
@@ -352,14 +352,14 @@ export class BenchScene extends Phaser.Scene {
         onToggled: () => {
           console.log(`Drawer ${this.drawerModel.open ? "open" : "closed"}`);
           this.showDrawerContents();
-          this.scoopCup.input!.enabled = this.drawerModel.open;
+          this.scoopBox.input!.enabled = this.drawerModel.open;
         },
       },
       SPOT_HIGHLIGHT_DEPTH - 0.5,
     );
 
     // The drawer starts stocked: the striker, two spot plates, and a
-    // pipette. The cup of scoops is part of the drawer's drawing.
+    // pipette. The box of scoops is part of the drawer's drawing.
     const spot = (name: string) => SPOTS.find((s) => s.name === name)!;
     this.plates = [new WellPlate(this, 0, 0), new WellPlate(this, 0, 0)];
     const stock: Array<[Carryable, string]> = [
@@ -380,9 +380,8 @@ export class BenchScene extends Phaser.Scene {
     // Like the splint box: with nothing in hand, a click takes a fresh
     // scoop. Its depth puts it above the drawer's other contents, which
     // decides who gets the click where they overlap.
-    const cup = SCOOP_CUP;
-    this.scoopCup = this.add
-      .zone(cup.cx - cup.width / 2, cup.rimY - 66, cup.width, cup.height + 66)
+    this.scoopBox = this.add
+      .zone(SCOOP_BOX.x, SCOOP_BOX.y, SCOOP_BOX.width, SCOOP_BOX.height)
       .setOrigin(0, 0)
       .setDepth(900)
       .setInteractive()
@@ -401,7 +400,7 @@ export class BenchScene extends Phaser.Scene {
           event.stopPropagation();
         },
       );
-    this.scoopCup.input!.enabled = this.drawerModel.open;
+    this.scoopBox.input!.enabled = this.drawerModel.open;
 
     this.flame = new Flame(this, this.burnerModel, this.gasValveModel, BURNER.baseY);
 
@@ -697,6 +696,16 @@ export class BenchScene extends Phaser.Scene {
   // Clicking a well: with a splint in hand, dip it; otherwise just say what
   // the well holds.
   private pickFromWell(sample: Sample) {
+    if (this.held instanceof Scoop) {
+      const scoop = this.held;
+      if (scoop.model.fill(sample)) {
+        scoop.refresh();
+        console.log(`Scoop filled: ${sample.name}`);
+      } else {
+        console.log(`Scoop already has ${scoop.model.contents!.name} in it`);
+      }
+      return;
+    }
     if (!(this.held instanceof Splint)) {
       console.log(sample.name);
       return;

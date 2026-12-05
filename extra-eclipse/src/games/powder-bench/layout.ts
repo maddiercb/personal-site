@@ -78,9 +78,9 @@ export const DRAWER_CLOSED: Box = { x: 1220, y: 770, width: 680, height: 210 };
 export const DRAWER_OPEN_FRONT: Box = { x: 1200, y: 890, width: 720, height: 190 };
 export const DRAWER_INSIDE: Box = { x: 1210, y: 770, width: 700, height: 120 };
 
-// The cup of steel scoops standing in the drawer, between the spot plates
-// and the pipette: where its rim sits, and its size.
-export const SCOOP_CUP = { cx: 1671, rimY: 826, width: 66, height: 46 };
+// The box of steel scoops at the back right of the drawer, behind the
+// pipette.
+export const SCOOP_BOX: Box = { x: 1704, y: 774, width: 196, height: 72 };
 
 // A place an object can be set down. (x, y) is where the object's base
 // touches the surface, so objects line up on a shelf or counter whatever
@@ -93,7 +93,8 @@ export const SPOTS: Spot[] = [
   // isDrawerSpot and BenchScene).
   { name: "drawer-left", x: 1320, y: 832 },
   { name: "drawer-middle", x: 1530, y: 870 },
-  { name: "drawer-right", x: 1810, y: 860 },
+  // In front of the box of scoops.
+  { name: "drawer-right", x: 1810, y: 884 },
   { name: "free-counter", x: 375, y: 690 },
   { name: "work-spot", x: 1010, y: 540 },
   { name: "beaker-spot", x: 1000, y: 700 },
