@@ -102,6 +102,8 @@ him in v1.
 - **v1: a placeholder custom cursor.** One simple image that replaces the
   system pointer, to prove custom cursors work in the canvas. When you're
   carrying something, the object follows the pointer with the cursor on top.
+  Exception (2026-12-04): while the HCl dropper is in hand the cursor is
+  hidden, so it doesn't cover the thin dropper. The dropper is the pointer.
 - **Later:** a cursor that fits the character (a dino-hoodie sleeve or a
   claw), with a few states.
 

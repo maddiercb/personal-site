@@ -222,9 +222,7 @@ export class BenchScene extends Phaser.Scene {
 
     this.spotHighlight = this.add.graphics().setDepth(SPOT_HIGHLIGHT_DEPTH);
 
-    // Vite inlines small files as data: URLs that contain quotes, which make
-    // an unquoted url() invalid CSS, and the browser silently ignores it.
-    this.input.setDefaultCursor(`url("${cursorUrl}") 16 16, auto`);
+    this.showCursor(true);
 
     this.beaker = new Beaker(this, 0, 0, this.beakerModel);
     this.makeCarryable(this.beaker);
@@ -295,6 +293,7 @@ export class BenchScene extends Phaser.Scene {
         this.hclBottle.model.dropperIn = false;
         this.hclBottle.refresh();
         this.pickUp(new Dropper(this, pointer.worldX, pointer.worldY), pointer);
+        this.showCursor(false);
         console.log("Dropper out: full of HCl");
         event.stopPropagation();
       },
@@ -1030,7 +1029,18 @@ export class BenchScene extends Phaser.Scene {
     this.held = null;
     this.hclBottle.model.dropperIn = true;
     this.hclBottle.refresh();
+    this.showCursor(true);
     console.log("Dropper back in the HCl bottle");
+  }
+
+  // The cursor is drawn by the browser, on top of the whole canvas, so
+  // nothing in the game can go in front of it. While the thin dropper is in
+  // hand the cursor would hide it, so it's switched off and the dropper
+  // itself is the pointer.
+  private showCursor(shown: boolean) {
+    // Vite inlines small files as data: URLs that contain quotes, which make
+    // an unquoted url() invalid CSS, and the browser silently ignores it.
+    this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 16 16, auto` : "none");
   }
 
   private liftFromWell() {
