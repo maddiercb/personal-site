@@ -663,6 +663,21 @@ export class BenchScene extends Phaser.Scene {
           return;
         }
 
+        // The dropper squeezes one well's worth of acid into the well its
+        // tip is in. It holds two. This goes by the tip, not the pointer:
+        // the pointer is well above the tip, so over a back-row well it's
+        // off the plate, and would close it.
+        if (held instanceof Dropper) {
+          const tip = held.tipPosition();
+          const cell = closeUp.cellAt(tip.x, tip.y);
+          if (cell >= 0) {
+            this.dropAcid(held, plate, closeUp, cell);
+            return;
+          }
+          // Between wells: a miss, not a click off the plate.
+          if (closeUp.onPlate(tip.x, tip.y)) return;
+        }
+
         // Above the plate, where only the back row's strips reach: a click
         // that misses them is a click on the dimmed bench, which closes it.
         if (!closeUp.onPlate(worldX, worldY)) {
@@ -725,26 +740,6 @@ export class BenchScene extends Phaser.Scene {
           closeUp.refresh();
           plate.refresh();
           console.log(`Scooped into well ${cell + 1}: ${describeWell(plate.model.cells[cell])}`);
-          return;
-        }
-
-        // The dropper squeezes one well's worth of acid into the well under
-        // its tip. It holds two.
-        if (held instanceof Dropper) {
-          const tip = held.tipPosition();
-          const cell = closeUp.cellAt(tip.x, tip.y);
-          if (cell < 0) return;
-          if (!held.model.squeeze()) {
-            console.log("Dropper is empty: put it back in the bottle to refill it");
-            return;
-          }
-          plate.model.addLiquid(cell, HCL);
-          held.refresh();
-          closeUp.refresh();
-          plate.refresh();
-          console.log(
-            `HCl in well ${cell + 1} (${held.model.drops} left): ${describeWell(plate.model.cells[cell])}`,
-          );
           return;
         }
 
@@ -1019,6 +1014,21 @@ export class BenchScene extends Phaser.Scene {
       const closeUp = this.openBox.find((thing) => thing instanceof PlateCloseUp);
       closeUp?.refresh();
     }
+  }
+
+  // Squeeze one well's worth of HCl from the dropper into a well.
+  private dropAcid(held: Dropper, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
+    if (!held.model.squeeze()) {
+      console.log("Dropper is empty: put it back in the bottle to refill it");
+      return;
+    }
+    plate.model.addLiquid(cell, HCL);
+    held.refresh();
+    closeUp.refresh();
+    plate.refresh();
+    console.log(
+      `HCl in well ${cell + 1} (${held.model.drops} left): ${describeWell(plate.model.cells[cell])}`,
+    );
   }
 
   // Put the dropper in hand back in its bottle. It's full again next time
