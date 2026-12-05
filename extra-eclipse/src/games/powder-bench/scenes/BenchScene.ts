@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { drawFixtures } from "../art/fixtures";
 import { drawRoom } from "../art/room";
 import cursorUrl from "../assets/cursor.svg?url";
-import { WATER } from "../data/liquids";
+import { HCL, WATER } from "../data/liquids";
 import { WALL_NOTES, type NoteContent, type WallNote } from "../data/notes";
 import { PANEL_KEY, SHORTCUTS, shortcutsNote } from "../debug/shortcuts";
 import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
@@ -10,6 +10,7 @@ import {
   COUNTER_LIP_BOTTOM,
   BURNER,
   PH_BOX,
+  HCL_BOTTLE,
   PH_POSTER,
   DRAWER_INSIDE,
   DISH_BIN,
@@ -43,9 +44,11 @@ import { FaucetModel } from "../model/FaucetModel";
 import { GasValveModel } from "../model/GasValveModel";
 import { Beaker } from "../objects/Beaker";
 import { Drawer } from "../objects/Drawer";
+import { Dropper } from "../objects/Dropper";
 import { Faucet } from "../objects/Faucet";
 import { Flame } from "../objects/Flame";
 import { GasValve } from "../objects/GasValve";
+import { HclBottle } from "../objects/HclBottle";
 import { SampleTray } from "../objects/SampleTray";
 import { NoteCloseUp } from "../objects/NoteCloseUp";
 import { NotebookIcon } from "../objects/NotebookIcon";
@@ -101,7 +104,15 @@ const PH_DEVELOP_MS = 1200;
 const FILL_MS = 4000;
 
 // Anything you can pick up and carry.
-type Carryable = Beaker | Splint | Striker | WellPlate | Pipette | PhStrip | Scoop;
+type Carryable =
+  | Beaker
+  | Splint
+  | Striker
+  | WellPlate
+  | Pipette
+  | PhStrip
+  | Scoop
+  | Dropper;
 
 // A well's contents in words, for the console.
 function describeWell(well: Well | null) {
@@ -137,6 +148,7 @@ export class BenchScene extends Phaser.Scene {
 
   private flame!: Flame;
   private tooltip!: Tooltip;
+  private hclBottle!: HclBottle;
   // The two spot plates, stacked in the drawer to start. They're the same:
   // which one you use for what is up to you.
   private plates!: WellPlate[];
@@ -261,6 +273,32 @@ export class BenchScene extends Phaser.Scene {
           event.stopPropagation();
         },
       );
+
+    // The bottle of HCl. With nothing in hand, a click takes its dropper out,
+    // full. With the dropper in hand, a click puts it back, where it fills
+    // up again.
+    this.hclBottle = new HclBottle(this, HCL_BOTTLE.x, HCL_BOTTLE.y);
+    this.hclBottle.on(
+      "pointerdown",
+      (
+        pointer: Phaser.Input.Pointer,
+        _localX: number,
+        _localY: number,
+        event: Phaser.Types.Input.EventData,
+      ) => {
+        if (this.held instanceof Dropper) {
+          this.returnDropper();
+          event.stopPropagation();
+          return;
+        }
+        if (this.held || !this.hclBottle.model.dropperIn) return;
+        this.hclBottle.model.dropperIn = false;
+        this.hclBottle.refresh();
+        this.pickUp(new Dropper(this, pointer.worldX, pointer.worldY), pointer);
+        console.log("Dropper out: full of HCl");
+        event.stopPropagation();
+      },
+    );
 
     // The pH poster on the wall opens big, whatever's in hand.
     this.add
@@ -443,6 +481,12 @@ export class BenchScene extends Phaser.Scene {
       // mouth is a strike, not a set-down.
       if (this.held instanceof Striker && this.cupOverBurner(this.held)) {
         this.strike(this.held);
+        return;
+      }
+      // The dropper only goes back in its bottle: an acid-wet dropper
+      // isn't laid down on the bench.
+      if (this.held instanceof Dropper) {
+        console.log("The dropper goes back in its bottle");
         return;
       }
       this.setDown(pointer);
@@ -682,6 +726,26 @@ export class BenchScene extends Phaser.Scene {
           closeUp.refresh();
           plate.refresh();
           console.log(`Scooped into well ${cell + 1}: ${describeWell(plate.model.cells[cell])}`);
+          return;
+        }
+
+        // The dropper squeezes one well's worth of acid into the well under
+        // its tip. It holds two.
+        if (held instanceof Dropper) {
+          const tip = held.tipPosition();
+          const cell = closeUp.cellAt(tip.x, tip.y);
+          if (cell < 0) return;
+          if (!held.model.squeeze()) {
+            console.log("Dropper is empty: put it back in the bottle to refill it");
+            return;
+          }
+          plate.model.addLiquid(cell, HCL);
+          held.refresh();
+          closeUp.refresh();
+          plate.refresh();
+          console.log(
+            `HCl in well ${cell + 1} (${held.model.drops} left): ${describeWell(plate.model.cells[cell])}`,
+          );
           return;
         }
 
@@ -958,6 +1022,17 @@ export class BenchScene extends Phaser.Scene {
     }
   }
 
+  // Put the dropper in hand back in its bottle. It's full again next time
+  // it comes out.
+  private returnDropper() {
+    if (!(this.held instanceof Dropper)) return;
+    this.held.destroy();
+    this.held = null;
+    this.hclBottle.model.dropperIn = true;
+    this.hclBottle.refresh();
+    console.log("Dropper back in the HCl bottle");
+  }
+
   private liftFromWell() {
     if (!this.stir) return;
     // Lifted out before the stir finished: nothing mixed in, so put the
@@ -992,7 +1067,11 @@ export class BenchScene extends Phaser.Scene {
         pointer.worldY + this.held.holdOffset * scale,
       );
 
-    if (this.openKind || this.disposal(this.held, pointer.worldX, pointer.worldY)) {
+    if (
+      this.openKind ||
+      this.held instanceof Dropper ||
+      this.disposal(this.held, pointer.worldX, pointer.worldY)
+    ) {
       this.spotHighlight.clear();
     } else {
       this.highlight(nearestSpot(pointer.worldX, pointer.worldY, this.availableSpots()));

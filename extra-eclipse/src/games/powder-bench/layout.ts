@@ -40,6 +40,9 @@ export const SPLINT_BOX: Box = { x: 360, y: 392, width: 238, height: 126 };
 export const PH_BOX: Box = { x: 622, y: 420, width: 150, height: 98 };
 // The pH color chart pinned to the wall above the strip box.
 export const PH_POSTER: Box = { x: 582, y: 160, width: 230, height: 140 };
+// Where the bottle of hydrochloric acid stands: on the counter, just right
+// of the pH strips. The middle of its base.
+export const HCL_BOTTLE = { x: 836, y: 512 };
 export const TRASH_BAY: Box = { x: 660, y: 770, width: 500, height: 300 };
 
 // The tub for dirty dishes, beside the trash can in the same bay. Used
