@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import { drawScoop, SCOOP_BOWL_HEIGHT, SCOOP_LENGTH } from "../art/scoop";
+import { BOWL_X, drawScoop, SCOOP_BOWL_HEIGHT, SCOOP_LENGTH } from "../art/scoop";
 import { ScoopModel } from "../model/ScoopModel";
 
 const LEFT = -SCOOP_LENGTH / 2;
@@ -32,6 +32,15 @@ export class Scoop extends Phaser.GameObjects.Container {
   // Redraw to match the model.
   refresh() {
     this.art.clear();
-    drawScoop(this.art, 0, 0, this.model.contents);
+    drawScoop(this.art, 0, 0, this.model.contents, this.model.residue);
+  }
+
+  // The middle of the bowl in the scene, after position and scale: where
+  // the powder tips out.
+  bowlPosition() {
+    return {
+      x: this.x + (LEFT + BOWL_X) * this.scaleX,
+      y: this.y - (SCOOP_BOWL_HEIGHT / 2) * this.scaleY,
+    };
   }
 }

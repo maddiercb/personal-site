@@ -106,7 +106,10 @@ type Carryable = Beaker | Splint | Striker | WellPlate | Pipette | PhStrip | Sco
 // A well's contents in words, for the console.
 function describeWell(well: Well | null) {
   if (!well) return "empty";
-  const parts = [well.liquid.name];
+  const parts = [well.liquid?.name ?? "dry"];
+  if (well.powder.length) {
+    parts.push(`powder: ${well.powder.map((p) => p.name).join(", ")}`);
+  }
   if (well.dissolved.length) {
     parts.push(`dissolved: ${well.dissolved.map((p) => p.name).join(", ")}`);
   }
@@ -633,7 +636,9 @@ export class BenchScene extends Phaser.Scene {
 
         if (held instanceof Splint) {
           const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
-          if (cell >= 0 && plate.model.cells[cell]) {
+          // Only a well with liquid in it: there's nothing to stir in a dry
+          // one.
+          if (cell >= 0 && plate.model.cells[cell]?.liquid) {
             const at = closeUp.cellPosition(cell);
             // Moving to another well abandons any half-done stir.
             if (this.stir) {
@@ -651,11 +656,32 @@ export class BenchScene extends Phaser.Scene {
               closeUp,
             };
             this.poseInWell(held);
-            console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.liquid.name})`);
+            console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.liquid!.name})`);
           } else if (this.stir) {
             // Clicking anywhere else on the plate lifts it back out.
             this.liftFromWell();
           }
+          return;
+        }
+
+        // A loaded scoop tips its powder into the well under its bowl. A
+        // scoop with traces of a different powder on it cross-contaminates
+        // the well.
+        if (held instanceof Scoop) {
+          const bowl = held.bowlPosition();
+          const cell = closeUp.cellAt(bowl.x, bowl.y);
+          if (cell < 0) return;
+          const dirty = held.model.carriesResidue();
+          const powder = held.model.dump();
+          if (!powder) {
+            console.log("Scoop is empty");
+            return;
+          }
+          plate.model.dump(cell, powder, dirty);
+          held.refresh();
+          closeUp.refresh();
+          plate.refresh();
+          console.log(`Scooped into well ${cell + 1}: ${describeWell(plate.model.cells[cell])}`);
           return;
         }
 
@@ -669,7 +695,7 @@ export class BenchScene extends Phaser.Scene {
           }
           // A drop into an empty well starts it; a drop into one that
           // already has something just adds a little more.
-          plate.model.cells[cell] ??= wellOf(held.model.contents);
+          plate.model.addLiquid(cell, held.model.contents);
           closeUp.refresh();
           plate.refresh();
           console.log(`Drop of ${held.model.contents.name} in well ${cell + 1}`);
@@ -872,7 +898,7 @@ export class BenchScene extends Phaser.Scene {
   // so (developStrips). A strip is good for one well.
   private dipStrip(strip: PhStrip, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
     const well = plate.model.cells[cell];
-    if (!well) {
+    if (!well?.liquid) {
       console.log(`Well ${cell + 1} is dry: nothing for the strip to read`);
       return;
     }

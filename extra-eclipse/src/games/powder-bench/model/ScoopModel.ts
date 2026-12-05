@@ -1,8 +1,12 @@
 import type { Sample } from "../data/samples";
 
-// One scoop's game state: the powder it's carrying, if any. No Phaser.
+// One scoop's game state. No Phaser.
 export class ScoopModel {
+  // The powder heaped in it right now, if any.
   contents: Sample | null = null;
+
+  // Every powder it has tipped out: a little of each stays stuck to it.
+  residue: Sample[] = [];
 
   // Scoop up some of a powder. Only into an empty scoop: one with a
   // different powder in it would carry that powder into this one's well.
@@ -10,5 +14,21 @@ export class ScoopModel {
     if (this.contents && this.contents !== sample) return false;
     this.contents = sample;
     return true;
+  }
+
+  // Whether tipping out what it holds now would bring traces of some other
+  // powder along with it. Leftovers of the same powder don't count.
+  carriesResidue() {
+    return this.residue.some((powder) => powder !== this.contents);
+  }
+
+  // Tip out what it holds, leaving a little of it behind on the scoop.
+  // Returns the powder, or null if it was empty.
+  dump() {
+    const powder = this.contents;
+    if (!powder) return null;
+    this.contents = null;
+    if (!this.residue.includes(powder)) this.residue.push(powder);
+    return powder;
   }
 }

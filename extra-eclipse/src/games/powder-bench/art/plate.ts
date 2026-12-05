@@ -5,7 +5,7 @@ import {
   type Well,
   type WellPlateModel,
 } from "../model/WellPlateModel";
-import { ellipse, mix, roundRect } from "./ink";
+import { darker, ellipse, mix, roundRect } from "./ink";
 import { drawPhStrip } from "./phStrip";
 import { seeded } from "./well";
 
@@ -26,6 +26,7 @@ const EMPTY_WELL = 0xe1e5e8;
 const MILKY = 0xdedcd2;
 const BIT_EDGE = 0x9da3a8;
 const GLINT = 0xffffff;
+const SPECK = 0x6f6a62;
 
 // One well partway through changing, while it's being stirred: drawn
 // `t` of the way (0 to 1) from what's in the model toward `to`.
@@ -36,6 +37,7 @@ export type WellBlend = { cell: number; to: Well; t: number };
 // it toward milky. (Real solutions of these powders are colorless; the
 // shift is there so you can tell at a glance something's in the well.)
 export function wellColor(well: Well) {
+  if (!well.liquid) return EMPTY_WELL;
   let color = well.liquid.color;
   if (well.dissolved.length) color = mix(color, 0xffffff, 0.45);
   if (well.undissolved.length) color = mix(color, MILKY, 0.6);
@@ -44,7 +46,12 @@ export function wellColor(well: Well) {
 
 // Nothing stirred in yet, not even a dirty splint: just the liquid.
 function isFresh(well: Well) {
-  return !well.dissolved.length && !well.undissolved.length && !well.contaminated;
+  return (
+    well.liquid !== null &&
+    !well.dissolved.length &&
+    !well.undissolved.length &&
+    !well.contaminated
+  );
 }
 
 // The center of well `i`, relative to the plate's top-left corner.
@@ -111,6 +118,9 @@ export function drawPlate(
       : wellColor(well);
     ellipse(g, color, cx, cy, r * 2, r * 2, ink);
 
+    // Dry powder tipped in from a scoop: a little heap in the bottom.
+    if (well.powder.length) drawHeap(g, well, i, cx, cy, r, scale);
+
     // Grains already in the well, then any arriving, fading in as it's
     // stirred.
     drawBits(g, well.undissolved, i, cx, cy, r, scale, 1);
@@ -144,6 +154,49 @@ export function drawPlate(
       Math.max(2, ink / 2),
     );
   });
+}
+
+// A heap of dry powder in an otherwise empty well: a soft mound in the
+// first powder's color, finely speckled with every powder's texture
+// (sparkly for crystals, shaded for the rest). A contaminated heap gets a
+// few dark specks: traces of something that doesn't belong.
+function drawHeap(
+  g: Phaser.GameObjects.Graphics,
+  well: Well,
+  cell: number,
+  cx: number,
+  cy: number,
+  r: number,
+  scale: number,
+) {
+  const ink = Math.max(1.5, scale * 0.6);
+  const hy = cy + r * 0.1;
+  const w = r * 1.4;
+  const h = r * 1.05;
+  g.fillStyle(well.powder[0].fill, 1).fillEllipse(cx, hy, w, h);
+  // A shaded lower edge, so it reads as a mound and not a flat disc.
+  g.fillStyle(darker(well.powder[0].fill, 22), 1).fillEllipse(cx, hy + h * 0.18, w * 0.8, h * 0.45);
+  g.fillStyle(well.powder[0].fill, 1).fillEllipse(cx, hy - h * 0.06, w * 0.78, h * 0.6);
+  g.lineStyle(ink, BIT_EDGE, 1).strokeEllipse(cx, hy, w, h);
+  well.powder.forEach((powder, n) => {
+    const random = seeded(cell * 41 + powder.name.length * 11 + n);
+    const speck = powder.texture === "crystal" ? 0xffffff : darker(powder.fill, 28);
+    for (let k = 0; k < 16; k++) {
+      const angle = random() * Math.PI * 2;
+      const distance = Math.sqrt(random()) * 0.42;
+      const size = scale * (0.6 + random() * 0.6);
+      g.fillStyle(speck, 1).fillCircle(cx + Math.cos(angle) * distance * w, hy + Math.sin(angle) * distance * h, size);
+    }
+  });
+  if (well.contaminated) {
+    const random = seeded(cell * 53 + 7);
+    g.fillStyle(SPECK, 1);
+    for (let k = 0; k < 5; k++) {
+      const angle = random() * Math.PI * 2;
+      const distance = Math.sqrt(random()) * r * 0.45;
+      g.fillCircle(cx + Math.cos(angle) * distance, cy + r * 0.1 + Math.sin(angle) * distance, scale * 0.9);
+    }
+  }
 }
 
 // A curved highlight near the top-left of the water, and a small sparkle

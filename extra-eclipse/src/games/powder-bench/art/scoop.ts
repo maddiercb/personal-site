@@ -3,21 +3,27 @@ import type { Sample } from "../data/samples";
 import { INK, METAL, METAL_DARK } from "../palette";
 import { drawCoating } from "./coating";
 import { ellipse, poly, rect } from "./ink";
+import { seeded } from "./well";
 
 export const SCOOP_LENGTH = 170;
 export const SCOOP_BOWL_HEIGHT = 20;
 const HANDLE_HEIGHT = 8;
 const BOWL_LENGTH = 46;
+const RESIDUE_EDGE = 0x9da3a8;
+// The middle of the bowl, from the scoop's left end.
+export const BOWL_X = BOWL_LENGTH / 2 - 2;
 
 // A small steel lab scoop lying flat: a long thin handle with a narrow,
 // curved scoop at the left end. (x, y) is the middle of its base, like an
 // object's origin. Shared by the scoop you carry and the ones lying in their
-// box. `powder`, if given, is heaped in the bowl.
+// box. `powder`, if given, is heaped in the bowl. `residue` is what's left
+// stuck in the bowl from powders it has tipped out.
 export function drawScoop(
   g: Phaser.GameObjects.Graphics,
   x: number,
   y: number,
   powder: Sample | null = null,
+  residue: Sample[] = [],
 ) {
   const left = x - SCOOP_LENGTH / 2;
   const mid = y - SCOOP_BOWL_HEIGHT / 2;
@@ -30,8 +36,20 @@ export function drawScoop(
     [left + 6, mid + SCOOP_BOWL_HEIGHT / 2 - 3],
     [left, mid],
   ], 4);
-  const bowlX = left + BOWL_LENGTH / 2 - 2;
+  const bowlX = left + BOWL_X;
   ellipse(g, METAL_DARK, bowlX, mid, BOWL_LENGTH - 18, SCOOP_BOWL_HEIGHT - 10, 2);
+
+  // Leftover specks in the hollow, in each leftover powder's color. Under a
+  // fresh heap they're hidden, as they would be.
+  residue.forEach((sample, i) => {
+    const random = seeded(sample.name.length * 17 + i);
+    for (let n = 0; n < 7; n++) {
+      const sx = bowlX - 12 + random() * 24;
+      const sy = mid - 3 + random() * 6;
+      g.fillStyle(sample.fill, 1).fillRect(sx - 2, sy - 2, 4, 4);
+      g.lineStyle(1, RESIDUE_EDGE, 1).strokeRect(sx - 2, sy - 2, 4, 4);
+    }
+  });
 
   if (powder) {
     // A little heap, mounded up past the hollow, with the powder's texture.
