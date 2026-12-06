@@ -137,6 +137,17 @@ type Carryable =
   | Scoop
   | Dropper;
 
+// The thin things held tilted, like a pencil, that work a well with one
+// end: in close-ups they aim by that end, not the pointer.
+function isTool(thing: Carryable | null): thing is Splint | Scoop | Pipette | PhStrip {
+  return (
+    thing instanceof Splint ||
+    thing instanceof Scoop ||
+    thing instanceof Pipette ||
+    thing instanceof PhStrip
+  );
+}
+
 // A well's contents in words, for the console.
 function describeWell(well: Well | null) {
   if (!well) return "empty";
@@ -781,6 +792,16 @@ export class BenchScene extends Phaser.Scene {
           if (closeUp.onPlate(bowl.x, bowl.y)) return;
         }
 
+        if (held instanceof PhStrip) {
+          const tip = held.tipPosition();
+          const cell = closeUp.cellAt(tip.x, tip.y);
+          if (cell >= 0) {
+            this.dipStrip(held, plate, closeUp, cell);
+            return;
+          }
+          if (closeUp.onPlate(tip.x, tip.y)) return;
+        }
+
         if (held instanceof Pipette) {
           const tip = held.tipPosition();
           const cell = closeUp.cellAt(tip.x, tip.y);
@@ -798,13 +819,6 @@ export class BenchScene extends Phaser.Scene {
           return;
         }
 
-        if (held instanceof PhStrip) {
-          const tip = held.tipPosition();
-          const cell = closeUp.cellAt(tip.x, tip.y);
-          if (cell >= 0) this.dipStrip(held, plate, closeUp, cell);
-          return;
-        }
-
         // A splint standing in a well stays put, and the cursor is back, so
         // this goes by the pointer: clicking another well with liquid moves
         // it there, and anywhere else on the plate lifts it back out.
@@ -818,7 +832,7 @@ export class BenchScene extends Phaser.Scene {
           return;
         }
         // In hand, with its end off the plate but the pointer on it.
-        if (held instanceof Splint || held instanceof Scoop || held instanceof Pipette) return;
+        if (isTool(held)) return;
 
 
         if (!held) {
@@ -890,13 +904,14 @@ export class BenchScene extends Phaser.Scene {
     this.startFizz(plate, cell, fizz);
   }
 
-  // Where a splint, scoop or pipette in hand touches things in a close-up:
-  // the end of the splint, the scoop's bowl, the pipette's tip. Null for
-  // anything else.
+  // Where a tool in hand (isTool) touches things in a close-up: the end of
+  // the splint, the scoop's bowl, the pipette's tip, the strip's pad. Null
+  // for anything else.
   private contactPoint() {
     if (this.held instanceof Splint) return this.held.endPosition();
     if (this.held instanceof Scoop) return this.held.bowlPosition();
     if (this.held instanceof Pipette) return this.held.tipPosition();
+    if (this.held instanceof PhStrip) return this.held.tipPosition();
     return null;
   }
 
@@ -1238,15 +1253,14 @@ export class BenchScene extends Phaser.Scene {
     this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 16 16, auto` : "none");
   }
 
-  // Hidden while the dropper is in hand, and while a splint, scoop or
-  // pipette is in hand in a close-up, where what counts is the end touching
+  // Hidden while the dropper is in hand, and while a splint, scoop,
+  // pipette or pH strip is in hand in a close-up, where what counts is the end touching
   // the well, not the pointer. Back while a splint stands in a well, since it no longer
   // follows the pointer.
   private updateCursor() {
     const held = this.held;
     const zoomed = this.openKind === "box" || this.openKind === "plate";
-    const stick =
-      (held instanceof Splint && !this.stir) || held instanceof Scoop || held instanceof Pipette;
+    const stick = isTool(held) && !(held instanceof Splint && this.stir);
     this.showCursor(!(held instanceof Dropper || (zoomed && stick)));
   }
 
@@ -1272,12 +1286,9 @@ export class BenchScene extends Phaser.Scene {
       this.held.placeEndAt(pointer.worldX, pointer.worldY);
       return;
     }
-    // Back to lying flat, in case it was just held up to the poster.
-    if (this.held instanceof PhStrip) this.held.setAngle(0);
-
     const zoomed = this.openKind === "box" || this.openKind === "plate";
     const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
-    if (this.held instanceof Splint || this.held instanceof Scoop || this.held instanceof Pipette) {
+    if (isTool(this.held)) {
       // Tilted, held like a pencil, so it's clear which end does the work.
       this.held.setScale(scale).holdAt(pointer.worldX, pointer.worldY);
       if (this.openKind === "box") this.hintTouched();

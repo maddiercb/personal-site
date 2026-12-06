@@ -105,17 +105,19 @@ him in v1.
   Exception (2026-12-04): while the HCl dropper is in hand the cursor is
   hidden, so it doesn't cover the thin dropper. The dropper is the pointer.
   Second exception (2026-12-06): in a close-up (a sample box or the spot
-  plate), the cursor is also hidden while a splint, scoop or pipette is in
-  hand (the pipette since later the same day). What touches a well is the
-  end of the splint, the scoop's bowl or the pipette's tip, never the
+  plate), the cursor is also hidden while a splint, scoop, pipette or pH
+  strip is in hand (the pipette and strip since later the same day). What
+  touches a well is the end of the splint, the scoop's bowl, the pipette's
+  tip or the strip's pad, never the
   pointer, so that end is what you aim with. It comes back while a splint
   stands in a well, since the splint stops following the pointer then.
-- **Splints, scoops and the pipette are held tilted** (2026-12-06), at about 45°: working
+- **Splints, scoops, the pipette and pH strips are held tilted** (2026-12-06), at about 45°: working
   end down and to the left, handle up and to the right, like a pencil. The
   pointer is on the stick a little above the working end (just past a
-  splint's dipped part, just past the scoop's bowl, or partway up the
-  pipette's stem), on the bench and in
-  close-ups alike. Set down, they lie flat again. This keeps it clear which
+  splint's dipped part, just past the scoop's bowl or the strip's pad, or
+  partway up the pipette's stem), on the bench and in
+  close-ups alike. Set down, they lie flat again. A pH strip held up to
+  the open pH poster still stands upright instead. This keeps it clear which
   end does the work and which well it's in.
 - **Later:** a cursor that fits the character (a dino-hoodie sleeve or a
   claw), with a few states.
