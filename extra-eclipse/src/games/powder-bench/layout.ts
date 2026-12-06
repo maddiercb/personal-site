@@ -55,16 +55,17 @@ export function inside(box: Box, x: number, y: number) {
   );
 }
 
-// The gas valve on the wall: the pivot its handle turns on. Its wall plate
-// is centered there, and a stub runs down from the plate to the counter's
-// back edge, where the hose starts.
-export const GAS_VALVE = { x: 1451, y: 280 };
-
 // The Bunsen burner: where its base sits, and the height of its barrel
 // before depth scaling. Shared by the art and the gas wisps above it.
 // On the counter just right of the HCl bottle, a little further from it
 // than the bottle is from the pH strips.
 export const BURNER = { x: 1000, baseY: 545, barrelHeight: 236 };
+
+// The gas valve on the wall: the pivot its handle turns on. Its wall plate
+// is centered there, and a stub runs down from the plate to the counter's
+// back edge, where the hose starts. Placed from the burner, so the valve,
+// hose and burner move as one unit and the hose keeps its length.
+export const GAS_VALVE = { x: BURNER.x + 201, y: 280 };
 
 // Where the hose joins the burner: the end of the short inlet tube on the
 // right of the barrel.
