@@ -49,6 +49,7 @@ import { BurnerModel } from "../model/BurnerModel";
 import { DrawerModel } from "../model/DrawerModel";
 import { FaucetModel } from "../model/FaucetModel";
 import { GasValveModel } from "../model/GasValveModel";
+import { NotebookModel } from "../model/NotebookModel";
 import { Beaker } from "../objects/Beaker";
 import { Drawer } from "../objects/Drawer";
 import { Dropper } from "../objects/Dropper";
@@ -59,7 +60,7 @@ import { HclBottle } from "../objects/HclBottle";
 import { SampleTray } from "../objects/SampleTray";
 import { NoteCloseUp } from "../objects/NoteCloseUp";
 import { NotebookIcon } from "../objects/NotebookIcon";
-import { NotebookPage } from "../objects/NotebookPage";
+import { Notebook } from "../objects/Notebook";
 import { PhPoster } from "../objects/PhPoster";
 import { PhStrip } from "../objects/PhStrip";
 import { Pipette } from "../objects/Pipette";
@@ -193,6 +194,9 @@ export class BenchScene extends Phaser.Scene {
 
   private gasValve!: GasValve;
 
+  // Your notes, kept while the notebook is closed. Restarting clears them.
+  private notebookModel!: NotebookModel;
+
   // The open sample box and the dimmed bench behind it, while one is open.
   private openBox!: Phaser.GameObjects.GameObject[];
   // Which close-up is open, if any. The box and plate are zoomed-in views of
@@ -243,6 +247,7 @@ export class BenchScene extends Phaser.Scene {
     this.held = null;
     this.fizzes = [];
     this.fizzesShown = false;
+    this.notebookModel = new NotebookModel(MYSTERY_LABELS);
   }
 
   create() {
@@ -620,10 +625,11 @@ export class BenchScene extends Phaser.Scene {
     if (wasOpen) return;
 
     const backdrop = this.addBackdrop();
-    const page = new NotebookPage(
+    const page = new Notebook(
       this,
       GAME_WIDTH / 2,
       GAME_HEIGHT / 2 + 10,
+      this.notebookModel,
       SCIOLY_SAMPLES,
     ).setDepth(TRAY_DEPTH + 1);
     this.openBox = [backdrop, page];

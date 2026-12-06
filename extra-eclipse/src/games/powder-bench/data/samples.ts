@@ -32,6 +32,17 @@ const LILAC = 0xc39bff; // potassium
 const ORANGE_RED = 0xff5a2a; // calcium
 const GREEN = 0x4fd36b; // boron
 
+// The flame colors you can note down in the notebook, in words, and "no
+// color" for a powder that leaves the flame as it was.
+export const FLAME_COLORS: { name: string; color: number | null }[] = [
+  { name: "no color", color: null },
+  { name: "yellow", color: YELLOW },
+  { name: "crimson", color: CRIMSON },
+  { name: "lilac", color: LILAC },
+  { name: "orange-red", color: ORANGE_RED },
+  { name: "green", color: GREEN },
+];
+
 // In box order: read left to right, top to bottom, 3 rows of 5.
 export const SCIOLY_SAMPLES: Sample[] = [
   { name: "Sodium Acetate", fill: 0xf4f4ee, texture: "crystal", flame: YELLOW, soluble: true, ph: 8 },

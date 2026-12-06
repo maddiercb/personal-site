@@ -159,9 +159,35 @@ him in v1.
 | Powder box holder | lower shelf | slot 1 / slot 2: empty or holding a box | Either box fits either slot. Fixed in place, can't be picked up |
 | Sample box ×2 | holder, one per slot | closed / open, position | Mystery set (left, red) and Scioly set (right, blue). Updated 2026-12-06: the left box was the Colors box; it's now the mystery box of unknowns to identify (Chemistry → Mystery set). Clicking either opens its close-up of wells. The Scioly wells are numbered 1–15, the mystery wells lettered A–H in 2 rows of 4. With hints on, hovering a well names the powder, in either box. The target (not built): open the lid to reach the jars. An open box won't slide into the holder, so you have to close the lid first |
 | Sample jar ×n | in its box | in box / out, capped / uncapped, contaminated? | A labeled jar of powder. Leaving it uncapped does nothing |
-| Notebook | an icon in the top-right corner (since 2026-12-02; no longer on the counter) | open / closed | Clicking the icon opens a notebook page over the bench. For now it's a static page listing the Scioly powders. It will become where you take notes on tests |
+| Notebook | an icon in the top-right corner (since 2026-12-02; no longer on the counter) | open / closed, page | Clicking the icon opens the notebook over the bench, at the page it was last left on. Updated 2026-12-06: two pages. A bottom corner of the page is folded over wherever there's a page to turn to; clicking it turns the page (bottom right forward, bottom left back). Page 1 lists the Scioly powders for reference. Page 2 is your notes (Notebook notes below). Notes last until the game restarts (R) |
 | Trash can | under counter, center | — | Takes used splints (not burning ones), pH strips, and trays |
 | Dish tub | under counter, beside the trash can | — | Added 2026-12-03: takes used scoops. Nothing else goes in: a splint or strip let go over it gets set down on a spot instead |
+
+### Notebook notes
+
+Added 2026-12-06. Page 2 of the notebook is a table titled "Mystery
+powders": one row per mystery powder (A–H), one column per test, and a last
+column for your answer.
+
+| Column | Choices |
+| --- | --- |
+| Flame | no color, yellow, crimson, lilac, orange-red, green, each with a dot of that color |
+| pH | 0 to 14, as the pH chart's color chips |
+| In water | dissolves, cloudy |
+| In HCl | fizzes, no fizz |
+| It's… | any of the 15 Scioly powders |
+
+You don't type. Clicking a cell opens a little card of that column's
+choices under it (above it, for rows near the bottom); clicking a choice
+writes it in the cell. A cell with something written in it also offers
+"erase". Clicking anywhere else on the page puts the card away; if that
+click was on another cell, its card opens instead. The cell under the
+pointer is shaded, so it's clear what a click will do.
+
+Picking from fixed choices keeps notes quick and legible, and matches what
+the tests can actually show. The choices are the same words the game uses
+for what you see, so a note never has to translate. Nothing checks your
+notes against the answer yet.
 
 ### Gas valve
 
@@ -351,7 +377,7 @@ hand for now, as a spread that takes more than one test to tell apart:
 | G | Sodium chloride |
 | H | Sodium hydrogen carbonate |
 
-Not yet: a way to record or submit answers, or a new set each game.
+You record what you find, and your answer, in the notebook (Objects → Notebook notes). Not yet: checking or submitting answers, or a new set each game.
 
 ### Scioly set
 All 15, confirmed by Maddie.
@@ -438,7 +464,7 @@ the powder, or powder (scoop or stirred-in splint) into acid, both fizz.
 
 ## Out of scope for v1
 
-- An objective, unknown identification, scoring, or a usable notebook
+- Scoring, or checking your answers (the mystery set and notebook notes are in; nothing grades them yet)
 - Setting up the burner (hose, placement). It starts ready
 - Seeing the player character, or a character-themed cursor
 - Safety gear (goggles, gloves)
