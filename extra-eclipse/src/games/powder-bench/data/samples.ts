@@ -50,3 +50,28 @@ export const SCIOLY_SAMPLES: Sample[] = [
   { name: "Boric Acid", fill: 0xefefe9, texture: "powder", flame: GREEN, soluble: true, ph: 5 },
   { name: "Ammonium Chloride", fill: 0xe4e4e4, texture: "crystal", flame: null, soluble: true, ph: 5 },
 ];
+
+// The mystery box: unknowns, labeled A to H, for you to identify. Each is
+// one of the Scioly powders (the same object, so it behaves exactly the
+// same in every test); nothing on the box says which. Picked by hand for
+// now: a spread that takes more than one test to tell apart, with a few
+// look-alikes (three sodium salts, two calcium ones).
+function scioly(name: string) {
+  const sample = SCIOLY_SAMPLES.find((s) => s.name === name);
+  if (!sample) throw new Error(`No Scioly powder called ${name}`);
+  return sample;
+}
+
+export const MYSTERY_SAMPLES: Sample[] = [
+  scioly("Sodium Carbonate"),
+  scioly("Calcium Sulfate"),
+  scioly("Lithium Chloride"),
+  scioly("Sucrose"),
+  scioly("Calcium Carbonate"),
+  scioly("Boric Acid"),
+  scioly("Sodium Chloride"),
+  scioly("Sodium Hydrogen Carbonate"),
+];
+
+// What each mystery well is labeled, in box order.
+export const MYSTERY_LABELS = MYSTERY_SAMPLES.map((_, i) => String.fromCharCode(65 + i));

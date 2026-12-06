@@ -157,7 +157,7 @@ him in v1.
 | Bunsen burner | counter, already hooked up | unlit / lit | Hose runs to the gas valve on the wall. No setup step |
 | Gas valve | wall, right of burner | level **off / 1 / 2 / 3**, direction up / down | See "Gas valve" below |
 | Powder box holder | lower shelf | slot 1 / slot 2: empty or holding a box | Either box fits either slot. Fixed in place, can't be picked up |
-| Sample box ×2 | holder, one per slot | closed / open, position | Colorful set and Scioly set. Open the lid to reach the jars. An open box won't slide into the holder, so you have to close the lid first |
+| Sample box ×2 | holder, one per slot | closed / open, position | Mystery set (left, red) and Scioly set (right, blue). Updated 2026-12-06: the left box was the Colors box; it's now the mystery box of unknowns to identify (Chemistry → Mystery set). Clicking either opens its close-up of wells. The Scioly wells are numbered 1–15, the mystery wells lettered A–H in 2 rows of 4. With hints on, hovering a well names the powder, in either box. The target (not built): open the lid to reach the jars. An open box won't slide into the holder, so you have to close the lid first |
 | Sample jar ×n | in its box | in box / out, capped / uncapped, contaminated? | A labeled jar of powder. Leaving it uncapped does nothing |
 | Notebook | an icon in the top-right corner (since 2026-12-02; no longer on the counter) | open / closed | Clicking the icon opens a notebook page over the bench. For now it's a static page listing the Scioly powders. It will become where you take notes on tests |
 | Trash can | under counter, center | — | Takes used splints (not burning ones), pH strips, and trays |
@@ -248,8 +248,8 @@ builds up while you go dig in the drawer.
 > well, in the Scioly-set order below. Clicking a well logs its name to the
 > console. Clicking outside the box, or pressing Esc, closes it. The steps
 > below (pulling the box out onto the work spot, jars with caps) are still
-> the target. Wells may replace jars; that's undecided. The Colors box isn't
-> clickable yet.
+> the target. Wells may replace jars; that's undecided. The mystery box
+> (2026-12-06) opens the same way, with its 8 unknowns lettered A–H.
 > You can open the box while holding something. It stays in hand, drawn at
 > 2× to match the close-up, and isn't set down until the box is closed.
 
@@ -333,16 +333,25 @@ Flame colors are approximate. They come from the metal cation, which is why all
 the sodium salts look alike. That's one reason the Scioly set is fun: half the
 jars look the same in the flame.
 
-### Colorful set
-| Sample | Flame |
+### Mystery set
+Added 2026-12-06, replacing the Colorful set (lithium, sodium, potassium,
+calcium, strontium, barium and copper chlorides), which is dropped. Eight
+unknowns, labeled A–H. Each is one of the Scioly powders and behaves
+exactly like it in every test; nothing on the box says which. Picked by
+hand for now, as a spread that takes more than one test to tell apart:
+
+| Well | Powder |
 | --- | --- |
-| Lithium chloride | crimson red |
-| Sodium chloride | bright yellow-orange, long-lasting |
-| Potassium chloride | pale lilac, faint, short |
-| Calcium chloride | orange-red / brick |
-| Strontium chloride | intense red |
-| Barium chloride | pale apple green |
-| Copper(II) chloride | blue-green |
+| A | Sodium carbonate |
+| B | Calcium sulfate |
+| C | Lithium chloride |
+| D | Sucrose |
+| E | Calcium carbonate |
+| F | Boric acid |
+| G | Sodium chloride |
+| H | Sodium hydrogen carbonate |
+
+Not yet: a way to record or submit answers, or a new set each game.
 
 ### Scioly set
 All 15, confirmed by Maddie.

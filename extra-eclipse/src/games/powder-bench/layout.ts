@@ -26,11 +26,11 @@ export function depthScale(baseY: number) {
   return BACK_SCALE + (1 - BACK_SCALE) * clamped;
 }
 
-// The two powder boxes, sitting in their holder on the lower shelf. Shared by
+// The two powder boxes, mystery and Scioly, sitting in their holder on the lower shelf. Shared by
 // the art (fixtures.ts) and the click areas (BenchScene), so they can't drift
 // apart.
 export type Box = { x: number; y: number; width: number; height: number };
-export const COLORS_BOX: Box = { x: 82, y: 958, width: 212, height: 102 };
+export const MYSTERY_BOX: Box = { x: 82, y: 958, width: 212, height: 102 };
 export const SCIOLY_BOX: Box = { x: 326, y: 958, width: 212, height: 102 };
 
 // The box of wooden splints on the counter, and the open bay under the

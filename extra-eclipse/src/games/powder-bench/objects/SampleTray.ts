@@ -4,7 +4,6 @@ import { drawWell, WELL_RADIUS } from "../art/well";
 import type { Sample } from "../data/samples";
 import { HIGHLIGHT } from "../palette";
 
-const COLUMNS = 5;
 const SPACING = 150;
 const PADDING = 50;
 const TRAY_INSERT = 0xf4f6f7;
@@ -22,12 +21,15 @@ export class SampleTray extends Phaser.GameObjects.Container {
     onPick: (sample: Sample) => void,
     // Called with a sample and the top-middle of its well (in the scene)
     // when the pointer moves onto a well, and with null when it leaves.
-    onHover?: (sample: Sample | null, x: number, y: number) => void,
+    onHover: ((sample: Sample | null, x: number, y: number) => void) | undefined,
+    // What's written by each well. Numbered from 1 if not given.
+    labels: string[] = samples.map((_, i) => String(i + 1)),
+    columns = 5,
   ) {
     super(scene, x, y);
 
-    const rows = Math.ceil(samples.length / COLUMNS);
-    const insertWidth = COLUMNS * SPACING;
+    const rows = Math.ceil(samples.length / columns);
+    const insertWidth = columns * SPACING;
     const insertHeight = rows * SPACING;
     const boxWidth = insertWidth + PADDING * 2;
     const boxHeight = insertHeight + PADDING * 2;
@@ -59,8 +61,8 @@ export class SampleTray extends Phaser.GameObjects.Container {
     this.add([box, lidLabel]);
 
     samples.forEach((sample, i) => {
-      const column = i % COLUMNS;
-      const row = Math.floor(i / COLUMNS);
+      const column = i % columns;
+      const row = Math.floor(i / columns);
       const wellX = -insertWidth / 2 + SPACING * (column + 0.5);
       const wellY = -insertHeight / 2 + SPACING * (row + 0.5);
 
@@ -68,7 +70,7 @@ export class SampleTray extends Phaser.GameObjects.Container {
       const art = scene.add.graphics();
       drawWell(art, sample, i + 1);
       const number = scene.add
-        .text(-WELL_RADIUS - 4, -WELL_RADIUS - 4, String(i + 1), {
+        .text(-WELL_RADIUS - 4, -WELL_RADIUS - 4, labels[i], {
           fontFamily: "DynaPuff, system-ui, sans-serif",
           fontSize: "22px",
           fontStyle: "600",

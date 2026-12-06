@@ -28,7 +28,7 @@ export const STICK = 0xf0d9a6;
 export const FLINT = 0x57534c;
 export const NOTEBOOK = 0x4f8a8b;
 export const BIN = 0x8fa3b8;
-export const BOX_COLORS = 0xe2483d;
+export const BOX_MYSTERY = 0xe2483d;
 export const BOX_SCIOLY = 0x5b7fc0;
 export const BOX_PH = 0x9d7cc4;
 

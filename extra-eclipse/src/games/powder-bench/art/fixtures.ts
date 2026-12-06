@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import {
   BURNER,
-  COLORS_BOX,
+  MYSTERY_BOX,
   HOSE_PATH,
   COUNTER_LIP_BOTTOM,
   PH_BOX,
@@ -15,7 +15,7 @@ import {
 } from "../layout";
 import {
   BIN,
-  BOX_COLORS,
+  BOX_MYSTERY,
   BOX_PH,
   BOX_SCIOLY,
   HIGHLIGHT,
@@ -225,7 +225,7 @@ function drawShelves(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {
   rect(g, WOOD_LIGHT, 60, 936, 500, 124);
   rect(g, WOOD_DARK, 74, 948, 228, 112, 4);
   rect(g, WOOD_DARK, 318, 948, 228, 112, 4);
-  drawPowderBox(scene, g, COLORS_BOX, BOX_COLORS, "COLORS");
+  drawPowderBox(scene, g, MYSTERY_BOX, BOX_MYSTERY, "MYSTERY");
   drawPowderBox(scene, g, SCIOLY_BOX, BOX_SCIOLY, "SCIOLY");
 }
 

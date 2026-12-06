@@ -5,7 +5,12 @@ import cursorUrl from "../assets/cursor.svg?url";
 import { HCL, WATER } from "../data/liquids";
 import { WALL_NOTES, type NoteContent, type WallNote } from "../data/notes";
 import { PANEL_KEY, SHORTCUTS, shortcutsNote } from "../debug/shortcuts";
-import { SCIOLY_SAMPLES, type Sample } from "../data/samples";
+import {
+  MYSTERY_LABELS,
+  MYSTERY_SAMPLES,
+  SCIOLY_SAMPLES,
+  type Sample,
+} from "../data/samples";
 import {
   COUNTER_LIP_BOTTOM,
   BURNER,
@@ -19,6 +24,7 @@ import {
   GAME_HEIGHT,
   GAME_WIDTH,
   SCIOLY_BOX,
+  MYSTERY_BOX,
   SPLINT_BOX,
   SPOTS,
   TRASH_BAY,
@@ -64,7 +70,7 @@ import { StickyNote } from "../objects/StickyNote";
 import { Tooltip } from "../objects/Tooltip";
 import { Striker } from "../objects/Striker";
 import { WellPlate } from "../objects/WellPlate";
-import { BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
+import { BOX_MYSTERY, BOX_SCIOLY, HIGHLIGHT, INK } from "../palette";
 
 // Draw order. Objects resting on the bench use their base y as their depth,
 // so whatever sits nearer the front draws over whatever sits behind it.
@@ -343,18 +349,25 @@ export class BenchScene extends Phaser.Scene {
         },
       );
 
-    // The box is part of the static bench drawing, so an invisible Zone over
-    // it is what catches the click. The Colors box gets the same treatment
-    // once its samples exist.
+    // The boxes are part of the static bench drawing, so an invisible Zone
+    // over each is what catches the click. A box opens whether or not
+    // you're holding something. What you hold stays in hand, drawn at the
+    // close-up's scale.
     this.add
       .zone(SCIOLY_BOX.x, SCIOLY_BOX.y, SCIOLY_BOX.width, SCIOLY_BOX.height)
       .setOrigin(0, 0)
       .setInteractive()
-      .on("pointerdown", () => {
-        // Opens whether or not you're holding something. What you hold stays
-        // in hand, drawn at the close-up's scale.
-        this.openSciolyBox();
-      });
+      .on("pointerdown", () =>
+        this.openSampleBox(SCIOLY_SAMPLES, "SCIOLY", BOX_SCIOLY),
+      );
+    // The mystery box: unknowns labeled A to H instead of numbered.
+    this.add
+      .zone(MYSTERY_BOX.x, MYSTERY_BOX.y, MYSTERY_BOX.width, MYSTERY_BOX.height)
+      .setOrigin(0, 0)
+      .setInteractive()
+      .on("pointerdown", () =>
+        this.openSampleBox(MYSTERY_SAMPLES, "MYSTERY", BOX_MYSTERY, MYSTERY_LABELS, 4),
+      );
 
     this.input.keyboard?.on("keydown-ESC", () => this.closeBox());
 
@@ -631,7 +644,15 @@ export class BenchScene extends Phaser.Scene {
     this.carry(this.input.activePointer);
   }
 
-  private openSciolyBox() {
+  // Open a box of powders into its close-up. `labels` and `columns` are
+  // passed on to the tray: the mystery box letters its wells, in 2 rows of 4.
+  private openSampleBox(
+    samples: Sample[],
+    name: string,
+    color: number,
+    labels?: string[],
+    columns?: number,
+  ) {
     if (this.openBox.length) return;
     const backdrop = this.addBackdrop();
 
@@ -639,15 +660,18 @@ export class BenchScene extends Phaser.Scene {
       this,
       GAME_WIDTH / 2,
       GAME_HEIGHT / 2 + 40,
-      SCIOLY_SAMPLES,
-      "SCIOLY",
-      BOX_SCIOLY,
+      samples,
+      name,
+      color,
       (sample) => this.pickFromWell(sample),
-      // With hints on, hovering a powder names it.
+      // With hints on, hovering a powder names it, even in the mystery box:
+      // that's what hints are for.
       (sample, x, y) => {
         if (sample && this.shortcutsOn) this.tooltip.show(sample.name, x, y);
         else this.tooltip.hide();
       },
+      labels,
+      columns,
     ).setDepth(TRAY_DEPTH + 1);
 
     this.openBox = [backdrop, tray];
