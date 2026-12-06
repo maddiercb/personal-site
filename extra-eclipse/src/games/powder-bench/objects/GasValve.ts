@@ -9,10 +9,11 @@ const PIVOT_X = GAS_VALVE.x;
 const PIVOT_Y = GAS_VALVE.y;
 const HANDLE_LENGTH = 71;
 
-// Handle angle per level, in degrees clockwise from pointing right. Off is
-// across the pipe (closed). Each notch swings it further toward pointing down
-// along the pipe, the way real quarter-turn gas valves read as open.
-const HANDLE_ANGLE = [0, 30, 60, 90];
+// Handle angle per level, in degrees clockwise from pointing right (so
+// negative is up). Off is across the pipe (closed). Each notch swings it a
+// further 30° up, to pointing straight up, in line with the pipe, the way
+// real quarter-turn gas valves read as open.
+const HANDLE_ANGLE = [0, -30, -60, -90];
 
 // Gas coming out of the unlit burner: wavy lines rising from the top of the
 // barrel, like a cartoon smell. Gas is invisible, so this is the cartoon of
@@ -50,7 +51,7 @@ export class GasValve {
     // Covers the wall plate and every position the handle swings through.
     this.handle
       .setInteractive(
-        new Phaser.Geom.Rectangle(PIVOT_X - 46, PIVOT_Y - 44, 130, 126),
+        new Phaser.Geom.Rectangle(PIVOT_X - 46, PIVOT_Y - 92, 130, 136),
         Phaser.Geom.Rectangle.Contains,
       )
       .on(

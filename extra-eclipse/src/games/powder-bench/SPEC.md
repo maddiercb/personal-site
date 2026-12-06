@@ -82,7 +82,7 @@ trapezoid for the looking-down camera, which moves the counter spots.
 | Work spot (open box goes here) | 860–1160 | 420–560 | drop target |
 | Beaker spot | 900–1100 | 580–720 | drop target |
 | Bunsen burner | 1150–1350 | 220–570 | yes (moved left and up 2026-12-06) |
-| Gas valve (on wall) | 1400–1540 | 236–400 | yes (moved with the burner 2026-12-06) |
+| Gas valve (on wall) | 1400–1540 | 188–400 | yes (moved with the burner 2026-12-06) |
 | Sink + faucet | 1560–1880 | 240–640 | yes |
 | Shelves (two, stacked) | 0–620 | 750–1080 | yes |
 | Powder box holder (lower shelf) | 60–560 | 920–1060 | yes |
@@ -218,6 +218,9 @@ and then set a good flame (→ 2), shutting it off takes four clicks, and the
 first one passes through a roaring 3. The valve art should show its direction
 (an arrow or the angle of the handle), and the hover label says it too: "Gas
 valve — 2, turning up."
+
+The handle points right (across the pipe) at off and swings 30° up per
+notch, to straight up at 3 (2026-12-06; it used to swing down).
 
 | Level | Flame | Sample colors |
 | --- | --- | --- |
