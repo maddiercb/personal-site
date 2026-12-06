@@ -79,9 +79,9 @@ trapezoid for the looking-down camera, which moves the counter spots.
 | Splint box | 330–620 | 330–520 | yes |
 | Free counter space | 150–600 | 560–720 | surface you set things on |
 | Notebook icon (top right, over the cabinets) | 1790–1880 | 14–100 | yes: opens the notebook |
-| Work spot (open box goes here) | 860–1160 | 420–560 | drop target |
-| Beaker spot | 900–1100 | 580–720 | drop target |
-| Bunsen burner | 1150–1350 | 220–570 | yes (moved left and up 2026-12-06) |
+| Work spot (open box goes here) | 1150–1450 | 520–660 | drop target (moved right of the burner 2026-12-06) |
+| Beaker spot | 1000–1200 | 580–720 | drop target (moved right 2026-12-06, clear of the burner) |
+| Bunsen burner | 900–1100 | 220–570 | yes (moved 2026-12-06: up a little, and left to just right of the HCl bottle, a bit further from it than the bottle is from the pH strips; the hose runs back along the counter to the valve) |
 | Gas valve (on wall) | 1400–1540 | 188–400 | yes (moved with the burner 2026-12-06) |
 | Sink + faucet | 1560–1880 | 240–640 | yes |
 | Shelves (two, stacked) | 0–620 | 750–1080 | yes |

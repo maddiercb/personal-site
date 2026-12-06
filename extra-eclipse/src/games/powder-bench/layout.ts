@@ -62,7 +62,9 @@ export const GAS_VALVE = { x: 1451, y: 280 };
 
 // The Bunsen burner: where its base sits, and the height of its barrel
 // before depth scaling. Shared by the art and the gas wisps above it.
-export const BURNER = { x: 1250, baseY: 545, barrelHeight: 236 };
+// On the counter just right of the HCl bottle, a little further from it
+// than the bottle is from the pH strips.
+export const BURNER = { x: 1000, baseY: 545, barrelHeight: 236 };
 
 // Where the hose joins the burner: the end of the short inlet tube on the
 // right of the barrel.
@@ -108,8 +110,11 @@ export const SPOTS: Spot[] = [
   // In front of the box of scoops.
   { name: "drawer-right", x: 1810, y: 884 },
   { name: "free-counter", x: 375, y: 690 },
-  { name: "work-spot", x: 1010, y: 540 },
-  { name: "beaker-spot", x: 1000, y: 700 },
+  // Right of the burner, in front of the hose, and the beaker spot in
+  // front of the burner's right side (both moved 2026-12-06, when the
+  // burner moved next to the HCl and took the work spot's old place).
+  { name: "work-spot", x: 1300, y: 640 },
+  { name: "beaker-spot", x: 1100, y: 700 },
   // Right under the spout, so a beaker set in the sink catches the stream.
   { name: "sink", x: 1715, y: 560 },
 ];
