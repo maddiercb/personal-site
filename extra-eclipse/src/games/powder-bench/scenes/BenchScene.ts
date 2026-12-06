@@ -781,6 +781,16 @@ export class BenchScene extends Phaser.Scene {
           if (closeUp.onPlate(bowl.x, bowl.y)) return;
         }
 
+        if (held instanceof Pipette) {
+          const tip = held.tipPosition();
+          const cell = closeUp.cellAt(tip.x, tip.y);
+          if (cell >= 0) {
+            this.dropFromPipette(held, plate, closeUp, cell);
+            return;
+          }
+          if (closeUp.onPlate(tip.x, tip.y)) return;
+        }
+
         // Above the plate, where only the back row's strips reach: a click
         // that misses them is a click on the dimmed bench, which closes it.
         if (!closeUp.onPlate(worldX, worldY)) {
@@ -808,25 +818,8 @@ export class BenchScene extends Phaser.Scene {
           return;
         }
         // In hand, with its end off the plate but the pointer on it.
-        if (held instanceof Splint || held instanceof Scoop) return;
+        if (held instanceof Splint || held instanceof Scoop || held instanceof Pipette) return;
 
-        if (held instanceof Pipette) {
-          const tip = held.tipPosition();
-          const cell = closeUp.cellAt(tip.x, tip.y);
-          if (cell < 0) return;
-          if (!held.model.contents) {
-            console.log("Pipette is empty");
-            return;
-          }
-          // A drop into an empty well starts it; a drop into one that
-          // already has something just adds a little more.
-          const fizz = plate.model.addLiquid(cell, held.model.contents);
-          closeUp.refresh();
-          plate.refresh();
-          console.log(`Drop of ${held.model.contents.name} in well ${cell + 1}`);
-          this.startFizz(plate, cell, fizz);
-          return;
-        }
 
         if (!held) {
           const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
@@ -868,6 +861,20 @@ export class BenchScene extends Phaser.Scene {
     console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.liquid!.name})`);
   }
 
+  // A drop into an empty well starts it; a drop into one that already has
+  // something just adds a little more.
+  private dropFromPipette(pipette: Pipette, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
+    if (!pipette.model.contents) {
+      console.log("Pipette is empty");
+      return;
+    }
+    const fizz = plate.model.addLiquid(cell, pipette.model.contents);
+    closeUp.refresh();
+    plate.refresh();
+    console.log(`Drop of ${pipette.model.contents.name} in well ${cell + 1}`);
+    this.startFizz(plate, cell, fizz);
+  }
+
   private scoopInto(scoop: Scoop, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
     const dirty = scoop.model.carriesResidue();
     const powder = scoop.model.dump();
@@ -883,11 +890,13 @@ export class BenchScene extends Phaser.Scene {
     this.startFizz(plate, cell, fizz);
   }
 
-  // Where a splint or scoop in hand touches things in a close-up: the end
-  // of the splint, the scoop's bowl. Null for anything else.
+  // Where a splint, scoop or pipette in hand touches things in a close-up:
+  // the end of the splint, the scoop's bowl, the pipette's tip. Null for
+  // anything else.
   private contactPoint() {
     if (this.held instanceof Splint) return this.held.endPosition();
     if (this.held instanceof Scoop) return this.held.bowlPosition();
+    if (this.held instanceof Pipette) return this.held.tipPosition();
     return null;
   }
 
@@ -1229,14 +1238,15 @@ export class BenchScene extends Phaser.Scene {
     this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 16 16, auto` : "none");
   }
 
-  // Hidden while the dropper is in hand, and while a splint or scoop is in
-  // hand in a close-up, where what counts is the end touching the well, not
-  // the pointer. Back while a splint stands in a well, since it no longer
+  // Hidden while the dropper is in hand, and while a splint, scoop or
+  // pipette is in hand in a close-up, where what counts is the end touching
+  // the well, not the pointer. Back while a splint stands in a well, since it no longer
   // follows the pointer.
   private updateCursor() {
     const held = this.held;
     const zoomed = this.openKind === "box" || this.openKind === "plate";
-    const stick = (held instanceof Splint && !this.stir) || held instanceof Scoop;
+    const stick =
+      (held instanceof Splint && !this.stir) || held instanceof Scoop || held instanceof Pipette;
     this.showCursor(!(held instanceof Dropper || (zoomed && stick)));
   }
 
@@ -1267,7 +1277,7 @@ export class BenchScene extends Phaser.Scene {
 
     const zoomed = this.openKind === "box" || this.openKind === "plate";
     const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
-    if (this.held instanceof Splint || this.held instanceof Scoop) {
+    if (this.held instanceof Splint || this.held instanceof Scoop || this.held instanceof Pipette) {
       // Tilted, held like a pencil, so it's clear which end does the work.
       this.held.setScale(scale).holdAt(pointer.worldX, pointer.worldY);
       if (this.openKind === "box") this.hintTouched();

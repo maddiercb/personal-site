@@ -2,18 +2,20 @@ import Phaser from "phaser";
 import { ellipse, poly } from "../art/ink";
 import { PipetteModel } from "../model/PipetteModel";
 import { GLASS } from "../palette";
+import { HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 const LENGTH = 180;
 const BULB_WIDTH = 44;
 const BULB_HEIGHT = 26;
 const MID_Y = -BULB_HEIGHT / 2;
 const LEFT = -LENGTH / 2;
+// Where it's held, from the tip: partway up the stem.
+const GRIP = 80;
 
 // A plastic transfer pipette, lying flat: a squeeze bulb on the right and a
 // long thin stem tapering to the tip on the left. (0, 0) is the middle of its
 // base, like every object.
 export class Pipette extends Phaser.GameObjects.Container {
-  readonly holdOffset = BULB_HEIGHT / 2;
   restingOn: string | null = null;
   readonly model = new PipetteModel();
 
@@ -60,12 +62,15 @@ export class Pipette extends Phaser.GameObjects.Container {
     }
   }
 
-  // The very end of the tip in the scene, after position and scale: where
-  // a drop comes out.
+  // Carried: tilted, held at its grip, with the grip at (x, y).
+  holdAt(x: number, y: number) {
+    this.setAngle(HELD_ANGLE);
+    placePointAt(this, LEFT + GRIP, MID_Y, x, y);
+  }
+
+  // The very end of the tip in the scene, after position, scale and tilt:
+  // where a drop comes out, and what touches a well in a close-up.
   tipPosition() {
-    return {
-      x: this.x + LEFT * this.scaleX,
-      y: this.y + MID_Y * this.scaleY,
-    };
+    return localToScene(this, LEFT, MID_Y);
   }
 }
