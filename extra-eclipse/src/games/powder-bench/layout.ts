@@ -89,7 +89,7 @@ export function burnerTop() {
 
 // The dish towel hanging on the wall behind the sink, left of the sticky
 // notes: where its hook is.
-export const RAG = { x: 1540, hookY: 186 };
+export const RAG = { x: 1484, hookY: 186 };
 export const RAG_WIDTH = 112;
 export const RAG_LENGTH = 156;
 
