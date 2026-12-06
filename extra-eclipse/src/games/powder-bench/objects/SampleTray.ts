@@ -11,6 +11,11 @@ const TRAY_INSERT = 0xf4f6f7;
 // An open sample box, seen from above: its lid tipped back, and a plastic
 // insert of round wells, one powder per well. Centered on its (x, y).
 export class SampleTray extends Phaser.GameObjects.Container {
+  // Each well's middle, relative to the tray's (x, y).
+  private readonly wells: { sample: Sample; x: number; y: number }[] = [];
+  // The box and its open lid, relative to the tray's (x, y).
+  private readonly bounds: Phaser.Geom.Rectangle;
+
   constructor(
     scene: Phaser.Scene,
     x: number,
@@ -36,6 +41,7 @@ export class SampleTray extends Phaser.GameObjects.Container {
     const left = -boxWidth / 2;
     const top = -boxHeight / 2;
 
+    this.bounds = new Phaser.Geom.Rectangle(left, top - 90, boxWidth, boxHeight + 90);
     const box = scene.add.graphics();
 
     // The lid, opened back and away from you, so it shows as a strip above
@@ -85,7 +91,21 @@ export class SampleTray extends Phaser.GameObjects.Container {
         new Phaser.Geom.Circle(0, 0, WELL_RADIUS),
         Phaser.Geom.Circle.Contains,
       );
-      well.on("pointerdown", () => onPick(sample));
+      this.wells.push({ sample, x: wellX, y: wellY });
+      // Stopped here so that if onPick closes the box, the same click
+      // doesn't go on to the scene and set down what's in hand.
+      well.on(
+        "pointerdown",
+        (
+          _pointer: Phaser.Input.Pointer,
+          _localX: number,
+          _localY: number,
+          event: Phaser.Types.Input.EventData,
+        ) => {
+          event.stopPropagation();
+          onPick(sample);
+        },
+      );
       if (onHover) {
         well.on("pointerover", () =>
           onHover(sample, this.x + wellX, this.y + wellY - WELL_RADIUS),
@@ -97,5 +117,25 @@ export class SampleTray extends Phaser.GameObjects.Container {
     });
 
     scene.add.existing(this);
+  }
+
+  // The powder whose well (x, y) in the scene is in, or null.
+  sampleAt(x: number, y: number) {
+    const well = this.wells.find(
+      (w) => Phaser.Math.Distance.Between(x, y, this.x + w.x, this.y + w.y) <= WELL_RADIUS,
+    );
+    return well?.sample ?? null;
+  }
+
+  // Whether (x, y) in the scene is on the box or its lid.
+  onTray(x: number, y: number) {
+    return this.bounds.contains(x - this.x, y - this.y);
+  }
+
+  // The top-middle of a powder's well in the scene, where its hover label
+  // goes.
+  wellTop(sample: Sample) {
+    const well = this.wells.find((w) => w.sample === sample)!;
+    return { x: this.x + well.x, y: this.y + well.y - WELL_RADIUS };
   }
 }

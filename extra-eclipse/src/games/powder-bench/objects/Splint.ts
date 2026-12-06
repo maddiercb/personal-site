@@ -3,6 +3,7 @@ import { drawCoating } from "../art/coating";
 import { mix, rect } from "../art/ink";
 import { SplintModel } from "../model/SplintModel";
 import { INK, STICK, WATER, WOOD } from "../palette";
+import { HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 export const SPLINT_LENGTH = 190;
 export const SPLINT_THICKNESS = 12;
@@ -14,13 +15,13 @@ const RESIDUE = 0xe9e6dc;
 // The end that gets dipped: the left end, this many pixels long.
 const TIP_LENGTH = 46;
 
+// Where it's held, from the tip end: just past the dipped part, like a
+// pencil held near its point.
+const GRIP = 70;
+
 // One wooden splint, lying flat. Like every object, (0, 0) is the middle of
 // its base, here the middle of its bottom edge.
 export class Splint extends Phaser.GameObjects.Container {
-  // How far below the pointer the base sits while carried. A splint is
-  // thin, so it's held right at the pointer.
-  readonly holdOffset = SPLINT_THICKNESS / 2;
-
   // The spot it's resting on, or null while carried.
   restingOn: string | null = null;
 
@@ -96,22 +97,27 @@ export class Splint extends Phaser.GameObjects.Container {
     this.refresh();
   }
 
+  // Carried: tilted, held at its grip, with the grip at (x, y).
+  holdAt(x: number, y: number) {
+    this.setAngle(HELD_ANGLE);
+    placePointAt(this, -SPLINT_LENGTH / 2 + GRIP, -SPLINT_THICKNESS / 2, x, y);
+  }
+
   // Move the splint so the very end of its tip lands on (x, y), keeping its
   // current tilt and scale. Used to stand it upright in a well.
   placeTipAt(x: number, y: number) {
-    const end = new Phaser.Math.Vector2(
-      (-SPLINT_LENGTH / 2) * this.scaleX,
-      (-SPLINT_THICKNESS / 2) * this.scaleY,
-    ).rotate(this.rotation);
-    this.setPosition(x - end.x, y - end.y);
+    placePointAt(this, -SPLINT_LENGTH / 2, -SPLINT_THICKNESS / 2, x, y);
   }
 
-  // The middle of the dipped tip in the scene, after position and scale:
-  // the part that has to touch the flame.
+  // The very end of the tip in the scene: what touches a well in a
+  // close-up.
+  endPosition() {
+    return localToScene(this, -SPLINT_LENGTH / 2, -SPLINT_THICKNESS / 2);
+  }
+
+  // The middle of the dipped tip in the scene, after position, scale and
+  // tilt: the part that has to touch the flame.
   tipPosition() {
-    return {
-      x: this.x + (-SPLINT_LENGTH / 2 + TIP_LENGTH / 2) * this.scaleX,
-      y: this.y - (SPLINT_THICKNESS / 2) * this.scaleY,
-    };
+    return localToScene(this, -SPLINT_LENGTH / 2 + TIP_LENGTH / 2, -SPLINT_THICKNESS / 2);
   }
 }

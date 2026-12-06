@@ -197,6 +197,9 @@ export class BenchScene extends Phaser.Scene {
   // Your notes, kept while the notebook is closed. Restarting clears them.
   private notebookModel!: NotebookModel;
 
+  // Whether the custom cursor is showing, so it's only set when it changes.
+  private cursorShown!: boolean | null;
+
   // The open sample box and the dimmed bench behind it, while one is open.
   private openBox!: Phaser.GameObjects.GameObject[];
   // Which close-up is open, if any. The box and plate are zoomed-in views of
@@ -247,6 +250,7 @@ export class BenchScene extends Phaser.Scene {
     this.held = null;
     this.fizzes = [];
     this.fizzesShown = false;
+    this.cursorShown = null;
     this.notebookModel = new NotebookModel(MYSTERY_LABELS);
   }
 
@@ -328,7 +332,6 @@ export class BenchScene extends Phaser.Scene {
         this.hclBottle.model.dropperIn = false;
         this.hclBottle.refresh();
         this.pickUp(new Dropper(this, pointer.worldX, pointer.worldY), pointer);
-        this.showCursor(false);
         console.log("Dropper out: full of HCl");
         event.stopPropagation();
       },
@@ -540,6 +543,7 @@ export class BenchScene extends Phaser.Scene {
     // Before stirring, which may redraw the close-up mid-mix on top of this.
     this.developStrips(delta);
     this.updateFizzes(delta);
+    this.updateCursor();
 
     if (this.stir?.stirring && this.held instanceof Splint) {
       this.stir.phase += (delta / 1000) * STIR_TURNS_PER_SECOND * Math.PI * 2;
@@ -587,6 +591,12 @@ export class BenchScene extends Phaser.Scene {
           _localY: number,
           event: Phaser.Types.Input.EventData,
         ) => {
+          // The pointer can be off the tray while a splint's end or scoop's
+          // bowl is over a well.
+          if (this.openKind === "box" && this.touchTray()) {
+            event.stopPropagation();
+            return;
+          }
           this.closeBox();
           // The close-up is gone by now, so without this the same click
           // would reach the scene and set down whatever's in hand.
@@ -669,10 +679,19 @@ export class BenchScene extends Phaser.Scene {
       samples,
       name,
       color,
-      (sample) => this.pickFromWell(sample),
+      (sample) => {
+        // A splint or scoop goes by where it touches, not the pointer.
+        if (this.contactPoint()) {
+          if (!this.touchTray()) this.closeBox();
+        } else {
+          this.pickFromWell(sample);
+        }
+      },
       // With hints on, hovering a powder names it, even in the mystery box:
-      // that's what hints are for.
+      // that's what hints are for. A splint or scoop names the powder it's
+      // touching instead (carry()).
       (sample, x, y) => {
+        if (this.contactPoint()) return;
         if (sample && this.shortcutsOn) this.tooltip.show(sample.name, x, y);
         else this.tooltip.hide();
       },
@@ -733,6 +752,35 @@ export class BenchScene extends Phaser.Scene {
           if (closeUp.onPlate(tip.x, tip.y)) return;
         }
 
+        // A splint or scoop in hand goes by the end that touches the well
+        // (the cursor is hidden; see updateCursor). Like the dropper, this
+        // comes first: the pointer is up and to the right of that end, so
+        // it can be off the plate while the end is over a well.
+        if (held instanceof Splint && !this.stir) {
+          const end = held.endPosition();
+          const cell = closeUp.cellAt(end.x, end.y);
+          // Only a well with liquid in it: there's nothing to stir in a dry
+          // one.
+          if (cell >= 0 && plate.model.cells[cell]?.liquid) {
+            this.standInWell(held, plate, closeUp, cell);
+            return;
+          }
+          if (closeUp.onPlate(end.x, end.y)) return;
+        }
+
+        // A loaded scoop tips its powder into the well under its bowl. A
+        // scoop with traces of a different powder on it cross-contaminates
+        // the well.
+        if (held instanceof Scoop) {
+          const bowl = held.bowlPosition();
+          const cell = closeUp.cellAt(bowl.x, bowl.y);
+          if (cell >= 0) {
+            this.scoopInto(held, plate, closeUp, cell);
+            return;
+          }
+          if (closeUp.onPlate(bowl.x, bowl.y)) return;
+        }
+
         // Above the plate, where only the back row's strips reach: a click
         // that misses them is a click on the dimmed bench, which closes it.
         if (!closeUp.onPlate(worldX, worldY)) {
@@ -747,57 +795,20 @@ export class BenchScene extends Phaser.Scene {
           return;
         }
 
-        if (held instanceof Splint) {
-          const cell = closeUp.cellAt(pointer.worldX, pointer.worldY);
-          // Only a well with liquid in it: there's nothing to stir in a dry
-          // one.
+        // A splint standing in a well stays put, and the cursor is back, so
+        // this goes by the pointer: clicking another well with liquid moves
+        // it there, and anywhere else on the plate lifts it back out.
+        if (held instanceof Splint && this.stir) {
+          const cell = closeUp.cellAt(worldX, worldY);
           if (cell >= 0 && plate.model.cells[cell]?.liquid) {
-            const at = closeUp.cellPosition(cell);
-            // Moving to another well abandons any half-done stir.
-            if (this.stir) {
-              closeUp.refresh();
-              held.setWashProgress(0);
-            }
-            this.stir = {
-              well: cell,
-              x: at.x,
-              y: at.y,
-              stirring: true,
-              phase: 0,
-              stirred: 0,
-              plate,
-              closeUp,
-            };
-            this.poseInWell(held);
-            console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.liquid!.name})`);
-          } else if (this.stir) {
-            // Clicking anywhere else on the plate lifts it back out.
+            this.standInWell(held, plate, closeUp, cell);
+          } else {
             this.liftFromWell();
           }
           return;
         }
-
-        // A loaded scoop tips its powder into the well under its bowl. A
-        // scoop with traces of a different powder on it cross-contaminates
-        // the well.
-        if (held instanceof Scoop) {
-          const bowl = held.bowlPosition();
-          const cell = closeUp.cellAt(bowl.x, bowl.y);
-          if (cell < 0) return;
-          const dirty = held.model.carriesResidue();
-          const powder = held.model.dump();
-          if (!powder) {
-            console.log("Scoop is empty");
-            return;
-          }
-          const fizz = plate.model.dump(cell, powder, dirty);
-          held.refresh();
-          closeUp.refresh();
-          plate.refresh();
-          console.log(`Scooped into well ${cell + 1}: ${describeWell(plate.model.cells[cell])}`);
-          this.startFizz(plate, cell, fizz);
-          return;
-        }
+        // In hand, with its end off the plate but the pointer on it.
+        if (held instanceof Splint || held instanceof Scoop) return;
 
         if (held instanceof Pipette) {
           const tip = held.tipPosition();
@@ -832,6 +843,64 @@ export class BenchScene extends Phaser.Scene {
     this.openBox = [backdrop, closeUp];
     this.openKind = "plate";
     this.carry(this.input.activePointer);
+  }
+
+  // Stand the splint in hand upright in a well of the plate close-up, and
+  // start stirring.
+  private standInWell(splint: Splint, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
+    const at = closeUp.cellPosition(cell);
+    // Moving to another well abandons any half-done stir.
+    if (this.stir) {
+      closeUp.refresh();
+      splint.setWashProgress(0);
+    }
+    this.stir = {
+      well: cell,
+      x: at.x,
+      y: at.y,
+      stirring: true,
+      phase: 0,
+      stirred: 0,
+      plate,
+      closeUp,
+    };
+    this.poseInWell(splint);
+    console.log(`Splint in well ${cell + 1} (${plate.model.cells[cell]!.liquid!.name})`);
+  }
+
+  private scoopInto(scoop: Scoop, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
+    const dirty = scoop.model.carriesResidue();
+    const powder = scoop.model.dump();
+    if (!powder) {
+      console.log("Scoop is empty");
+      return;
+    }
+    const fizz = plate.model.dump(cell, powder, dirty);
+    scoop.refresh();
+    closeUp.refresh();
+    plate.refresh();
+    console.log(`Scooped into well ${cell + 1}: ${describeWell(plate.model.cells[cell])}`);
+    this.startFizz(plate, cell, fizz);
+  }
+
+  // Where a splint or scoop in hand touches things in a close-up: the end
+  // of the splint, the scoop's bowl. Null for anything else.
+  private contactPoint() {
+    if (this.held instanceof Splint) return this.held.endPosition();
+    if (this.held instanceof Scoop) return this.held.bowlPosition();
+    return null;
+  }
+
+  // A click in the open sample box with a splint or scoop in hand, going by
+  // where it touches (contactPoint), not the pointer. Returns false if that
+  // isn't on the tray, so the click should close the box.
+  private touchTray(): boolean {
+    const at = this.contactPoint();
+    const tray = this.openBox.find((thing) => thing instanceof SampleTray);
+    if (!at || !tray) return false;
+    const sample = tray.sampleAt(at.x, at.y);
+    if (sample) this.pickFromWell(sample);
+    return sample !== null || tray.onTray(at.x, at.y);
   }
 
   // Clicking a well: with a splint in hand, dip it; otherwise just say what
@@ -1145,7 +1214,6 @@ export class BenchScene extends Phaser.Scene {
     this.held = null;
     this.hclBottle.model.dropperIn = true;
     this.hclBottle.refresh();
-    this.showCursor(true);
     console.log("Dropper back in the HCl bottle");
   }
 
@@ -1154,9 +1222,22 @@ export class BenchScene extends Phaser.Scene {
   // hand the cursor would hide it, so it's switched off and the dropper
   // itself is the pointer.
   private showCursor(shown: boolean) {
+    if (shown === this.cursorShown) return;
+    this.cursorShown = shown;
     // Vite inlines small files as data: URLs that contain quotes, which make
     // an unquoted url() invalid CSS, and the browser silently ignores it.
     this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 16 16, auto` : "none");
+  }
+
+  // Hidden while the dropper is in hand, and while a splint or scoop is in
+  // hand in a close-up, where what counts is the end touching the well, not
+  // the pointer. Back while a splint stands in a well, since it no longer
+  // follows the pointer.
+  private updateCursor() {
+    const held = this.held;
+    const zoomed = this.openKind === "box" || this.openKind === "plate";
+    const stick = (held instanceof Splint && !this.stir) || held instanceof Scoop;
+    this.showCursor(!(held instanceof Dropper || (zoomed && stick)));
   }
 
   private liftFromWell() {
@@ -1186,12 +1267,18 @@ export class BenchScene extends Phaser.Scene {
 
     const zoomed = this.openKind === "box" || this.openKind === "plate";
     const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
-    this.held
-      .setScale(scale)
-      .setPosition(
-        pointer.worldX,
-        pointer.worldY + this.held.holdOffset * scale,
-      );
+    if (this.held instanceof Splint || this.held instanceof Scoop) {
+      // Tilted, held like a pencil, so it's clear which end does the work.
+      this.held.setScale(scale).holdAt(pointer.worldX, pointer.worldY);
+      if (this.openKind === "box") this.hintTouched();
+    } else {
+      this.held
+        .setScale(scale)
+        .setPosition(
+          pointer.worldX,
+          pointer.worldY + this.held.holdOffset * scale,
+        );
+    }
 
     if (
       this.openKind ||
@@ -1202,6 +1289,20 @@ export class BenchScene extends Phaser.Scene {
     } else {
       this.highlight(nearestSpot(pointer.worldX, pointer.worldY, this.availableSpots()));
     }
+  }
+
+  // With hints on, name the powder a splint or scoop is touching in the
+  // open box.
+  private hintTouched() {
+    const at = this.contactPoint();
+    const tray = this.openBox.find((thing) => thing instanceof SampleTray);
+    const sample = at && tray ? tray.sampleAt(at.x, at.y) : null;
+    if (!sample || !this.shortcutsOn || !tray) {
+      this.tooltip.hide();
+      return;
+    }
+    const well = tray.wellTop(sample);
+    this.tooltip.show(sample.name, well.x, well.y);
   }
 
   private setDown(pointer: Phaser.Input.Pointer) {
@@ -1375,6 +1476,7 @@ export class BenchScene extends Phaser.Scene {
     if (thing.input) thing.input.enabled = true;
     thing
       .setPosition(spot.x, spot.y)
+      .setAngle(0)
       .setScale(depthScale(spot.y))
       .setDepth(spot.y);
   }

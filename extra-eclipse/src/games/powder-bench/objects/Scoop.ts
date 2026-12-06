@@ -1,13 +1,15 @@
 import Phaser from "phaser";
 import { BOWL_X, drawScoop, SCOOP_BOWL_HEIGHT, SCOOP_LENGTH } from "../art/scoop";
 import { ScoopModel } from "../model/ScoopModel";
+import { HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 const LEFT = -SCOOP_LENGTH / 2;
+// Where it's held, from the bowl end: on the handle, just past the bowl.
+const GRIP = 75;
 
 // A small steel lab scoop, lying flat (art/scoop.ts). (0, 0) is the middle
 // of its base, like every object.
 export class Scoop extends Phaser.GameObjects.Container {
-  readonly holdOffset = SCOOP_BOWL_HEIGHT / 2;
   restingOn: string | null = null;
   readonly model = new ScoopModel();
 
@@ -35,12 +37,16 @@ export class Scoop extends Phaser.GameObjects.Container {
     drawScoop(this.art, 0, 0, this.model.contents, this.model.residue);
   }
 
-  // The middle of the bowl in the scene, after position and scale: where
-  // the powder tips out.
+  // Carried: tilted, held at its grip, with the grip at (x, y).
+  holdAt(x: number, y: number) {
+    this.setAngle(HELD_ANGLE);
+    placePointAt(this, LEFT + GRIP, -SCOOP_BOWL_HEIGHT / 2, x, y);
+  }
+
+  // The middle of the bowl in the scene, after position, scale and tilt:
+  // where powder goes in and tips out, and what touches a well in a
+  // close-up.
   bowlPosition() {
-    return {
-      x: this.x + (LEFT + BOWL_X) * this.scaleX,
-      y: this.y - (SCOOP_BOWL_HEIGHT / 2) * this.scaleY,
-    };
+    return localToScene(this, LEFT + BOWL_X, -SCOOP_BOWL_HEIGHT / 2);
   }
 }
