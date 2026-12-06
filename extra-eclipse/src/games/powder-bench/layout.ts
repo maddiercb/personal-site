@@ -55,18 +55,27 @@ export function inside(box: Box, x: number, y: number) {
   );
 }
 
+// The gas valve on the wall: the pivot its handle turns on. Its wall plate
+// is centered there, and a stub runs down from the plate to the counter's
+// back edge, where the hose starts.
+export const GAS_VALVE = { x: 1451, y: 280 };
+
+// The Bunsen burner: where its base sits, and the height of its barrel
+// before depth scaling. Shared by the art and the gas wisps above it.
+export const BURNER = { x: 1250, baseY: 545, barrelHeight: 236 };
+
+// Where the hose joins the burner: the end of the short inlet tube on the
+// right of the barrel.
+export const BURNER_INLET = { x: BURNER.x + 38, y: BURNER.baseY - 34 };
+
 // The gas hose: from the wall valve's stub, curving across the counter to the
 // burner's inlet. [start, control point, end] of a quadratic curve, shared by
 // the hose art and the gas-flow animation.
 export const HOSE_PATH: [[number, number], [number, number], [number, number]] = [
-  [1501, 398],
-  [1470, 560],
-  [1338, 556],
+  [GAS_VALVE.x, COUNTER_BACK_Y - 2],
+  [GAS_VALVE.x - 31, BURNER_INLET.y + 4],
+  [BURNER_INLET.x, BURNER_INLET.y],
 ];
-
-// The Bunsen burner: where its base sits, and the height of its barrel
-// before depth scaling. Shared by the art and the gas wisps above it.
-export const BURNER = { x: 1300, baseY: 590, barrelHeight: 236 };
 
 export function burnerTop() {
   return {

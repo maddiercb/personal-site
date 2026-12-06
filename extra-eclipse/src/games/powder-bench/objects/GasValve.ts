@@ -1,12 +1,12 @@
 import Phaser from "phaser";
 import { ellipse, tube } from "../art/ink";
-import { burnerTop } from "../layout";
+import { burnerTop, GAS_VALVE } from "../layout";
 import type { GasValveModel } from "../model/GasValveModel";
 import { METAL_DARK, VALVE_HANDLE } from "../palette";
 
 // Where the valve art in fixtures.ts puts things.
-const PIVOT_X = 1501;
-const PIVOT_Y = 320;
+const PIVOT_X = GAS_VALVE.x;
+const PIVOT_Y = GAS_VALVE.y;
 const HANDLE_LENGTH = 71;
 
 // Handle angle per level, in degrees clockwise from pointing right. Off is
@@ -50,7 +50,7 @@ export class GasValve {
     // Covers the wall plate and every position the handle swings through.
     this.handle
       .setInteractive(
-        new Phaser.Geom.Rectangle(1455, 276, 130, 126),
+        new Phaser.Geom.Rectangle(PIVOT_X - 46, PIVOT_Y - 44, 130, 126),
         Phaser.Geom.Rectangle.Contains,
       )
       .on(

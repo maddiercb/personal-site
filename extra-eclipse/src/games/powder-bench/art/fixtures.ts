@@ -1,6 +1,9 @@
 import Phaser from "phaser";
 import {
   BURNER,
+  BURNER_INLET,
+  COUNTER_BACK_Y,
+  GAS_VALVE,
   MYSTERY_BOX,
   HOSE_PATH,
   COUNTER_LIP_BOTTOM,
@@ -101,8 +104,9 @@ function drawSink(g: Phaser.GameObjects.Graphics) {
 
 function drawGasLine(g: Phaser.GameObjects.Graphics) {
   // Wall valve: a plate, a stub down to the counter, and the handle.
-  roundRect(g, METAL, 1466, 286, 70, 70, 10);
-  tube(g, METAL_DARK, [[1501, 356], [1501, 396]], 14);
+  const { x: vx, y: vy } = GAS_VALVE;
+  roundRect(g, METAL, vx - 35, vy - 34, 70, 70, 10);
+  tube(g, METAL_DARK, [[vx, vy + 36], [vx, COUNTER_BACK_Y - 4]], 14);
   // The handle turns with the gas level, so objects/GasValve.ts draws it.
 
   // Rubber hose across the counter to the burner's inlet.
@@ -117,7 +121,7 @@ function drawGasLine(g: Phaser.GameObjects.Graphics) {
   // Air collar near the bottom of the barrel (decorative in v1).
   rect(g, METAL_DARK, cx - 27 * s, baseY - 78 * s, 54 * s, 32 * s, 4);
   ellipse(g, INK, cx - 8 * s, baseY - 62 * s, 10 * s, 10 * s, 2);
-  tube(g, METAL, [[cx + 20 * s, baseY - 34 * s], [1338, 556]], 10);
+  tube(g, METAL, [[cx + 20 * s, baseY - 34 * s], [BURNER_INLET.x, BURNER_INLET.y]], 10);
 }
 
 function drawSplintBox(scene: Phaser.Scene, g: Phaser.GameObjects.Graphics) {

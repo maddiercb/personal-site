@@ -81,8 +81,8 @@ trapezoid for the looking-down camera, which moves the counter spots.
 | Notebook icon (top right, over the cabinets) | 1790–1880 | 14–100 | yes: opens the notebook |
 | Work spot (open box goes here) | 860–1160 | 420–560 | drop target |
 | Beaker spot | 900–1100 | 580–720 | drop target |
-| Bunsen burner | 1200–1400 | 250–620 | yes |
-| Gas valve (on wall) | 1450–1560 | 280–420 | yes |
+| Bunsen burner | 1150–1350 | 220–570 | yes (moved left and up 2026-12-06) |
+| Gas valve (on wall) | 1400–1540 | 236–400 | yes (moved with the burner 2026-12-06) |
 | Sink + faucet | 1560–1880 | 240–640 | yes |
 | Shelves (two, stacked) | 0–620 | 750–1080 | yes |
 | Powder box holder (lower shelf) | 60–560 | 920–1060 | yes |
