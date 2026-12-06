@@ -69,6 +69,8 @@ import { Scoop } from "../objects/Scoop";
 import { Splint } from "../objects/Splint";
 import { StickyNote } from "../objects/StickyNote";
 import { Rag } from "../objects/Rag";
+import { TowelCloseUp } from "../objects/TowelCloseUp";
+import { specksLeft } from "../art/scoop";
 import { Tooltip } from "../objects/Tooltip";
 import { Striker } from "../objects/Striker";
 import { WellPlate } from "../objects/WellPlate";
@@ -95,6 +97,10 @@ const STIR_LEAN_DEGREES = 10;
 const UPRIGHT = -90; // the splint's angle standing in a well, tip down
 // How long you have to stir before powder on the tip washes into the well.
 const STIR_SECONDS_TO_MIX = 0.8;
+
+// How far the scoop's bowl has to rub along the towel, in all, to wipe all
+// its leftover specks off: a few strokes back and forth.
+const WIPE_DISTANCE = 1800;
 
 // The open box is a close-up, so whatever you're holding is drawn bigger to
 // match. Roughly to scale with the wells, but not so big it fills the screen.
@@ -212,11 +218,15 @@ export class BenchScene extends Phaser.Scene {
   // Whether the custom cursor is showing, so it's only set when it changes.
   private cursorShown!: boolean | null;
 
+  // Where the scoop's bowl was a moment ago while it's being rubbed on the
+  // towel, or null when it isn't.
+  private lastWipe!: { x: number; y: number } | null;
+
   // The open sample box and the dimmed bench behind it, while one is open.
   private openBox!: Phaser.GameObjects.GameObject[];
   // Which close-up is open, if any. The box and plate are zoomed-in views of
   // the bench, so what's in hand is drawn bigger; the notebook isn't.
-  private openKind!: "box" | "plate" | "notebook" | "note" | "poster" | null;
+  private openKind!: "box" | "plate" | "notebook" | "note" | "poster" | "towel" | null;
 
   // A splint standing upright in a spot-plate well, in the plate close-up.
   // While it's there it stays put instead of following the pointer;
@@ -263,6 +273,7 @@ export class BenchScene extends Phaser.Scene {
     this.fizzes = [];
     this.fizzesShown = false;
     this.cursorShown = null;
+    this.lastWipe = null;
     this.notebookModel = new NotebookModel(MYSTERY_LABELS);
   }
 
@@ -608,6 +619,12 @@ export class BenchScene extends Phaser.Scene {
         ) => {
           // The pointer can be off the tray while a splint's end or scoop's
           // bowl is over a well.
+          // Likewise the scoop's bowl can be on the towel with the
+          // pointer off it.
+          if (this.openKind === "towel" && this.bowlOnTowel()) {
+            event.stopPropagation();
+            return;
+          }
           if (this.openKind === "box" && this.touchTray()) {
             event.stopPropagation();
             return;
@@ -1248,11 +1265,74 @@ export class BenchScene extends Phaser.Scene {
   // Clicking the dish towel with something in hand. What it does to each
   // thing isn't decided yet (SPEC.md → Objects → Dish towel).
   private useRag() {
-    if (!this.held) {
+    const held = this.held;
+    if (!held) {
       console.log("A dish towel, hanging on its hook");
       return;
     }
+    // A scoop with leftover specks on it, and nothing heaped in it, opens
+    // the towel big to wipe it on.
+    if (held instanceof Scoop) {
+      if (held.model.contents) console.log("Tip the powder out of the scoop first");
+      else if (held.model.residue.length) this.openTowel();
+      else console.log("The scoop is already clean");
+      return;
+    }
     console.log("Wiped it on the towel (no effect yet)");
+  }
+
+  private bowlOnTowel() {
+    const towel = this.openBox.find((thing) => thing instanceof TowelCloseUp);
+    if (!(this.held instanceof Scoop) || !towel) return false;
+    const bowl = this.held.bowlPosition();
+    return towel.onCloth(bowl.x, bowl.y);
+  }
+
+  private openTowel() {
+    if (this.openBox.length) return;
+    const backdrop = this.addBackdrop();
+    const towel = new TowelCloseUp(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 20).setDepth(
+      TRAY_DEPTH + 1,
+    );
+    this.openBox = [backdrop, towel];
+    this.openKind = "towel";
+    this.lastWipe = null;
+    this.carry(this.input.activePointer);
+  }
+
+  // Dragging the scoop across the towel: the further its bowl rubs along
+  // the cloth with the button held down, the more of its leftover specks
+  // come off, one by one, landing on the towel.
+  private wipeOnTowel(pointer: Phaser.Input.Pointer) {
+    const scoop = this.held;
+    const towel = this.openBox.find((thing) => thing instanceof TowelCloseUp);
+    if (!(scoop instanceof Scoop) || !towel) return;
+    const bowl = scoop.bowlPosition();
+    if (!pointer.isDown || !towel.onCloth(bowl.x, bowl.y)) {
+      this.lastWipe = null;
+      return;
+    }
+    const last = this.lastWipe;
+    this.lastWipe = bowl;
+    const model = scoop.model;
+    if (!last || !model.residue.length) return;
+
+    const residue = [...model.residue];
+    const before = specksLeft(model.traces);
+    model.wipe(Phaser.Math.Distance.Between(last.x, last.y, bowl.x, bowl.y) / WIPE_DISTANCE);
+    const after = specksLeft(model.traces);
+    for (let n = after; n < before; n++) {
+      // One speck of each leftover powder comes off at a time.
+      for (const powder of residue) {
+        towel.addSpeck(
+          bowl.x + Phaser.Math.Between(-22, 22),
+          bowl.y + Phaser.Math.Between(4, 30),
+          powder.fill,
+        );
+      }
+    }
+    if (before !== after) scoop.refresh();
+    if (!model.residue.length) console.log("Scoop wiped clean");
   }
 
     // The cursor is drawn by the browser, on top of the whole canvas, so
@@ -1267,15 +1347,20 @@ export class BenchScene extends Phaser.Scene {
     this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 16 16, auto` : "none");
   }
 
-  // Hidden while the dropper is in hand, and while a splint, scoop,
-  // pipette or pH strip is in hand in a close-up, where what counts is the end touching
-  // the well, not the pointer. Back while a splint stands in a well, since it no longer
-  // follows the pointer.
+  // Hidden while the dropper is in hand, and while a tool (isTool) is in
+  // hand in a close-up, where what counts is the end touching the well or
+  // towel, not the pointer. Back while a splint stands in a well, since it
+  // no longer follows the pointer.
   private updateCursor() {
     const held = this.held;
-    const zoomed = this.openKind === "box" || this.openKind === "plate";
     const stick = isTool(held) && !(held instanceof Splint && this.stir);
-    this.showCursor(!(held instanceof Dropper || (zoomed && stick)));
+    this.showCursor(!(held instanceof Dropper || (this.zoomedIn() && stick)));
+  }
+
+  // The close-ups that are zoomed-in views of the bench, where what's in
+  // hand is drawn bigger to match. The notebook, notes and poster aren't.
+  private zoomedIn() {
+    return this.openKind === "box" || this.openKind === "plate" || this.openKind === "towel";
   }
 
   private liftFromWell() {
@@ -1300,12 +1385,12 @@ export class BenchScene extends Phaser.Scene {
       this.held.placeEndAt(pointer.worldX, pointer.worldY);
       return;
     }
-    const zoomed = this.openKind === "box" || this.openKind === "plate";
-    const scale = zoomed ? TRAY_ZOOM : depthScale(pointer.worldY);
+    const scale = this.zoomedIn() ? TRAY_ZOOM : depthScale(pointer.worldY);
     if (isTool(this.held)) {
       // Tilted, held like a pencil, so it's clear which end does the work.
       this.held.setScale(scale).holdAt(pointer.worldX, pointer.worldY);
       if (this.openKind === "box") this.hintTouched();
+      if (this.openKind === "towel") this.wipeOnTowel(pointer);
     } else {
       this.held
         .setScale(scale)

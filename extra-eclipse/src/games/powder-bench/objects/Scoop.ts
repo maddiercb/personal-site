@@ -34,7 +34,7 @@ export class Scoop extends Phaser.GameObjects.Container {
   // Redraw to match the model.
   refresh() {
     this.art.clear();
-    drawScoop(this.art, 0, 0, this.model.contents, this.model.residue);
+    drawScoop(this.art, 0, 0, this.model.contents, this.model.residue, this.model.traces);
   }
 
   // Carried: tilted, held at its grip, with the grip at (x, y).
