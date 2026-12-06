@@ -68,6 +68,7 @@ import { PlateCloseUp } from "../objects/PlateCloseUp";
 import { Scoop } from "../objects/Scoop";
 import { Splint } from "../objects/Splint";
 import { StickyNote } from "../objects/StickyNote";
+import { Rag } from "../objects/Rag";
 import { Tooltip } from "../objects/Tooltip";
 import { Striker } from "../objects/Striker";
 import { WellPlate } from "../objects/WellPlate";
@@ -406,6 +407,9 @@ export class BenchScene extends Phaser.Scene {
       this.notes.set(note.id, sticky);
     }
     this.notes.get("shortcuts")?.setShown(this.shortcutsOn);
+
+    // The dish towel on the wall behind the sink.
+    new Rag(this, () => this.useRag(), SPOT_HIGHLIGHT_DEPTH + 1);
 
     // Testing shortcuts (debug/shortcuts.ts), only when running locally.
     if (import.meta.env.DEV) {
@@ -1241,7 +1245,17 @@ export class BenchScene extends Phaser.Scene {
     console.log("Dropper back in the HCl bottle");
   }
 
-  // The cursor is drawn by the browser, on top of the whole canvas, so
+  // Clicking the dish towel with something in hand. What it does to each
+  // thing isn't decided yet (SPEC.md → Objects → Dish towel).
+  private useRag() {
+    if (!this.held) {
+      console.log("A dish towel, hanging on its hook");
+      return;
+    }
+    console.log("Wiped it on the towel (no effect yet)");
+  }
+
+    // The cursor is drawn by the browser, on top of the whole canvas, so
   // nothing in the game can go in front of it. While the thin dropper is in
   // hand the cursor would hide it, so it's switched off and the dropper
   // itself is the pointer.

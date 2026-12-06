@@ -87,6 +87,12 @@ export function burnerTop() {
   };
 }
 
+// The dish towel hanging on the wall behind the sink, left of the sticky
+// notes: where its hook is.
+export const RAG = { x: 1540, hookY: 186 };
+export const RAG_WIDTH = 112;
+export const RAG_LENGTH = 156;
+
 // The drawer under the counter, closed and pulled open. Open, it slides
 // toward you: its front drops lower on screen and its inside shows above.
 export const DRAWER_CLOSED: Box = { x: 1220, y: 770, width: 680, height: 210 };

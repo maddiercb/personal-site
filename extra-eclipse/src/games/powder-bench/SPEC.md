@@ -74,7 +74,7 @@ trapezoid for the looking-down camera, which moves the counter spots.
 | Zone | x | y | Interactive? |
 | --- | --- | --- | --- |
 | Upper cabinet undersides | 0–1920 | 0–110 | no |
-| Back wall | 0–1920 | 110–400 | only the gas valve |
+| Back wall | 0–1920 | 110–400 | only the gas valve, sticky notes, pH poster and dish towel |
 | Counter top | 0–1920 | 400–720 | surface you set things on |
 | Splint box | 330–620 | 330–520 | yes |
 | Free counter space | 150–600 | 560–720 | surface you set things on |
@@ -83,6 +83,7 @@ trapezoid for the looking-down camera, which moves the counter spots.
 | Beaker spot | 1000–1200 | 580–720 | drop target (moved right 2026-12-06, clear of the burner) |
 | Bunsen burner | 900–1100 | 220–570 | yes (moved 2026-12-06: up a little, and left to just right of the HCl bottle, a bit further from it than the bottle is from the pH strips; the hose and valve moved with it) |
 | Gas valve (on wall) | 1150–1290 | 188–400 | yes (moves with the burner, 2026-12-06: the valve, hose and burner are one unit) |
+| Dish towel (on wall, behind the sink) | 1480–1600 | 168–346 | yes: uses it on what's in hand |
 | Sink + faucet | 1560–1880 | 240–640 | yes |
 | Shelves (two, stacked) | 0–620 | 750–1080 | yes |
 | Powder box holder (lower shelf) | 60–560 | 920–1060 | yes |
@@ -175,6 +176,7 @@ him in v1.
 | Sample box ×2 | holder, one per slot | closed / open, position | Mystery set (left, red) and Scioly set (right, blue). Updated 2026-12-06: the left box was the Colors box; it's now the mystery box of unknowns to identify (Chemistry → Mystery set). Clicking either opens its close-up of wells. The Scioly wells are numbered 1–15, the mystery wells lettered A–H in 2 rows of 4. With hints on, hovering a well names the powder, in either box. The target (not built): open the lid to reach the jars. An open box won't slide into the holder, so you have to close the lid first |
 | Sample jar ×n | in its box | in box / out, capped / uncapped, contaminated? | A labeled jar of powder. Leaving it uncapped does nothing |
 | Notebook | an icon in the top-right corner (since 2026-12-02; no longer on the counter) | open / closed, page | Clicking the icon opens the notebook over the bench, at the page it was last left on. Updated 2026-12-06: two pages. A bottom corner of the page is folded over wherever there's a page to turn to; clicking it turns the page (bottom right forward, bottom left back). Page 1 lists the Scioly powders for reference. Page 2 is your notes (Notebook notes below). Notes last until the game restarts (R) |
+| Dish towel | wall behind the sink, left of the sticky notes | — | Added 2026-12-06: a striped cotton dish towel folded over a hook. It never comes off the hook. Clicking it with something in hand uses the towel on that thing; clicking doesn't set it down. What it does to each thing isn't decided yet: for now it changes nothing |
 | Trash can | under counter, center | — | Takes used splints (not burning ones), pH strips, and trays |
 | Dish tub | under counter, beside the trash can | — | Added 2026-12-03: takes used scoops. Nothing else goes in: a splint or strip let go over it gets set down on a spot instead |
 

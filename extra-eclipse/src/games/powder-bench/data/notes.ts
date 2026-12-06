@@ -25,10 +25,10 @@ export type WallNote = {
 
 export const WALL_NOTES: WallNote[] = [
   // The original note above the sink. No content yet.
-  { id: "reminder", x: 1632, y: 227, angle: -6, color: SALMON },
+  { id: "reminder", x: 1632, y: 209, angle: -6, color: SALMON },
   // Testing shortcuts (debug/shortcuts.ts). Only on the wall while they're
   // switched on; its content lists them.
-  { id: "shortcuts", x: 1716, y: 242, angle: 5, color: SALMON },
+  { id: "shortcuts", x: 1716, y: 224, angle: 5, color: SALMON },
 ];
 
 export const NOTE_SIZE = 74;
