@@ -34,6 +34,7 @@ import {
   PLATE_COLUMNS,
   PLATE_ROWS,
   sameWell,
+  type Fizz,
   wellOf,
   wellPH,
   type Well,
@@ -97,11 +98,26 @@ const TRAY_ZOOM = 2;
 const POSTER_ZOOM = 2.5;
 const HELD_UP_ANGLE = 90;
 
+// A carbonate that was already sitting in water when the acid reached it
+// fizzes this much less hard, and a little less long: it's diluted.
+const WEAK_FIZZ = 0.4;
+const WEAK_FIZZ_TIME = 0.75;
+
 // How long a pH strip's color takes to come in once it's in a well.
 const PH_DEVELOP_MS = 1200;
 
 // How long an empty beaker takes to fill under the running faucet.
 const FILL_MS = 4000;
+
+// A well fizzing right now: how hard and for how long, and how far along.
+type Fizzing = {
+  plate: WellPlate;
+  cell: number;
+  strength: number;
+  seconds: number;
+  elapsed: number;
+  fading: Sample[];
+};
 
 // Anything you can pick up and carry.
 type Carryable =
@@ -127,6 +143,9 @@ function describeWell(well: Well | null) {
   if (well.undissolved.length) {
     parts.push(`not dissolved: ${well.undissolved.map((p) => p.name).join(", ")}`);
   }
+  if (well.reacted.length) {
+    parts.push(`fizzed away: ${well.reacted.map((p) => p.name).join(", ")}`);
+  }
   if (well.contaminated) parts.push("cross-contaminated");
   return parts.join("; ");
 }
@@ -149,6 +168,9 @@ export class BenchScene extends Phaser.Scene {
   private flame!: Flame;
   private tooltip!: Tooltip;
   private hclBottle!: HclBottle;
+  private fizzes!: Fizzing[];
+  // Whether any bubbles are drawn, so the last frame of a fizz gets cleared.
+  private fizzesShown = false;
   // The two spot plates, stacked in the drawer to start. They're the same:
   // which one you use for what is up to you.
   private plates!: WellPlate[];
@@ -213,6 +235,8 @@ export class BenchScene extends Phaser.Scene {
     this.openKind = null;
     this.stir = null;
     this.held = null;
+    this.fizzes = [];
+    this.fizzesShown = false;
   }
 
   create() {
@@ -497,6 +521,7 @@ export class BenchScene extends Phaser.Scene {
   update(_time: number, delta: number) {
     // Before stirring, which may redraw the close-up mid-mix on top of this.
     this.developStrips(delta);
+    this.updateFizzes(delta);
 
     if (this.stir?.stirring && this.held instanceof Splint) {
       this.stir.phase += (delta / 1000) * STIR_TURNS_PER_SECOND * Math.PI * 2;
@@ -735,11 +760,12 @@ export class BenchScene extends Phaser.Scene {
             console.log("Scoop is empty");
             return;
           }
-          plate.model.dump(cell, powder, dirty);
+          const fizz = plate.model.dump(cell, powder, dirty);
           held.refresh();
           closeUp.refresh();
           plate.refresh();
           console.log(`Scooped into well ${cell + 1}: ${describeWell(plate.model.cells[cell])}`);
+          this.startFizz(plate, cell, fizz);
           return;
         }
 
@@ -753,10 +779,11 @@ export class BenchScene extends Phaser.Scene {
           }
           // A drop into an empty well starts it; a drop into one that
           // already has something just adds a little more.
-          plate.model.addLiquid(cell, held.model.contents);
+          const fizz = plate.model.addLiquid(cell, held.model.contents);
           closeUp.refresh();
           plate.refresh();
           console.log(`Drop of ${held.model.contents.name} in well ${cell + 1}`);
+          this.startFizz(plate, cell, fizz);
           return;
         }
 
@@ -942,13 +969,14 @@ export class BenchScene extends Phaser.Scene {
     }
 
     const powders = splint.model.stirInto(key);
-    stir.plate.model.stirIn(stir.well, powders, dirty);
+    const fizz = stir.plate.model.stirIn(stir.well, powders, dirty);
     splint.setWashProgress(0);
     stir.closeUp.refresh();
     stir.plate.refresh();
     console.log(
       `Stirred into well ${stir.well + 1}: ${describeWell(stir.plate.model.cells[stir.well])}`,
     );
+    this.startFizz(stir.plate, stir.well, fizz);
   }
 
   // Put the strip in hand into a well. It leaves your hand and stands in the
@@ -1016,19 +1044,67 @@ export class BenchScene extends Phaser.Scene {
     }
   }
 
+  // A carbonate met acid in a well: start it bubbling. The hardest-fizzing
+  // powder in it sets how hard and how long.
+  private startFizz(plate: WellPlate, cell: number, fizz: Fizz | null) {
+    if (!fizz) return;
+    const strength = Math.max(...fizz.powders.map((p) => p.fizz!.strength));
+    const seconds = Math.max(...fizz.powders.map((p) => p.fizz!.seconds));
+    this.fizzes = this.fizzes.filter((f) => !(f.plate === plate && f.cell === cell));
+    this.fizzes.push({
+      plate,
+      cell,
+      strength: strength * (fizz.weak ? WEAK_FIZZ : 1),
+      seconds: seconds * (fizz.weak ? WEAK_FIZZ_TIME : 1),
+      elapsed: 0,
+      fading: fizz.fading,
+    });
+    console.log(`Well ${cell + 1} fizzes${fizz.weak ? " (weakly)" : ""}`);
+  }
+
+  // Bubble the fizzing wells along, on the plates and the open close-up,
+  // and let each die down over its time. Once a well stops, it looks like
+  // any other: the fizz has to be seen while it happens.
+  private updateFizzes(delta: number) {
+    if (!this.fizzes.length && !this.fizzesShown) return;
+    for (const fizz of this.fizzes) fizz.elapsed += delta / 1000;
+    this.fizzes = this.fizzes.filter((fizz) => fizz.elapsed < fizz.seconds);
+    this.fizzesShown = this.fizzes.length > 0;
+
+    const closeUp = this.openBox.find((thing) => thing instanceof PlateCloseUp);
+    for (const plate of this.plates) {
+      const wells = this.fizzes
+        .filter((fizz) => fizz.plate === plate)
+        .map((fizz) => {
+          const t = fizz.elapsed / fizz.seconds;
+          return {
+            cell: fizz.cell,
+            // Hardest at the start, tapering off to nothing.
+            intensity: fizz.strength * Math.pow(1 - t, 0.6),
+            elapsed: fizz.elapsed,
+            fade: Math.min(1, t * 1.25),
+            fading: fizz.fading,
+          };
+        });
+      plate.drawFizz(wells, this.reducedMotion);
+      if (closeUp?.model === plate.model) closeUp.drawFizz(wells, this.reducedMotion);
+    }
+  }
+
   // Squeeze one well's worth of HCl from the dropper into a well.
   private dropAcid(held: Dropper, plate: WellPlate, closeUp: PlateCloseUp, cell: number) {
     if (!held.model.squeeze()) {
       console.log("Dropper is empty: put it back in the bottle to refill it");
       return;
     }
-    plate.model.addLiquid(cell, HCL);
+    const fizz = plate.model.addLiquid(cell, HCL);
     held.refresh();
     closeUp.refresh();
     plate.refresh();
     console.log(
       `HCl in well ${cell + 1} (${held.model.drops} left): ${describeWell(plate.model.cells[cell])}`,
     );
+    this.startFizz(plate, cell, fizz);
   }
 
   // Put the dropper in hand back in its bottle. It's full again next time

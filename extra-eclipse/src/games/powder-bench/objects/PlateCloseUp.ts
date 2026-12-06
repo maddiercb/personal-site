@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { drawFizzing, type FizzingWell } from "../art/fizz";
 import {
   cellCenter,
   cellRadius,
@@ -17,6 +18,8 @@ const ZOOM = 4;
 // its (x, y). It draws a plate's model; clicks are handled by the scene.
 export class PlateCloseUp extends Phaser.GameObjects.Container {
   private art: Phaser.GameObjects.Graphics;
+  // Bubbles, redrawn every frame while a well fizzes: on top of the plate.
+  private fizzArt: Phaser.GameObjects.Graphics;
   private left = (-PLATE_WIDTH * ZOOM) / 2;
   private top = (-PLATE_HEIGHT * ZOOM) / 2;
 
@@ -24,11 +27,13 @@ export class PlateCloseUp extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     x: number,
     y: number,
-    private model: WellPlateModel,
+    readonly model: WellPlateModel,
   ) {
     super(scene, x, y);
     this.art = scene.add.graphics();
     this.add(this.art);
+    this.fizzArt = scene.add.graphics();
+    this.add(this.fizzArt);
     this.refresh();
 
     // Taller than the plate: strips standing in the back row stick up past
@@ -85,5 +90,10 @@ export class PlateCloseUp extends Phaser.GameObjects.Container {
       if (bounds.contains(x - this.x - this.left, y - this.y - this.top)) return i;
     }
     return -1;
+  }
+
+  // Draw the wells that are fizzing right now (or none, to clear them).
+  drawFizz(wells: FizzingWell[], still: boolean) {
+    drawFizzing(this.fizzArt, this.left, this.top, ZOOM, wells, still);
   }
 }

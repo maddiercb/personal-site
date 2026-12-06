@@ -17,7 +17,13 @@ export type Sample = {
   // Roughly what a pH strip reads for a pinch stirred into a few drops of
   // water. Approximate, rounded to whole numbers like a strip's color chart.
   ph: number;
+  // How it fizzes when it meets hydrochloric acid, if it does: only the
+  // carbonates, which give off carbon dioxide. `strength` (0 to 1) is how
+  // hard it bubbles, `seconds` how long it keeps going.
+  fizz?: FizzProfile;
 };
+
+export type FizzProfile = { strength: number; seconds: number };
 
 // Flame colors, by the metal in the powder (SPEC.md → Chemistry).
 const YELLOW = 0xffd23f; // sodium
@@ -30,13 +36,13 @@ const GREEN = 0x4fd36b; // boron
 export const SCIOLY_SAMPLES: Sample[] = [
   { name: "Sodium Acetate", fill: 0xf4f4ee, texture: "crystal", flame: YELLOW, soluble: true, ph: 8 },
   { name: "Sodium Chloride", fill: 0xfbfbfb, texture: "crystal", flame: YELLOW, soluble: true, ph: 7 },
-  { name: "Sodium Hydrogen Carbonate", fill: 0xf6f5ef, texture: "powder", flame: YELLOW, soluble: true, ph: 8 },
-  { name: "Sodium Carbonate", fill: 0xeeede6, texture: "powder", flame: YELLOW, soluble: true, ph: 11 },
+  { name: "Sodium Hydrogen Carbonate", fill: 0xf6f5ef, texture: "powder", flame: YELLOW, soluble: true, ph: 8, fizz: { strength: 1, seconds: 2.5 } },
+  { name: "Sodium Carbonate", fill: 0xeeede6, texture: "powder", flame: YELLOW, soluble: true, ph: 11, fizz: { strength: 0.85, seconds: 3.5 } },
   { name: "Lithium Chloride", fill: 0xecece8, texture: "crystal", flame: CRIMSON, soluble: true, ph: 7 },
   { name: "Potassium Chloride", fill: 0xf5f5f3, texture: "crystal", flame: LILAC, soluble: true, ph: 7 },
   { name: "Calcium Nitrate", fill: 0xe9e7de, texture: "crystal", flame: ORANGE_RED, soluble: true, ph: 6 },
   { name: "Calcium Sulfate", fill: 0xe5e3da, texture: "chalky", flame: ORANGE_RED, soluble: false, ph: 7 },
-  { name: "Calcium Carbonate", fill: 0xf0eee6, texture: "chalky", flame: ORANGE_RED, soluble: false, ph: 9 },
+  { name: "Calcium Carbonate", fill: 0xf0eee6, texture: "chalky", flame: ORANGE_RED, soluble: false, ph: 9, fizz: { strength: 0.55, seconds: 6 } },
   { name: "Cornstarch", fill: 0xfcfbf5, texture: "chalky", flame: null, soluble: false, ph: 6 },
   { name: "Glucose", fill: 0xf4f2e8, texture: "powder", flame: null, soluble: true, ph: 7 },
   { name: "Sucrose", fill: 0xfdfdf9, texture: "crystal", flame: null, soluble: true, ph: 7 },

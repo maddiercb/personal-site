@@ -39,7 +39,8 @@ export type WellBlend = { cell: number; to: Well; t: number };
 export function wellColor(well: Well) {
   if (!well.liquid) return EMPTY_WELL;
   let color = well.liquid.color;
-  if (well.dissolved.length) color = mix(color, 0xffffff, 0.45);
+  // Carbonates that fizzed in acid are dissolved salts now, too.
+  if (well.dissolved.length || well.reacted.length) color = mix(color, 0xffffff, 0.45);
   if (well.undissolved.length) color = mix(color, MILKY, 0.6);
   return color;
 }
@@ -50,6 +51,7 @@ function isFresh(well: Well) {
     well.liquid !== null &&
     !well.dissolved.length &&
     !well.undissolved.length &&
+    !well.reacted.length &&
     !well.contaminated
   );
 }
@@ -230,7 +232,7 @@ function drawGlint(
 // own color. Seeded per well and powder so they hold still between redraws.
 // `offset` is the powder's position among the well's grains once settled,
 // so grains fading in land where they'll stay.
-function drawBits(
+export function drawBits(
   g: Phaser.GameObjects.Graphics,
   powders: Well["undissolved"],
   cell: number,

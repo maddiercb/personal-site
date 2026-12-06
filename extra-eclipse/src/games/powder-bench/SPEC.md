@@ -152,7 +152,7 @@ him in v1.
 | pH strip | in the pH strip box | unused / developing / developed(pH) | Added 2026-12-03: a white strip with an indicator pad on one end. In the spot plate close-up, clicking with the pad over a well that has liquid in it stands the strip in that well. It reads the well's pH, and the pad turns that pH's color over about a second. Clicking a developed strip with nothing in hand picks it up; it keeps its color. One use: a used strip won't go in another well, and a well holds one strip. Goes in the trash or on the floor like a splint. Plain water reads 7. A well with powders reads the average of their pH values (`data/samples.ts`); cross-contamination doesn't change it |
 | Pipette | drawer | position, contents | Added 2026-12-01: a plastic transfer pipette (bulb and stem). Click a beaker with water to fill it. For now it never runs out |
 | HCl bottle | counter, just right of the pH strip box | dropper in / out | Added 2026-12-04: a brown glass dropper bottle of dilute hydrochloric acid, labeled "HCl". While its dropper is in, the dropper's cap and red bulb show on top; while it's out, the neck is open. With nothing in hand, clicking it takes the dropper out, full. With the dropper in hand, clicking it puts the dropper back |
-| HCl dropper | HCl bottle | full / half / empty | Added 2026-12-04: a glass dropper with a red rubber bulb, held upright, tip down, by the glass a little above the tip. Its tube shows the acid in a clear yellow (2026-12-04, was a faint yellow too pale to see). Real HCl is colorless or yellowish; the color is there so it shows in the glass and an acid well can be told from water. It holds enough for two wells: in the spot plate close-up, clicking while its tip is inside a well's circle squeezes one well's worth in. It goes by the tip, not the pointer, so a back-row well works even with the pointer above the plate; with the tip between wells the click does nothing, and the tube goes from full to half full to empty. Empty, it does nothing. Into an empty well it starts that well with HCl; on a dry heap it wets the powder, which dissolves or floats as with water; into a well that already has liquid it changes nothing yet. It can't be set down anywhere: it only goes back in its bottle, which fills it again. No fizzing yet |
+| HCl dropper | HCl bottle | full / half / empty | Added 2026-12-04: a glass dropper with a red rubber bulb, held upright, tip down, by the glass a little above the tip. Its tube shows the acid in a clear yellow (2026-12-04, was a faint yellow too pale to see). Real HCl is colorless or yellowish; the color is there so it shows in the glass and an acid well can be told from water. It holds enough for two wells: in the spot plate close-up, clicking while its tip is inside a well's circle squeezes one well's worth in, and the tube goes from full to half full to empty. Empty, it does nothing. It goes by the tip, not the pointer, so a back-row well works even with the pointer above the plate; with the tip between wells the click does nothing. Into an empty well it starts that well with HCl; on a dry heap it wets the powder, which dissolves or floats as with water; into a water well it turns it to acid. Carbonates fizz (Chemistry → Acid test). It can't be set down anywhere: it only goes back in its bottle, which fills it again |
 | Tray | counter once placed | empty / holding(sample, contaminated?) | One use, then trash |
 | Bunsen burner | counter, already hooked up | unlit / lit | Hose runs to the gas valve on the wall. No setup step |
 | Gas valve | wall, right of burner | level **off / 1 / 2 / 3**, direction up / down | See "Gas valve" below |
@@ -365,6 +365,37 @@ All 15, confirmed by Maddie.
 | Boric acid | green |
 | Ammonium chloride | no color |
 
+### Acid test (HCl)
+Added 2026-12-05. Only the three carbonates react with dilute HCl in a way
+you can see: they fizz (carbon dioxide). Order doesn't matter: acid onto
+the powder, or powder (scoop or stirred-in splint) into acid, both fizz.
+
+| Sample | With HCl |
+| --- | --- |
+| Sodium hydrogen carbonate | strongest, fast fizz, over in about 2½ s |
+| Sodium carbonate | strong fizz, about 3½ s |
+| Calcium carbonate | gentler, steadier fizz, about 6 s. Its cloudy grains fizz away and the well clears: the calcium chloride it makes dissolves |
+| Everything else | nothing visible. Calcium sulfate and cornstarch stay cloudy. Sodium acetate would smell of vinegar, which the game can't show |
+
+- **Dry heap is the clearest.** Acid on a dry heap, or powder into acid,
+  fizzes at full strength. Acid into a well where the carbonate was
+  already sitting in water fizzes weaker (40%) and a little shorter: it's
+  diluted. So the dry plate gives the cleanest result.
+- **Water and acid.** Acid into a water well turns it to acid; water into
+  an acid well only dilutes it, still acid. Neither reacts on its own.
+- **Used up.** A carbonate that fizzed is used up: it's a dissolved salt
+  now, and more acid does nothing. Each well gets one result. (More of a
+  carbonate added to the acid fizzes again: there's acid to spare.)
+- **No lasting sign.** Bubbles appear, swell, and pop for the fizz's
+  length, busier for a stronger fizz and dying down toward the end, on
+  both the close-up and the small plate on the bench. Afterward the well
+  looks calm: the fizz has to be watched as it happens.
+- **pH.** Any well with acid in it reads about pH 1: the acid swamps
+  everything else, even after a carbonate fizzes.
+- **Later:** a dirty scoop or splint carrying a trace of carbonate into
+  an acid well could give a faint false-positive fizz. Needs contamination
+  to remember what the trace was.
+
 ### Realism rules worth keeping
 - **Sodium contaminates everything.** A trace of yellow at the start of most
   flames is realistic. Potassium's lilac is easy to miss next to it.
@@ -393,7 +424,8 @@ All 15, confirmed by Maddie.
   crimson red"). That way color isn't the only signal, and it suits the
   forensics feel.
 - `prefers-reduced-motion` slows the flame flicker and removes screen flashes
-  (the whoomph becomes a still frame).
+  (the whoomph becomes a still frame). An HCl fizz shows a still scatter
+  of bubbles that thins out as it dies down, instead of moving ones.
 
 ## Out of scope for v1
 
