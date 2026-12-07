@@ -1,7 +1,7 @@
 import Phaser from "phaser";
-import { ellipse, poly } from "../art/ink";
-import { PipetteModel } from "../model/PipetteModel";
-import { GLASS } from "../palette";
+import { ellipse } from "../art/ink";
+import { PIPETTE_CAPACITY, PipetteModel } from "../model/PipetteModel";
+import { GLASS, INK } from "../palette";
 import { HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 const LENGTH = 180;
@@ -37,25 +37,28 @@ export class Pipette extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  // Redraw to match the model. A filled pipette shows its liquid in the stem
-  // and the bottom of the bulb.
+  // Redraw to match the model. The liquid sits at the tip end of the stem
+  // and reaches up it by how much is left: the whole stem and a little
+  // pool in the bulb when it's full, a quarter less with each drop.
   refresh() {
     const liquid = this.model.contents;
+    const left = liquid ? this.model.drops / PIPETTE_CAPACITY : 0;
     const bulbX = LENGTH / 2 - BULB_WIDTH / 2;
     const neckX = bulbX - BULB_WIDTH / 2 + 4;
 
     this.art.clear();
-    // The stem: widest at the bulb, narrowing to a fine tip.
-    poly(this.art, liquid?.color ?? GLASS, [
-      [neckX, MID_Y - 6],
-      [LEFT + 30, MID_Y - 4],
-      [LEFT, MID_Y - 1.5],
-      [LEFT, MID_Y + 1.5],
-      [LEFT + 30, MID_Y + 4],
-      [neckX, MID_Y + 6],
-    ], 4);
+    // The stem: widest at the bulb, narrowing to a fine tip. Glass first,
+    // then the liquid from the tip up, then the outline over both.
+    const stem = stemOutline(LEFT, neckX);
+    this.art.fillStyle(GLASS, 1).fillPoints(stem, true);
+    if (liquid && left > 0) {
+      const top = LEFT + (neckX - LEFT) * left;
+      this.art.fillStyle(liquid.color, 1).fillPoints(stemOutline(LEFT, top, neckX), true);
+    }
+    this.art.lineStyle(4, INK, 1).strokePoints(stem, true);
+
     ellipse(this.art, GLASS, bulbX, MID_Y, BULB_WIDTH, BULB_HEIGHT, 5);
-    if (liquid) {
+    if (liquid && left === 1) {
       this.art
         .fillStyle(liquid.color, 1)
         .fillEllipse(bulbX, MID_Y + 5, BULB_WIDTH - 14, BULB_HEIGHT / 2 - 2);
@@ -73,4 +76,20 @@ export class Pipette extends Phaser.GameObjects.Container {
   tipPosition() {
     return localToScene(this, LEFT, MID_Y);
   }
+}
+
+// The stem's half-height at x: a fine tip at LEFT, widening to the neck.
+function stemHalf(x: number, neckX: number) {
+  const bend = LEFT + 30;
+  if (x <= bend) return 1.5 + (2.5 * (x - LEFT)) / 30;
+  return 4 + (2 * (x - bend)) / (neckX - bend);
+}
+
+// The stem's outline from `from` to `to` along its length, following its
+// taper. The whole stem is LEFT to the neck.
+function stemOutline(from: number, to: number, neckX = to) {
+  const xs = [from, ...(from < LEFT + 30 && to > LEFT + 30 ? [LEFT + 30] : []), to];
+  const upper = xs.map((x) => new Phaser.Math.Vector2(x, MID_Y - stemHalf(x, neckX)));
+  const lower = xs.map((x) => new Phaser.Math.Vector2(x, MID_Y + stemHalf(x, neckX))).reverse();
+  return [...upper, ...lower];
 }

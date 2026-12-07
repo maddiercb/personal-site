@@ -49,6 +49,17 @@ export class Beaker extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
+  // Whether (x, y) in the scene is inside the beaker, at its current
+  // position and scale.
+  containsPoint(x: number, y: number) {
+    const halfWidth = (BEAKER_WIDTH / 2) * this.scaleX;
+    return (
+      Math.abs(x - this.x) <= halfWidth &&
+      y <= this.y &&
+      y >= this.y - BEAKER_HEIGHT * this.scaleY
+    );
+  }
+
   // Redraw to match the model, but only when the water level has changed,
   // since this can be called every frame.
   refresh() {
