@@ -108,8 +108,10 @@ v1, only his gloved hand as the cursor.
   a rolled bead (after a reference Maddie picked, 2026-12-07); the middle fingertip is the hotspot. Tipped 15° clockwise, at 48×68 px (2026-12-07; browsers ignore cursor images over 128 px). It shows
   only while your hand is empty. While anything is in hand the cursor is
   hidden and the object itself is the pointer, so the cursor never covers
-  it. (For now: something to show an object is held, not floating, is
-  still to decide.) It's back while a splint stands in a well, since the
+  it. Instead, whatever's in hand glows blue around its outline, the
+  glove's color a shade lighter (2026-12-07): that's what says it's in your
+  hand and not just floating. The glow goes when it's set down. (It needs
+  WebGL; with the Canvas fallback there's no glow.) It's back while a splint stands in a well, since the
   splint stops following the pointer then.
 - **Aiming by the working end.** In a close-up (a sample box, the spot
   plate, the towel), what touches a well is the end of the splint, the
@@ -124,8 +126,7 @@ v1, only his gloved hand as the cursor.
   close-ups alike. Set down, they lie flat again. A pH strip held up to
   the open pH poster still stands upright instead. This keeps it clear which
   end does the work and which well it's in.
-- **Later:** a few cursor states (pinch, grab), and a way to show that an
-  object is held.
+- **Later:** a few cursor states (pinch, grab).
 
 ## Controls
 

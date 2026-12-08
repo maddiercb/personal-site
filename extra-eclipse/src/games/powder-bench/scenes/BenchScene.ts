@@ -98,6 +98,9 @@ const UPRIGHT = -90; // the splint's angle standing in a well, tip down
 // How long you have to stir before powder on the tip washes into the well.
 const STIR_SECONDS_TO_MIX = 0.8;
 
+// The glow around whatever's in hand: the glove's blue, a little lighter.
+const HELD_GLOW = 0x5a9cff;
+
 // How far the scoop's bowl has to rub along the towel, in all, to wipe all
 // its leftover specks off: a few strokes back and forth.
 const WIPE_DISTANCE = 1800;
@@ -215,6 +218,9 @@ export class BenchScene extends Phaser.Scene {
   // Your notes, kept while the notebook is closed. Restarting clears them.
   private notebookModel!: NotebookModel;
 
+  // The thing in hand that's glowing (updateHeldGlow), or null.
+  private glowing!: Carryable | null;
+
   // Whether the custom cursor is showing, so it's only set when it changes.
   private cursorShown!: boolean | null;
 
@@ -273,6 +279,7 @@ export class BenchScene extends Phaser.Scene {
     this.fizzes = [];
     this.fizzesShown = false;
     this.cursorShown = null;
+    this.glowing = null;
     this.lastWipe = null;
     this.notebookModel = new NotebookModel(MYSTERY_LABELS);
   }
@@ -573,6 +580,7 @@ export class BenchScene extends Phaser.Scene {
     this.developStrips(delta);
     this.updateFizzes(delta);
     this.updateCursor();
+    this.updateHeldGlow();
 
     if (this.stir?.stirring && this.held instanceof Splint) {
       this.stir.phase += (delta / 1000) * STIR_TURNS_PER_SECOND * Math.PI * 2;
@@ -1380,6 +1388,22 @@ export class BenchScene extends Phaser.Scene {
   // hand is drawn bigger to match. The notebook, notes and poster aren't.
   private zoomedIn() {
     return this.openKind === "box" || this.openKind === "plate" || this.openKind === "towel";
+  }
+
+  // Whatever's in hand glows blue around its edges, the glove's color: the
+  // cursor is hidden while you hold something, so the glow is what says
+  // it's in your hand and not just floating. It moves to whatever's in hand
+  // as that changes, and goes when it's set down.
+  private updateHeldGlow() {
+    const held = this.held;
+    if (held === this.glowing) return;
+    // Something thrown away has been destroyed already: nothing to clear.
+    if (this.glowing?.scene) this.glowing.filters?.external.clear();
+    this.glowing = held;
+    if (!held) return;
+    // Filters need WebGL; with the Canvas renderer this does nothing.
+    if (!held.filters) held.enableFilters();
+    held.filters?.external.addGlow(HELD_GLOW, 6, 0, 1, false, 10, 12);
   }
 
   private liftFromWell() {
