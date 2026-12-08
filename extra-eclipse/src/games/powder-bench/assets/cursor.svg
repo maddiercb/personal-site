@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="72" height="102" viewBox="2 -1 36 51">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="68" viewBox="2 -1 36 51">
   <!-- The cursor (SPEC.md → Player & cursor): an open hand, palm toward
        you, in a heavy blue latex exam glove, cartoon style, with three
        fingers and a thumb. Glossy royal blue, textured fingertips, and an
        extended cuff well past the wrist ending in a rolled bead. Drawn as
        one outline, hand and cuff together. The hotspot is the tip of the
        middle finger, set in BenchScene. Drawn upright in a 40×50 box,
-       then tipped 15° clockwise and shown at twice that size (browsers
+       then tipped 15° clockwise and shown at 4/3 that size (browsers
        ignore cursor images over 128px). -->
   <g transform="rotate(15 20 25)">
   <path fill="#3b7fe6" stroke="#1a1a1a" stroke-width="2.4" stroke-linejoin="round" d="

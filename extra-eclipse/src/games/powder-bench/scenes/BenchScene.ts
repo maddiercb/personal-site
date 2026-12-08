@@ -1365,7 +1365,7 @@ export class BenchScene extends Phaser.Scene {
     this.cursorShown = shown;
     // Vite inlines small files as data: URLs that contain quotes, which make
     // an unquoted url() invalid CSS, and the browser silently ignores it.
-    this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 48 7, auto` : "none");
+    this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 32 5, auto` : "none");
   }
 
   // The glove cursor shows only with an empty hand: whatever's in hand is
