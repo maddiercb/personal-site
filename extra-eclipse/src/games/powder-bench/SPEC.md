@@ -100,11 +100,12 @@ The player is Maddie's recurring character: a small, round guy in a
 dinosaur hoodie, hood up. The view is first-person, so you never see him in
 v1, only his gloved hand as the cursor.
 
-- **The cursor: a blue gloved hand** (2026-12-07). A cartoon hand in a
-  heavy blue latex exam glove, with three fingers and a thumb, pointing with
-  its index finger. Glossy royal blue, a few raised dots on the fingertips
+- **The cursor: a blue gloved hand** (2026-12-07). A cartoon open hand,
+  palm toward you, all three fingers and the thumb out, in a heavy blue
+  latex exam glove. Drawn as one outline, hand and cuff together (not
+  separate shapes). Glossy royal blue, a few raised dots on the fingertips
   for the textured grip, and an extended cuff well past the wrist ending in
-  a rolled bead (after a reference Maddie picked, 2026-12-07); the fingertip is the hotspot. It shows
+  a rolled bead (after a reference Maddie picked, 2026-12-07); the middle fingertip is the hotspot. It shows
   only while your hand is empty. While anything is in hand the cursor is
   hidden and the object itself is the pointer, so the cursor never covers
   it. (For now: something to show an object is held, not floating, is
