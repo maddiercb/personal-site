@@ -1,7 +1,6 @@
 import Phaser from "phaser";
 import { drawBeaker } from "../art/beaker";
 import type { BeakerModel } from "../model/BeakerModel";
-import { type Grip, UPRIGHT_GRIP } from "./held";
 
 export const BEAKER_WIDTH = 110;
 export const BEAKER_HEIGHT = 140;
@@ -48,15 +47,6 @@ export class Beaker extends Phaser.GameObjects.Container {
 
     // A Container isn't drawn until it's added to the scene's display list.
     scene.add.existing(this);
-  }
-
-  // Where the hand holds it: around its right side, halfway up.
-  grip(): Grip {
-    return {
-      x: this.x + (BEAKER_WIDTH / 2) * this.scaleX,
-      y: this.y - (BEAKER_HEIGHT / 2) * this.scaleY,
-      angle: UPRIGHT_GRIP,
-    };
   }
 
   // Whether (x, y) in the scene is inside the beaker, at its current

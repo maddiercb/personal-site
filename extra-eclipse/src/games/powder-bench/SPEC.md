@@ -96,44 +96,33 @@ moving the other one. The upper shelf keeps the beakers.
 
 ## Player & cursor
 
-The player is Maddie's recurring character: a small, round guy in a
-dinosaur hoodie, hood up. The view is first-person, so you never see him,
-only his hand.
+There are no hands. The player is Maddie's recurring character: a small, round
+guy in a dinosaur hoodie, hood up. The view is first-person, so you never see
+him in v1.
 
-- **Empty hand: a placeholder custom cursor.** One simple image that
-  replaces the system pointer.
-- **Something in hand: a drawn dino claw, no cursor** (2026-12-07). The
-  cursor is hidden whenever anything is in hand, and a green clawed hand
-  (with a bit of hoodie cuff) is drawn holding it, so it reads as held and
-  not floating. The claw is part of the game, not the browser cursor, so
-  it's layered around the thing it holds: palm, cuff and curled fingers
-  behind it, thumb in front. Each thing is held at its grip, never over the
-  part that does the work:
-  - splint, scoop, pipette, pH strip: on the stick just above the working
-    end (just past a splint's dipped part, the scoop's bowl or the strip's
-    pad, or partway up the pipette's stem)
-  - pH strip held up to the poster: by its far end
-  - dropper: by the glass a little above the tip
-  - striker: around both arms at the squeeze kinks
-  - beaker and spot plate: by the right side, halfway up
-  It's drawn bigger than the held thing's own scale on the bench so it
-  reads, and a little smaller in close-ups so it doesn't cover the wells.
-  Placeholder art, like the rest.
-  The cursor comes back while a splint stands in a well, since the splint
-  stops following the pointer then.
-- **Aiming by the working end.** In a close-up (a sample box, the spot
-  plate, the towel), what touches a well is the end of the splint, the
-  scoop's bowl, the pipette's or dropper's tip, or the strip's pad, never
-  the pointer. A tip over the close-up counts even with the pointer off it.
-  The pipette fills from the beaker by its tip, too.
-- **Splints, scoops, the pipette and pH strips are held tilted**
-  (2026-12-06), at about 45°: working end down and to the left, handle up
-  and to the right, like a pencil, on the bench and in close-ups alike. Set
-  down, they lie flat again. A pH strip held up to the open pH poster
-  stands upright instead. This keeps it clear which end does the work and
-  which well it's in.
-- **Later:** Maddie's own art for the claw, and maybe a few states (pinch,
-  squeeze).
+- **v1: a placeholder custom cursor.** One simple image that replaces the
+  system pointer, to prove custom cursors work in the canvas. When you're
+  carrying something, the object follows the pointer with the cursor on top.
+  Exception (2026-12-04): while the HCl dropper is in hand the cursor is
+  hidden, so it doesn't cover the thin dropper. The dropper is the pointer.
+  The same goes for the pipette, anywhere (2026-12-06): you aim with its tip.
+  Second exception (2026-12-06): in a close-up (a sample box or the spot
+  plate), the cursor is also hidden while a splint, scoop, pipette or pH
+  strip is in hand (the pipette and strip since later the same day). What
+  touches a well is the end of the splint, the scoop's bowl, the pipette's
+  tip or the strip's pad, never the
+  pointer, so that end is what you aim with. It comes back while a splint
+  stands in a well, since the splint stops following the pointer then.
+- **Splints, scoops, the pipette and pH strips are held tilted** (2026-12-06), at about 45°: working
+  end down and to the left, handle up and to the right, like a pencil. The
+  pointer is on the stick a little above the working end (just past a
+  splint's dipped part, just past the scoop's bowl or the strip's pad, or
+  partway up the pipette's stem), on the bench and in
+  close-ups alike. Set down, they lie flat again. A pH strip held up to
+  the open pH poster still stands upright instead. This keeps it clear which
+  end does the work and which well it's in.
+- **Later:** a cursor that fits the character (a dino-hoodie sleeve or a
+  claw), with a few states.
 
 ## Controls
 

@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { BOWL_X, drawScoop, SCOOP_BOWL_HEIGHT, SCOOP_LENGTH } from "../art/scoop";
 import { ScoopModel } from "../model/ScoopModel";
-import { type Grip, HELD_ANGLE, localToScene, placePointAt } from "./held";
+import { HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 const LEFT = -SCOOP_LENGTH / 2;
 // Where it's held, from the bowl end: on the handle, just past the bowl.
@@ -41,11 +41,6 @@ export class Scoop extends Phaser.GameObjects.Container {
   holdAt(x: number, y: number) {
     this.setAngle(HELD_ANGLE);
     placePointAt(this, LEFT + GRIP, -SCOOP_BOWL_HEIGHT / 2, x, y);
-  }
-
-  // Where the hand holds it: at its grip, along the stick.
-  grip(): Grip {
-    return { ...localToScene(this, LEFT + GRIP, -SCOOP_BOWL_HEIGHT / 2), angle: this.rotation };
   }
 
   // The middle of the bowl in the scene, after position, scale and tilt:
