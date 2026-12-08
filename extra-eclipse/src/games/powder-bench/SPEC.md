@@ -105,7 +105,7 @@ v1, only his gloved hand as the cursor.
   latex exam glove. Drawn as one outline, hand and cuff together (not
   separate shapes). Glossy royal blue, a few raised dots on the fingertips
   for the textured grip, and an extended cuff well past the wrist ending in
-  a rolled bead (after a reference Maddie picked, 2026-12-07); the middle fingertip is the hotspot. It shows
+  a rolled bead (after a reference Maddie picked, 2026-12-07); the middle fingertip is the hotspot. Tipped 15° clockwise, at 72×102 px (twice the first draft; browsers ignore cursor images over 128 px). It shows
   only while your hand is empty. While anything is in hand the cursor is
   hidden and the object itself is the pointer, so the cursor never covers
   it. (For now: something to show an object is held, not floating, is
