@@ -1618,9 +1618,11 @@ export class BenchScene extends Phaser.Scene {
     // it again if it's going into one.
     thing.setVisible(true);
     if (thing.input) thing.input.enabled = true;
+    // Tools are held tilted (Player & cursor); set down, they lie flat. The
+    // striker keeps its own tilt.
+    if (isTool(thing)) thing.setAngle(0);
     thing
       .setPosition(spot.x, spot.y)
-      .setAngle(0)
       .setScale(depthScale(spot.y))
       .setDepth(spot.y);
   }
