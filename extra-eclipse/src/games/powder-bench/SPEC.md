@@ -180,16 +180,17 @@ v1, only his gloved hand as the cursor.
 | Powder box holder | lower shelf | slot 1 / slot 2: empty or holding a box | Either box fits either slot. Fixed in place, can't be picked up |
 | Sample box ×2 | holder, one per slot | closed / open, position | Mystery set (left, red) and Scioly set (right, blue). Updated 2026-12-06: the left box was the Colors box; it's now the mystery box of unknowns to identify (Chemistry → Mystery set). Clicking either opens its close-up of wells. The Scioly wells are numbered 1–15, the mystery wells lettered A–H in 2 rows of 4. With hints on, hovering a well names the powder, in either box. The target (not built): open the lid to reach the jars. An open box won't slide into the holder, so you have to close the lid first |
 | Sample jar ×n | in its box | in box / out, capped / uncapped, contaminated? | A labeled jar of powder. Leaving it uncapped does nothing |
-| Notebook | an icon in the top-right corner (since 2026-12-02; no longer on the counter) | open / closed, page | Clicking the icon opens the notebook over the bench, at the page it was last left on. Updated 2026-12-06: two pages. A bottom corner of the page is folded over wherever there's a page to turn to; clicking it turns the page (bottom right forward, bottom left back). Page 1 lists the Scioly powders for reference. Page 2 is your notes (Notebook notes below). Notes last until the game restarts (R) |
+| Notebook | an icon in the top-right corner (since 2026-12-02; no longer on the counter) | open / closed, page | Clicking the icon opens the notebook over the bench, at the page it was last left on. Updated 2026-12-06: two pages. A bottom corner of the page is folded over wherever there's a page to turn to; clicking it turns the page (bottom right forward, bottom left back). Page 1 is your notes (Notebook notes below); page 2 lists the Scioly powders for reference (swapped 2026-12-07; the notes page used to be second). Notes last until the game restarts (R) |
 | Dish towel | wall behind the sink, left of the sticky notes | — | Added 2026-12-06: a striped cotton dish towel hung by its middle on a hook, so its top comes to a point at the hook and slopes down to the sides; a gap from the sticky notes. It never comes off the hook. Clicking it with something in hand uses the towel on that thing; clicking doesn't set it down. With a scoop that has leftover specks on it (from tipping powder out) and nothing heaped in it, the click opens the towel big (2026-12-06). There, holding the button down and dragging the scoop so its bowl rubs along the cloth knocks the specks off gradually: about four strokes across the towel gets it all. They come off one at a time and land on the towel where the bowl is. Once the last one is gone the scoop is clean: it no longer cross-contaminates. Until then it still does, however few specks are left. The specks on the towel are gone once the close-up closes. A scoop with powder in it, or with no specks, does nothing ("tip the powder out first", "already clean"). For anything else in hand the towel does nothing yet |
 | Trash can | under counter, center | — | Takes used splints (not burning ones), pH strips, and trays |
 | Dish tub | under counter, beside the trash can | — | Added 2026-12-03: takes used scoops. Nothing else goes in: a splint or strip let go over it gets set down on a spot instead |
 
 ### Notebook notes
 
-Added 2026-12-06. Page 2 of the notebook is a table titled "Mystery
-powders": one row per mystery powder (A–H), one column per test, and a last
-column for your answer.
+Added 2026-12-06. Page 1 of the notebook (page 2 until 2026-12-07) is a
+table titled "Mystery powders": one row per mystery powder (A–H), one column
+per test, and a last column for your answer. A heavier rule separates the
+answer column from the tests.
 
 | Column | Choices |
 | --- | --- |
@@ -208,8 +209,19 @@ pointer is shaded, so it's clear what a click will do.
 
 Picking from fixed choices keeps notes quick and legible, and matches what
 the tests can actually show. The choices are the same words the game uses
-for what you see, so a note never has to translate. Nothing checks your
-notes against the answer yet.
+for what you see, so a note never has to translate.
+
+**Checking answers** (2026-12-07). A "Check answers" button sits above the
+answer column. Clicking it checks every answer that's filled in (blank ones
+are skipped; the test columns are never checked):
+
+- **Right:** the cell turns a translucent green and the answer is locked
+  in. Clicking it does nothing from then on.
+- **Wrong:** the cell turns a translucent red. The red goes as soon as you
+  click that cell again (which opens its card as usual), whether or not you
+  change the answer. Check again to see if the new one is right.
+
+There's no limit on checks and no score yet.
 
 ### Gas valve
 
@@ -402,7 +414,7 @@ hand for now, as a spread that takes more than one test to tell apart:
 | G | Sodium chloride |
 | H | Sodium hydrogen carbonate |
 
-You record what you find, and your answer, in the notebook (Objects → Notebook notes). Not yet: checking or submitting answers, or a new set each game.
+You record what you find, and your answer, in the notebook, and can check your answers there (Objects → Notebook notes). Not yet: a score, or a new set each game.
 
 ### Scioly set
 All 15, confirmed by Maddie.
@@ -489,7 +501,7 @@ the powder, or powder (scoop or stirred-in splint) into acid, both fizz.
 
 ## Out of scope for v1
 
-- Scoring, or checking your answers (the mystery set and notebook notes are in; nothing grades them yet)
+- Scoring (the mystery set, notebook notes and answer checking are in; nothing keeps score yet)
 - Setting up the burner (hose, placement). It starts ready
 - Seeing the player character, or a character-themed cursor
 - Safety gear (goggles, gloves)

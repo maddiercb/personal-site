@@ -281,7 +281,10 @@ export class BenchScene extends Phaser.Scene {
     this.cursorShown = null;
     this.glowing = null;
     this.lastWipe = null;
-    this.notebookModel = new NotebookModel(MYSTERY_LABELS);
+    this.notebookModel = new NotebookModel(
+      MYSTERY_LABELS,
+      MYSTERY_SAMPLES.map((sample) => sample.name),
+    );
   }
 
   create() {

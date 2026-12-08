@@ -15,9 +15,9 @@ const TOP = -HEIGHT / 2;
 const RIGHT = WIDTH / 2;
 const BOTTOM = HEIGHT / 2;
 
-// Page 1: lined paper.
+// The reference page: lined paper.
 const LINE_GAP = 46;
-const FIRST_LINE = 150; // from the top of the page
+const FIRST_LINE = 120; // from the top of the page
 const MARGIN = 110; // from the left edge
 
 // The folded-over bottom corners you click to turn the page.
@@ -26,6 +26,22 @@ const CORNER = 90;
 // Page 2: the table of notes, one row per mystery powder.
 const TABLE_TOP = TOP + 130;
 const HEADER_LINE = TOP + 210;
+
+// Which page is which: your notes first, the reference list second.
+const TABLE_PAGE = 0;
+const LIST_PAGE = 1;
+
+// The "check answers" button, above the answer column.
+const CHECK_BUTTON = { x: LEFT + 970, y: TOP + 62, width: 250, height: 52 };
+
+// Checked answers: a wash of green for right, red for wrong.
+const RIGHT_MARK = 0x4caf50;
+const WRONG_MARK = 0xe5484d;
+const MARK_ALPHA = 0.32;
+
+// The line between the tests and the answer column, heavier than the
+// other rules.
+const ANSWER_RULE = 0x5f7fb8;
 const ROW_HEIGHT = 74;
 
 const PAPER = 0xfbf8ee;
@@ -102,16 +118,17 @@ type Picker = {
 
 // What's under the pointer, in page coordinates.
 type Target =
-  | { kind: "next" | "previous" | "picker" }
+  | { kind: "next" | "previous" | "picker" | "check" }
   | { kind: "cell"; label: string; column: Column }
   | { kind: "choice"; value: string | null };
 
 type Box = { x: number; y: number; width: number; height: number };
 
 // The open notebook, centered on its (x, y): a spiral-bound page over the
-// bench. Page 1 lists the Scioly powders for reference. Page 2 is a table
-// for your notes on the mystery powders: click a cell to pick what to
-// write in it. Click a folded bottom corner to turn the page.
+// bench. Page 1 is a table for your notes on the mystery powders: click a
+// cell to pick what to write in it, and "Check answers" to see which of
+// your answers are right. Page 2 lists the Scioly powders for reference.
+// Click a folded bottom corner to turn the page.
 export class Notebook extends Phaser.GameObjects.Container {
   private readonly columns: Column[];
   private picker: Picker | null = null;
@@ -169,16 +186,30 @@ export class Notebook extends Phaser.GameObjects.Container {
       // Clicking off the picker puts it away. If that click was on another
       // cell, it opens that cell's picker instead.
       this.picker = null;
-      if (target?.kind === "cell") this.picker = this.pickerFor(target.label, target.column);
+      if (target?.kind === "cell") this.picker = this.openCell(target.label, target.column);
     } else if (target?.kind === "next" || target?.kind === "previous") {
       this.model.turn(target.kind === "next" ? 1 : -1);
+    } else if (target?.kind === "check") {
+      const { right, wrong } = this.model.check();
+      console.log(`Checked answers: ${right} right, ${wrong} wrong`);
     } else if (target?.kind === "cell") {
-      this.picker = this.pickerFor(target.label, target.column);
+      this.picker = this.openCell(target.label, target.column);
     } else {
       return;
     }
     this.render();
     this.drawHover(x, y);
+  }
+
+  // The picker for a cell, when it's clicked. An answer that was checked
+  // and right is locked in: no picker. One that was wrong loses its red
+  // mark as soon as it's touched, even if it isn't changed.
+  private openCell(label: string, column: Column) {
+    if (column.field === "guess") {
+      if (this.model.locked(label)) return null;
+      this.model.clearWrong(label);
+    }
+    return this.pickerFor(label, column);
   }
 
   // What's at (x, y) on the page. An open picker is on top of everything.
@@ -190,7 +221,8 @@ export class Notebook extends Phaser.GameObjects.Container {
     }
     if (this.model.hasNext && inCorner(x, y, 1)) return { kind: "next" };
     if (this.model.hasPrevious && inCorner(x, y, -1)) return { kind: "previous" };
-    if (this.model.page !== 1) return null;
+    if (this.model.page !== TABLE_PAGE) return null;
+    if (inside(CHECK_BUTTON, x, y)) return { kind: "check" };
     const row = Math.floor((y - HEADER_LINE) / ROW_HEIGHT);
     const label = [...this.model.rows.keys()][row];
     if (y < HEADER_LINE || !label) return null;
@@ -204,7 +236,7 @@ export class Notebook extends Phaser.GameObjects.Container {
     const g = this.scene.add.graphics();
     this.add(g);
     this.drawPaper(g);
-    if (this.model.page === 0) this.drawPowderList(g);
+    if (this.model.page === LIST_PAGE) this.drawPowderList(g);
     else this.drawTable(g);
     this.drawFolds(g);
     this.write(`${this.model.page + 1}`, 0, BOTTOM - 24, 30, 0.5);
@@ -241,9 +273,11 @@ export class Notebook extends Phaser.GameObjects.Container {
 
   private drawPowderList(g: Phaser.GameObjects.Graphics) {
     for (let y = TOP + FIRST_LINE; y < BOTTOM - 20; y += LINE_GAP) {
-      // Lines low enough to reach the folded corner stop short of it.
-      const end = y > BOTTOM - CORNER ? RIGHT - CORNER : RIGHT - 8;
-      g.lineStyle(2, RULE, 1).lineBetween(LEFT + 8, y, end, y);
+      // Lines low enough to reach a folded corner stop short of it.
+      const low = y > BOTTOM - CORNER;
+      const start = low && this.model.hasPrevious ? LEFT + CORNER : LEFT + 8;
+      const end = low && this.model.hasNext ? RIGHT - CORNER : RIGHT - 8;
+      g.lineStyle(2, RULE, 1).lineBetween(start, y, end, y);
     }
     g.lineStyle(3, MARGIN_RULE, 1).lineBetween(LEFT + MARGIN, TOP + 50, LEFT + MARGIN, BOTTOM - 8);
 
@@ -266,12 +300,29 @@ export class Notebook extends Phaser.GameObjects.Container {
       g.lineBetween(LEFT + LABEL_COLUMN.x, y, LEFT + 1260, y);
     }
     for (const column of this.columns) {
+      if (column.field === "guess") g.lineStyle(6, ANSWER_RULE, 1);
+      else g.lineStyle(2, RULE, 1);
       g.lineBetween(LEFT + column.x, TABLE_TOP, LEFT + column.x, bottom);
       this.write(column.title, LEFT + column.x + column.width / 2, HEADER_LINE - 14, 34, 0.5, 1);
     }
 
+    // The check button, above the answer column.
+    const b = CHECK_BUTTON;
+    roundRect(g, 0xffffff, b.x, b.y, b.width, b.height, 12, 4);
+    this.write("Check answers", b.x + b.width / 2, b.y + b.height / 2, 30, 0.5, 0.5);
+
+    const answers = this.columns.find((c) => c.field === "guess")!;
     labels.forEach((label, i) => {
       const cy = HEADER_LINE + (i + 0.5) * ROW_HEIGHT;
+      const mark = this.model.marks.get(label);
+      if (mark) {
+        g.fillStyle(mark === "right" ? RIGHT_MARK : WRONG_MARK, MARK_ALPHA).fillRect(
+          LEFT + answers.x + 4,
+          HEADER_LINE + i * ROW_HEIGHT + 2,
+          answers.width - 6,
+          ROW_HEIGHT - 4,
+        );
+      }
       this.write(label, LEFT + LABEL_COLUMN.x + LABEL_COLUMN.width / 2, cy, 40, 0.5, 0.5);
       const notes = this.model.rows.get(label)!;
       for (const column of this.columns) {
@@ -384,7 +435,12 @@ export class Notebook extends Phaser.GameObjects.Container {
     g.fillStyle(HOVER, 0.6);
     if (target.kind === "next" || target.kind === "previous") {
       g.fillPoints(cornerFold(target.kind === "next" ? 1 : -1).map(([px, py]) => new Phaser.Math.Vector2(px, py)), true);
+    } else if (target.kind === "check") {
+      const b = CHECK_BUTTON;
+      g.fillRoundedRect(b.x + 3, b.y + 3, b.width - 6, b.height - 6, 10);
     } else if (target.kind === "cell" && !this.picker) {
+      // A locked-in answer can't be clicked, so it doesn't light up.
+      if (target.column.field === "guess" && this.model.locked(target.label)) return;
       const row = [...this.model.rows.keys()].indexOf(target.label);
       g.fillRect(LEFT + target.column.x + 2, HEADER_LINE + row * ROW_HEIGHT + 2, target.column.width - 4, ROW_HEIGHT - 4);
     }
