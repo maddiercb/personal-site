@@ -69,6 +69,7 @@ import { Scoop } from "../objects/Scoop";
 import { Splint } from "../objects/Splint";
 import { StickyNote } from "../objects/StickyNote";
 import { Rag } from "../objects/Rag";
+import { Claw } from "../objects/Claw";
 import { TowelCloseUp } from "../objects/TowelCloseUp";
 import { specksLeft } from "../art/scoop";
 import { Tooltip } from "../objects/Tooltip";
@@ -97,6 +98,10 @@ const STIR_LEAN_DEGREES = 10;
 const UPRIGHT = -90; // the splint's angle standing in a well, tip down
 // How long you have to stir before powder on the tip washes into the well.
 const STIR_SECONDS_TO_MIX = 0.8;
+
+// The claw's size relative to what it holds (placeClaw).
+const CLAW_BENCH = 1.5;
+const CLAW_ZOOMED = 0.8;
 
 // How far the scoop's bowl has to rub along the towel, in all, to wipe all
 // its leftover specks off: a few strokes back and forth.
@@ -215,6 +220,9 @@ export class BenchScene extends Phaser.Scene {
   // Your notes, kept while the notebook is closed. Restarting clears them.
   private notebookModel!: NotebookModel;
 
+  // The hand drawn holding whatever's in hand (objects/Claw.ts).
+  private claw!: Claw;
+
   // Whether the custom cursor is showing, so it's only set when it changes.
   private cursorShown!: boolean | null;
 
@@ -283,6 +291,7 @@ export class BenchScene extends Phaser.Scene {
     drawFixtures(this, bench);
 
     this.spotHighlight = this.add.graphics().setDepth(SPOT_HIGHLIGHT_DEPTH);
+    this.claw = new Claw(this, CARRIED_DEPTH);
 
     this.showCursor(true);
 
@@ -573,6 +582,7 @@ export class BenchScene extends Phaser.Scene {
     this.developStrips(delta);
     this.updateFizzes(delta);
     this.updateCursor();
+    this.placeClaw();
 
     if (this.stir?.stirring && this.held instanceof Splint) {
       this.stir.phase += (delta / 1000) * STIR_TURNS_PER_SECOND * Math.PI * 2;
@@ -1368,17 +1378,28 @@ export class BenchScene extends Phaser.Scene {
     this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 16 16, auto` : "none");
   }
 
-  // Hidden while the dropper or pipette is in hand (thin, so the cursor
-  // would hide it; you aim with the tip), and while a tool (isTool) is in
-  // hand in a close-up, where what counts is the end touching the well or
-  // towel, not the pointer. Back while a splint stands in a well, since it
-  // no longer follows the pointer.
+  // While something's in hand the cursor is hidden: the drawn claw holding
+  // it (placeClaw) shows it's held, and nothing covers the part of it that
+  // does the work. It's back while a splint stands in a well, since the
+  // splint stops following the pointer then.
   private updateCursor() {
+    const standing = this.held instanceof Splint && this.stir !== null;
+    this.showCursor(!this.held || standing);
+  }
+
+  // Put the claw on whatever's in hand, at its grip, sized to match it.
+  private placeClaw() {
     const held = this.held;
-    const stick = isTool(held) && !(held instanceof Splint && this.stir);
-    this.showCursor(
-      !(held instanceof Dropper || held instanceof Pipette || (this.zoomedIn() && stick)),
-    );
+    if (!held || !held.visible) {
+      this.claw.hide();
+      return;
+    }
+    const grip =
+      this.openKind === "poster" && held instanceof PhStrip ? held.endGrip() : held.grip();
+    // Bigger than the held thing's own scale on the bench, so it reads at
+    // that size; a little smaller in close-ups, where everything in hand is
+    // already zoomed in and it would cover the wells.
+    this.claw.place(grip, held.scaleX * (this.zoomedIn() ? CLAW_ZOOMED : CLAW_BENCH));
   }
 
   // The close-ups that are zoomed-in views of the bench, where what's in
@@ -1618,9 +1639,11 @@ export class BenchScene extends Phaser.Scene {
     // it again if it's going into one.
     thing.setVisible(true);
     if (thing.input) thing.input.enabled = true;
+    // Tools are held tilted (Player & cursor); set down, they lie flat. The
+    // striker keeps its own tilt.
+    if (isTool(thing)) thing.setAngle(0);
     thing
       .setPosition(spot.x, spot.y)
-      .setAngle(0)
       .setScale(depthScale(spot.y))
       .setDepth(spot.y);
   }

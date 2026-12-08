@@ -3,7 +3,7 @@ import { drawCoating } from "../art/coating";
 import { mix, rect } from "../art/ink";
 import { SplintModel } from "../model/SplintModel";
 import { INK, STICK, WATER, WOOD } from "../palette";
-import { HELD_ANGLE, localToScene, placePointAt } from "./held";
+import { type Grip, HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 export const SPLINT_LENGTH = 190;
 export const SPLINT_THICKNESS = 12;
@@ -101,6 +101,11 @@ export class Splint extends Phaser.GameObjects.Container {
   holdAt(x: number, y: number) {
     this.setAngle(HELD_ANGLE);
     placePointAt(this, -SPLINT_LENGTH / 2 + GRIP, -SPLINT_THICKNESS / 2, x, y);
+  }
+
+  // Where the hand holds it: at its grip, along the stick.
+  grip(): Grip {
+    return { ...localToScene(this, -SPLINT_LENGTH / 2 + GRIP, -SPLINT_THICKNESS / 2), angle: this.rotation };
   }
 
   // Move the splint so the very end of its tip lands on (x, y), keeping its

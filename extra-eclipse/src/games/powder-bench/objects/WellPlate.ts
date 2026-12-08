@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { type Grip, UPRIGHT_GRIP } from "./held";
 import { drawFizzing, type FizzingWell } from "../art/fizz";
 import { drawPlate, PLATE_HEIGHT, PLATE_WIDTH } from "../art/plate";
 import { WellPlateModel } from "../model/WellPlateModel";
@@ -36,6 +37,15 @@ export class WellPlate extends Phaser.GameObjects.Container {
   refresh() {
     this.art.clear();
     drawPlate(this.art, -PLATE_WIDTH / 2, -PLATE_HEIGHT, 1, this.model);
+  }
+
+  // Where the hand holds it: by its right rim, halfway up.
+  grip(): Grip {
+    return {
+      x: this.x + (PLATE_WIDTH / 2) * this.scaleX,
+      y: this.y - (PLATE_HEIGHT / 2) * this.scaleY,
+      angle: UPRIGHT_GRIP,
+    };
   }
 
   // Draw the wells that are fizzing right now (or none, to clear them).

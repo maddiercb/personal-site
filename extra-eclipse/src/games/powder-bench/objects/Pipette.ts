@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { ellipse } from "../art/ink";
 import { PIPETTE_CAPACITY, PipetteModel } from "../model/PipetteModel";
 import { GLASS, INK } from "../palette";
-import { HELD_ANGLE, localToScene, placePointAt } from "./held";
+import { type Grip, HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 const LENGTH = 180;
 const BULB_WIDTH = 44;
@@ -69,6 +69,11 @@ export class Pipette extends Phaser.GameObjects.Container {
   holdAt(x: number, y: number) {
     this.setAngle(HELD_ANGLE);
     placePointAt(this, LEFT + GRIP, MID_Y, x, y);
+  }
+
+  // Where the hand holds it: at its grip, along the stick.
+  grip(): Grip {
+    return { ...localToScene(this, LEFT + GRIP, MID_Y), angle: this.rotation };
   }
 
   // The very end of the tip in the scene, after position, scale and tilt:

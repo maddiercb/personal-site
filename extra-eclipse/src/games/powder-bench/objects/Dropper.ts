@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { drawDropper } from "../art/dropper";
 import { HCL } from "../data/liquids";
 import { DROPPER_CAPACITY, DropperModel } from "../model/DropperModel";
+import { type Grip, UPRIGHT_GRIP } from "./held";
 
 // The HCl bottle's glass dropper, held upright, tip down. (0, 0) is the very
 // end of the tip: that's its base, since it stands on it.
@@ -29,6 +30,11 @@ export class Dropper extends Phaser.GameObjects.Container {
   refresh() {
     this.art.clear();
     drawDropper(this.art, 0, 0, this.model.drops / DROPPER_CAPACITY, HCL.color);
+  }
+
+  // Where the hand holds it: by the glass, a little above the tip.
+  grip(): Grip {
+    return { x: this.x, y: this.y - this.holdOffset * this.scaleY, angle: UPRIGHT_GRIP };
   }
 
   // Where a drop comes out, in the scene.

@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { ellipse, rect, type Pt } from "../art/ink";
 import { FLINT, GLASS, INK, METAL, METAL_DARK } from "../palette";
+import { type Grip, localToScene } from "./held";
 
 const LENGTH = 210;
 const ARM_GAP = 16; // each arm's distance from the center line
@@ -12,6 +13,8 @@ const CUP_RADIUS = 22;
 const TILT_DEGREES = 35;
 
 const CUP_X = -LENGTH / 2 + CUP_RADIUS;
+// Where the arms kink: where your fingers squeeze.
+const KINK_X = -LENGTH / 2 + LENGTH * 0.4;
 
 // Thin steel wire: a narrow ink stroke with a narrower metal stroke on top.
 // Thinner than tube() from ink.ts, which is sized for pipes and hoses.
@@ -43,7 +46,7 @@ export class Striker extends Phaser.GameObjects.Container {
     const g = scene.add.graphics();
     const right = LENGTH / 2;
     const loopX = right - LOOP_RADIUS;
-    const kinkX = -LENGTH / 2 + LENGTH * 0.4;
+    const kinkX = KINK_X;
 
     // The cup, seen from above: a rim and its shallow inside.
     ellipse(g, METAL, CUP_X, 0, CUP_RADIUS * 2, CUP_RADIUS * 2, 3);
@@ -82,6 +85,11 @@ export class Striker extends Phaser.GameObjects.Container {
     this.setAngle(TILT_DEGREES);
 
     scene.add.existing(this);
+  }
+
+  // Where the hand holds it: around both arms, at the squeeze kinks.
+  grip(): Grip {
+    return { ...localToScene(this, KINK_X, 0), angle: this.rotation };
   }
 
   // Where the cup is in the scene, after the striker's position, size, and

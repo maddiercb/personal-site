@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { drawPhStrip } from "../art/phStrip";
 import { PhStripModel } from "../model/PhStripModel";
-import { HELD_ANGLE, localToScene, placePointAt } from "./held";
+import { type Grip, HELD_ANGLE, localToScene, placePointAt } from "./held";
 
 const LENGTH = 120;
 const WIDTH = 16;
@@ -50,6 +50,16 @@ export class PhStrip extends Phaser.GameObjects.Container {
   holdAt(x: number, y: number) {
     this.setAngle(HELD_ANGLE);
     placePointAt(this, LEFT + GRIP, -WIDTH / 2, x, y);
+  }
+
+  // Where the hand holds it: at its grip, along the stick.
+  grip(): Grip {
+    return { ...localToScene(this, LEFT + GRIP, -WIDTH / 2), angle: this.rotation };
+  }
+
+  // Held up to the poster it's held by its far end instead (placeEndAt).
+  endGrip(): Grip {
+    return { ...localToScene(this, -LEFT - 8, -WIDTH / 2), angle: this.rotation };
   }
 
   // The middle of the pad in the scene, after position, scale and tilt:
