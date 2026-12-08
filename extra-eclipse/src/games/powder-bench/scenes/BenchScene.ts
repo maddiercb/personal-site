@@ -1365,20 +1365,15 @@ export class BenchScene extends Phaser.Scene {
     this.cursorShown = shown;
     // Vite inlines small files as data: URLs that contain quotes, which make
     // an unquoted url() invalid CSS, and the browser silently ignores it.
-    this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 16 16, auto` : "none");
+    this.input.setDefaultCursor(shown ? `url("${cursorUrl}") 15 3, auto` : "none");
   }
 
-  // Hidden while the dropper or pipette is in hand (thin, so the cursor
-  // would hide it; you aim with the tip), and while a tool (isTool) is in
-  // hand in a close-up, where what counts is the end touching the well or
-  // towel, not the pointer. Back while a splint stands in a well, since it
-  // no longer follows the pointer.
+  // The glove cursor shows only with an empty hand: whatever's in hand is
+  // the pointer then, so nothing covers it. It's back while a splint stands
+  // in a well, since the splint stops following the pointer then.
   private updateCursor() {
-    const held = this.held;
-    const stick = isTool(held) && !(held instanceof Splint && this.stir);
-    this.showCursor(
-      !(held instanceof Dropper || held instanceof Pipette || (this.zoomedIn() && stick)),
-    );
+    const standing = this.held instanceof Splint && this.stir !== null;
+    this.showCursor(!this.held || standing);
   }
 
   // The close-ups that are zoomed-in views of the bench, where what's in

@@ -96,23 +96,23 @@ moving the other one. The upper shelf keeps the beakers.
 
 ## Player & cursor
 
-There are no hands. The player is Maddie's recurring character: a small, round
-guy in a dinosaur hoodie, hood up. The view is first-person, so you never see
-him in v1.
+The player is Maddie's recurring character: a small, round guy in a
+dinosaur hoodie, hood up. The view is first-person, so you never see him in
+v1, only his gloved hand as the cursor.
 
-- **v1: a placeholder custom cursor.** One simple image that replaces the
-  system pointer, to prove custom cursors work in the canvas. When you're
-  carrying something, the object follows the pointer with the cursor on top.
-  Exception (2026-12-04): while the HCl dropper is in hand the cursor is
-  hidden, so it doesn't cover the thin dropper. The dropper is the pointer.
-  The same goes for the pipette, anywhere (2026-12-06): you aim with its tip.
-  Second exception (2026-12-06): in a close-up (a sample box or the spot
-  plate), the cursor is also hidden while a splint, scoop, pipette or pH
-  strip is in hand (the pipette and strip since later the same day). What
-  touches a well is the end of the splint, the scoop's bowl, the pipette's
-  tip or the strip's pad, never the
-  pointer, so that end is what you aim with. It comes back while a splint
-  stands in a well, since the splint stops following the pointer then.
+- **The cursor: a blue gloved hand** (2026-12-07). A cartoon hand in a
+  blue latex lab glove, with three fingers and a thumb and a rolled cuff,
+  pointing with its index finger; the fingertip is the hotspot. It shows
+  only while your hand is empty. While anything is in hand the cursor is
+  hidden and the object itself is the pointer, so the cursor never covers
+  it. (For now: something to show an object is held, not floating, is
+  still to decide.) It's back while a splint stands in a well, since the
+  splint stops following the pointer then.
+- **Aiming by the working end.** In a close-up (a sample box, the spot
+  plate, the towel), what touches a well is the end of the splint, the
+  scoop's bowl, the pipette's or dropper's tip, or the strip's pad, never
+  the pointer. A tip over the close-up counts even with the pointer off it.
+  The pipette fills from the beaker by its tip, too.
 - **Splints, scoops, the pipette and pH strips are held tilted** (2026-12-06), at about 45°: working
   end down and to the left, handle up and to the right, like a pencil. The
   pointer is on the stick a little above the working end (just past a
@@ -121,8 +121,8 @@ him in v1.
   close-ups alike. Set down, they lie flat again. A pH strip held up to
   the open pH poster still stands upright instead. This keeps it clear which
   end does the work and which well it's in.
-- **Later:** a cursor that fits the character (a dino-hoodie sleeve or a
-  claw), with a few states.
+- **Later:** a few cursor states (pinch, grab), and a way to show that an
+  object is held.
 
 ## Controls
 
