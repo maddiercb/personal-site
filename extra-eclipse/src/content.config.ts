@@ -28,4 +28,17 @@ const reviews = defineCollection({
   }),
 });
 
-export const collections = { projects, reviews };
+const games = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/games" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      blurb: z.string(),
+      cover: image(),
+      // A site path, not a URL: games are pages under /arcade on this site.
+      href: z.string().startsWith("/"),
+      order: z.number().default(99),
+    }),
+});
+
+export const collections = { projects, reviews, games };

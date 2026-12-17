@@ -1,0 +1,133 @@
+---
+import { Image } from "astro:assets";
+
+const { title, blurb, cover, href } = Astro.props;
+---
+
+<figure class="cartridge">
+  <div class="shell">
+    <a class="label" href={href}>{title}</a>
+    <Image src={cover} alt="" class="cover" widths={[240, 480]} sizes="200px" />
+  </div>
+  <figcaption>{blurb}</figcaption>
+</figure>
+
+<style>
+  .cartridge {
+    position: relative;
+    width: 15rem;
+    max-width: 100%;
+    margin: 0;
+    text-align: center;
+  }
+
+  .shell {
+    position: relative;
+    /* Lets the ridges sit at z-index -1: behind the label, but still above
+       the shell's own background. */
+    isolation: isolate;
+    padding: 0.75rem 1rem 2.25rem;
+    background: #888;
+    border-radius: 4px 4px 10px 10px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  /* Grip ridges behind the label. */
+  .shell::before {
+    content: "";
+    position: absolute;
+    top: 0.75rem;
+    left: 0;
+    right: 0;
+    height: 2.5rem;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 6px,
+      #575656 6px 10px
+    );
+    z-index: -1;
+  }
+
+  /* Insert-this-way notch at the bottom edge. */
+  .shell::after {
+    content: "";
+    position: absolute;
+    bottom: 0.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 15px solid transparent;
+    border-bottom: 0;
+    border-top-color: #5c5a5a;
+  }
+
+  .cartridge:hover .shell,
+  .cartridge:has(.label:focus-visible) .shell {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px var(--accent);
+  }
+
+  .cartridge:has(.label:focus-visible) .shell {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .label {
+    display: block;
+    width: 90%;
+    margin: 0.25rem auto 0.6rem;
+    padding: 0.35rem;
+    background: #5c5a5a;
+    color: #b0b0b0;
+    font-family: "Orbitron", sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    border: 1px solid #333;
+    border-radius: 30px;
+    box-shadow: inset 0 0 6px #333, 0 0 0 6px #888;
+  }
+
+  /* ::after stretches the link over the whole shell, so the cartridge is
+     clickable while the accessible name stays the game title. */
+  .label::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .label:focus-visible {
+    outline: none;
+  }
+
+  .cover {
+    display: block;
+    width: 90%;
+    /* Astro's <Image> emits width/height attrs; without this the height attr
+       wins and aspect-ratio is ignored. */
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    margin: 0 auto;
+    border: 4px solid #5c5a5a;
+    border-radius: 4px;
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shell {
+      transition: none;
+    }
+
+    .cartridge:hover .shell,
+    .cartridge:has(.label:focus-visible) .shell {
+      transform: none;
+    }
+  }
+</style>

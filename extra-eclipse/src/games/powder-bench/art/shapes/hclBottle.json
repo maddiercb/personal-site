@@ -1,0 +1,26 @@
+{
+  "name": "HCl bottle",
+  "layers": {
+    "bottle": [
+      {
+        "type": "poly",
+        "fill": "#c27a35",
+        "points": [[-27, -78], [-13, -96], [13, -96], [27, -78]],
+        "outline": 5
+      },
+      { "type": "rect", "fill": "#c27a35", "x": -13, "y": -108, "width": 26, "height": 12, "outline": 5 },
+      { "type": "roundRect", "fill": "#c27a35", "x": -33, "y": -78, "width": 66, "height": 78, "radius": 10, "outline": 5 },
+      { "type": "rect", "fill": "#fbfaf6", "x": -25, "y": -58, "width": 50, "height": 36, "outline": 4 }
+    ],
+    "dropperIn": [
+      { "type": "ellipse", "fill": "#d8574a", "x": 0, "y": -134, "width": 24, "height": 32, "outline": 4 },
+      { "type": "roundRect", "fill": "#3b3b3b", "x": -16, "y": -122, "width": 32, "height": 18, "radius": 4, "outline": 5 }
+    ],
+    "dropperOut": [
+      { "type": "ellipse", "fill": "#5a3412", "x": 0, "y": -108, "width": 26, "height": 9, "outline": 4 }
+    ]
+  },
+  "anchors": {
+    "label": [0, -39]
+  }
+}

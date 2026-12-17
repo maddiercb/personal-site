@@ -1,0 +1,63 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Forensics Powder Bench"
+  description="A flame-test bench simulator: burn powder samples, watch the flame, one tedious step at a time."
+>
+  <section class="wrap">
+    <h1>Forensics Powder Bench</h1>
+    <div class="frame">
+      <div id="powder-bench" class="stage">
+        <noscript>Forensics Powder Bench needs JavaScript to run.</noscript>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  h1 {
+    margin: 0 0 1rem;
+    color: var(--accent);
+  }
+
+  .frame {
+    /* The site accent framing the game, per SPEC.md's art direction. */
+    border: 6px solid var(--accent);
+    border-radius: 8px;
+    background: #1a1a1a;
+    /* Fit 16:9 inside both the page width and the viewport height left
+       after the nav, so the whole bench is visible without scrolling. */
+    width: min(100%, calc((100svh - var(--nav-height) - 10rem) * 16 / 9));
+    margin: 0 auto;
+  }
+
+  .stage {
+    /* Phaser's FIT mode sizes the canvas from this box, so it needs a real
+       height before the game boots. */
+    aspect-ratio: 16 / 9;
+  }
+
+  /* An inline canvas gets text descender space under it, which makes the
+     stage taller than 16:9 and pushes the game off-center. */
+  .stage :global(canvas) {
+    display: block;
+  }
+</style>
+
+<script>
+  import { startPowderBench } from "../../games/powder-bench/main";
+
+  // Phaser draws text into the canvas once, so the label font has to be
+  // loaded before the scene starts or the labels stay in the fallback font.
+  // load() resolves even if the font can't be fetched.
+  await Promise.all([
+    document.fonts.load('600 34px "DynaPuff"'),
+    // The notebook's handwriting.
+    document.fonts.load('34px "Hi Melody"'),
+  ]);
+
+  const parent = document.getElementById("powder-bench");
+  if (parent) startPowderBench(parent);
+</script>
