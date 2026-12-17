@@ -3,13 +3,15 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
   { href: "/reviews", label: "Writing" },
-  { href: "/arcade", label: "Arcade" },
+  // Arcade ("/arcade") is live but unlisted until the games are ready to
+  // show. Add { href: "/arcade", label: "Arcade" } back here to list it.
   { href: "/resume/MaddieBurroughsResume.pdf", label: "Resume", external: true },
 ];
 
 const path = Astro.url.pathname;
 
-// A game page lives under /arcade/, and the Arcade link should stay lit there.
+// A link stays lit on the pages under it too (e.g. /arcade/<game> lights
+// Arcade).
 const isActive = (href: string) =>
   path === href || (href !== "/" && path.startsWith(`${href}/`));
 ---
